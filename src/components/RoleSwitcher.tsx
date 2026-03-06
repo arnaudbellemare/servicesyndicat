@@ -2,6 +2,10 @@ import { useAuth, type UserRole } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { User, Building2, Home, Wrench, Shield } from "lucide-react";
 
+// Get portal URLs from environment variables with fallbacks
+const USER_PORTAL_URL = import.meta.env.VITE_USER_PORTAL_URL || "http://localhost:5173";
+const MANAGER_PORTAL_URL = import.meta.env.VITE_MANAGER_PORTAL_URL || "http://localhost:5175";
+
 const roleConfig: Record<UserRole, { icon: typeof User; labelFr: string; labelEn: string; portal: "manager" | "user" | "both" }> = {
   admin: { icon: Shield, labelFr: "Administrateur", labelEn: "Administrator", portal: "both" },
   manager: { icon: Building2, labelFr: "Gestionnaire", labelEn: "Manager", portal: "manager" },
@@ -42,10 +46,10 @@ export function RoleSwitcher({ currentPortal }: RoleSwitcherProps): JSX.Element 
     const config = roleConfig[role];
     if (config.portal === "manager" || (config.portal === "both" && currentPortal === "user")) {
       // Switch to manager portal
-      window.location.href = "http://localhost:5175/";
+      window.location.href = MANAGER_PORTAL_URL;
     } else {
       // Switch to user portal
-      window.location.href = "http://localhost:5173/";
+      window.location.href = USER_PORTAL_URL;
     }
   };
 
@@ -92,9 +96,9 @@ export function RoleSwitcherCompact({ currentPortal }: RoleSwitcherProps): JSX.E
       className="portal-switch-btn"
       onClick={() => {
         if (currentPortal === "manager") {
-          window.location.href = "http://localhost:5173/";
+          window.location.href = USER_PORTAL_URL;
         } else {
-          window.location.href = "http://localhost:5175/";
+          window.location.href = MANAGER_PORTAL_URL;
         }
       }}
     >

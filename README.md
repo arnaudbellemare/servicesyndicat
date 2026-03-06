@@ -45,14 +45,74 @@ npm test
 
 ## Environment Variables
 
-Create a `.env` file with:
+Create a `.env` file (see `.env.example` for full reference):
 
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_USER_PORTAL_URL=https://your-domain.com
+VITE_MANAGER_PORTAL_URL=https://manager.your-domain.com
 VITE_TINYBIRD_TOKEN=optional-analytics-token
 VITE_EMAIL_API_URL=optional-email-api
+VITE_SENTRY_DSN=optional-error-tracking
 ```
+
+## Production Deployment
+
+### Checklist
+
+1. **Environment**
+   - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (required for real data)
+   - Set `VITE_USER_PORTAL_URL` and `VITE_MANAGER_PORTAL_URL` to production URLs
+   - Do not commit `.env` to version control
+
+2. **Supabase**
+   - Run migrations on the production Supabase project
+   - Configure Row Level Security (RLS) policies for all tables
+   - Set up storage buckets and policies if using file uploads
+
+3. **Build**
+   - Run `npm run build` — output is in `dist/`
+   - Serve `dist/` with a static host (Vercel, Netlify, nginx, etc.)
+   - Ensure the SPA fallback routes to `index.html` for client-side routing
+
+4. **Optional**
+   - Configure email provider (SendGrid, SES, etc.) for Edge Functions
+   - Add Sentry or similar for error tracking
+   - Enable PWA updates (Service Worker registers automatically in production)
+
+### Optional Integrations
+
+| Env Var | Purpose |
+|---------|---------|
+| `VITE_SENTRY_DSN` | Error tracking (Sentry) – auto-reports when set |
+| `VITE_EMAIL_API_URL` | Client-side email – POSTs to this URL when set |
+| `VITE_PAYMENT_API_URL` | Online condo fee payment – creates Square/Stripe link when set |
+
+### Supabase Migration
+
+Run the migration on your Supabase project:
+
+```bash
+supabase db push
+# or apply supabase/migrations/20260101000000_service_syndicat_setup.sql manually
+```
+
+The migration creates: `cross_portal_notifications`, penalty columns, RLS policies, storage buckets.
+
+### Demo Mode
+
+When Supabase env vars are unset, the app runs in **demo mode** with in-memory data and a "DEMO" badge. For production, always configure Supabase so real authentication and data are used.
+
+## Specification
+
+See `docs/SPEC.md` for:
+
+- Given/When/Then scenarios (co-owner fees, requests, RLS)
+- Failure-handling specifications
+- User–unit mapping and auth contract
+- Requirement IDs and acceptance criteria
+- Test strategy
 
 ## Project Structure
 

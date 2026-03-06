@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode
 } from "react";
-import { supabase, isSupabaseConfigured } from "./supabaseClient";
+import { supabase, isSupabaseConfigured, setRememberMe } from "./supabaseClient";
 import type { User, Session } from "@supabase/supabase-js";
 
 export type UserRole = "admin" | "manager" | "accountant" | "maintenance" | "board_member" | "co_owner" | "tenant";
@@ -29,7 +29,7 @@ interface AuthContextValue {
   isTenant: boolean;
   hasRole: (role: UserRole) => boolean;
   hasAnyRole: (roles: UserRole[]) => boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -53,7 +53,7 @@ function getDemoUser(): { user: User; permissions: UserPermissions } | null {
       app_metadata: {
         roles: roles,
         managed_buildings: [],
-        owned_units: ["unit-1"],
+        owned_units: ["unit-001"],
         rented_units: [],
       },
       created_at: new Date().toISOString(),
@@ -62,7 +62,7 @@ function getDemoUser(): { user: User; permissions: UserPermissions } | null {
     const permissions: UserPermissions = {
       roles: roles,
       managedBuildings: [],
-      ownedUnits: ["unit-1"],
+      ownedUnits: ["unit-001"],
       rentedUnits: [],
     };
 
@@ -130,7 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
     return roles.some(role => hasRole(role));
   };
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, rememberMe = true) => {
+    setRememberMe(rememberMe);
     if (!isSupabaseConfigured) {
       // Demo mode - just set localStorage
       localStorage.setItem(DEMO_USER_KEY, JSON.stringify({

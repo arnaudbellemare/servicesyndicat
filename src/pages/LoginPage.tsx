@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, Navigate } from "react-router-dom";
+import { useLocation, useSearchParams, Navigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
@@ -9,18 +9,21 @@ import "./LoginPage.css";
 export function LoginPage(): JSX.Element {
   const { t } = useLocale();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { user, signIn } = useAuth();
   const isDemoMode = !isSupabaseConfigured;
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgotMessage, setShowForgotMessage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (user) {
-    const from = location.state?.from?.pathname || "/";
-    return <Navigate to={from} replace />;
+    const redirectTo = searchParams.get("redirect") || location.state?.from?.pathname || "/";
+    return <Navigate to={redirectTo} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,7 +31,7 @@ export function LoginPage(): JSX.Element {
     setError(null);
     setIsSubmitting(true);
 
-    const { error } = await signIn(email, password);
+    const { error } = await signIn(email, password, rememberMe);
     
     if (error) {
       setError(t("Email ou mot de passe incorrect", "Invalid email or password"));
@@ -122,13 +125,30 @@ export function LoginPage(): JSX.Element {
 
               <div className="form-options">
                 <label className="checkbox-label">
-                  <input type="checkbox" />
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                  />
                   <span>{t("Se souvenir de moi", "Remember me")}</span>
                 </label>
-                <a href="#" className="forgot-password">
+                <button
+                  type="button"
+                  className="forgot-password"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowForgotMessage(true);
+                  }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", font: "inherit", padding: 0, textDecoration: "underline" }}
+                >
                   {t("Mot de passe oublié?", "Forgot password?")}
-                </a>
+                </button>
               </div>
+              {showForgotMessage && (
+                <p className="login-error" style={{ marginTop: "0.5rem", fontSize: "0.875rem" }}>
+                  {t("Contactez le gestionnaire ou l'administrateur pour réinitialiser votre mot de passe.", "Contact the manager or administrator to reset your password.")}
+                </p>
+              )}
 
               <button
                 type="submit"
@@ -151,7 +171,7 @@ export function LoginPage(): JSX.Element {
           
           <p className="portal-switch">
             {t("Vous êtes gestionnaire? ", "Are you a manager? ")}
-            <a href="http://localhost:5175/login">{t("Accéder au portail gestion", "Access manager portal")}</a>
+            <a href={`${import.meta.env.VITE_MANAGER_PORTAL_URL || "http://localhost:5175"}/login`}>{t("Accéder au portail gestion", "Access manager portal")}</a>
           </p>
         </div>
       </div>

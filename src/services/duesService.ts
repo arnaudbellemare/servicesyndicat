@@ -1,6 +1,6 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
-import type { DuesStatus, MemberDues, PaymentMethod } from "../types/supabase";
+import type { DuesStatus, MemberDues, MemberDuesPaymentMethod } from "../types/supabase";
 
 export interface DuesFilters {
   status?: DuesStatus;
@@ -15,7 +15,7 @@ export interface CreateDuesPayload {
   period_year: number;
   amount_due: number;
   amount_paid?: number;
-  payment_method?: PaymentMethod;
+  payment_method?: MemberDuesPaymentMethod;
 }
 
 const demoDues: MemberDues[] = [
@@ -94,9 +94,11 @@ export async function listDues(filters: DuesFilters = {}): Promise<MemberDues[]>
     return result;
   }
 
-  let query = supabase.from("member_dues").select("*").order("period_year", {
-    ascending: false
-  }).order("period_month", { ascending: false });
+  let query = supabase
+    .from("member_dues")
+    .select("*")
+    .order("period_year", { ascending: false })
+    .order("period_month", { ascending: false });
 
   if (filters.status) {
     query = query.eq("status", filters.status);
@@ -196,7 +198,7 @@ export async function createDuesRecord(payload: CreateDuesPayload): Promise<Memb
       payment_method: payload.payment_method ?? null,
       status:
         payload.amount_paid && payload.amount_paid >= payload.amount_due ? "paid" : "pending"
-    })
+    } as never)
     .select("*")
     .single();
   if (error) {
@@ -208,7 +210,7 @@ export async function createDuesRecord(payload: CreateDuesPayload): Promise<Memb
 export async function recordPayment(
   duesId: string,
   amount: number,
-  paymentMethod: PaymentMethod
+  paymentMethod: MemberDuesPaymentMethod
 ): Promise<MemberDues> {
   if (!isSupabaseConfigured) {
     const index = demoDues.findIndex((d) => d.id === duesId);
@@ -220,8 +222,6 @@ export async function recordPayment(
     let status: DuesStatus = "partial";
     if (newAmountPaid >= record.amount_due) {
       status = "paid";
-    } else if (record.status === "pending" && newAmountPaid > 0) {
-      // Keep as partial since payment was made but not fully paid
     }
 
     const updated: MemberDues = {
@@ -236,7 +236,6 @@ export async function recordPayment(
     return updated;
   }
 
-  // First get current record
   const { data: current } = await supabase
     .from("member_dues")
     .select("*")
@@ -262,7 +261,7 @@ export async function recordPayment(
       payment_method: paymentMethod,
       status: newStatus,
       updated_at: new Date().toISOString()
-    })
+    } as never)
     .eq("id", duesId)
     .select("*")
     .single();
@@ -292,9 +291,7 @@ export function calculateDuesSummary(dues: MemberDues[]) {
   };
 }
 
-export function subscribeToDues(
-  onChange: (dues: MemberDues) => void
-): RealtimeChannel {
+export function subscribeToDues(onChange: (dues: MemberDues) => void): RealtimeChannel {
   if (!isSupabaseConfigured) {
     const noopChannel = {
       unsubscribe: () => Promise.resolve("ok")

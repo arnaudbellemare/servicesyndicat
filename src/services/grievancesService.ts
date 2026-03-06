@@ -77,7 +77,7 @@ const demoGrievances: Grievance[] = [
       "DESCRIPTION:",
       "Le membre postule à une promotion pour laquelle elle est qualifiée.",
       "Le poste a été attribué à un candidat moins expérimenté.",
-      "Des commentaires inappropriés ont été faits par le superviseur.",",",
+      "Des commentaires inappropriés ont été faits par le superviseur.",
       "Demande: Enquête sur le processus de sélection et révision de la décision."
     ].join("\n"),
     status: "under_review",
@@ -224,7 +224,7 @@ export async function createGrievance(payload: CreateGrievancePayload): Promise<
     return demoGrievance;
   }
 
-  const insertPayload: Inserts<"grievances"> = {
+  const insertPayload = {
     title: payload.title,
     member_name: payload.member_name,
     member_email: payload.member_email ?? null,
@@ -241,7 +241,7 @@ export async function createGrievance(payload: CreateGrievancePayload): Promise<
 
   const { data, error } = await supabase
     .from("grievances")
-    .insert(insertPayload)
+    .insert(insertPayload as never)
     .select("*")
     .single();
   if (error) {
@@ -270,10 +270,7 @@ export async function updateGrievance(
 
   const { data, error } = await supabase
     .from("grievances")
-    .update({
-      ...patch,
-      updated_at: new Date().toISOString()
-    })
+    .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq("id", grievanceId)
     .select("*")
     .single();
@@ -322,7 +319,7 @@ export async function addGrievanceComment(
       grievance_id: grievanceId,
       body,
       author_id: authData.user?.id ?? null
-    })
+    } as never)
     .select("*")
     .single();
   if (error) {

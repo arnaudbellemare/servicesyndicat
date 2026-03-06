@@ -135,12 +135,13 @@ export function TrackingCategoryPage(): JSX.Element {
                   <span className={`grievance-status grievance-status-${g.status}`}>
                     {g.status}
                   </span>
-                  <Button asChild variant="secondary" className="btn-with-icon">
-                    <Link to={`/plaintes/${g.id}`}>
-                      <ExternalLink size={16} style={{ marginRight: "6px" }} />
-                      {t("Ouvrir", "Open")}
-                    </Link>
-                  </Button>
+                  <Link
+                    to={`/plaintes/${g.id}`}
+                    className="btn btn-secondary btn-with-icon"
+                  >
+                    <ExternalLink size={16} style={{ marginRight: "6px" }} />
+                    {t("Ouvrir", "Open")}
+                  </Link>
                 </div>
               </article>
             ))

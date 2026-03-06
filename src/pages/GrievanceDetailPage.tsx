@@ -6,8 +6,16 @@ import { Input } from "../components/ui/Input";
 import {
   addGrievanceComment,
   getGrievanceById,
-  listGrievanceComments
+  listGrievanceComments,
+  subscribeToGrievances,
+  unsubscribeFromGrievances
 } from "../services/grievancesService";
+import {
+  listGrievanceTasks,
+  createGrievanceTask,
+  updateGrievanceTask,
+  type GrievanceTask
+} from "../services/grievanceTasksService";
 import {
   sendGrievanceNotificationAndUpdate,
   type NotificationResult
@@ -22,11 +30,6 @@ type GrievanceRouteParams = {
 
 type GrievanceTab = "details" | "messages" | "tasks" | "history";
 
-interface TaskItem {
-  id: string;
-  label: string;
-  done: boolean;
-}
 
 const useTabLabelMap = (t: (fr: string, en: string) => string): Record<GrievanceTab, string> => ({
   details: t("Détails", "Details"),
@@ -87,7 +90,7 @@ export function GrievanceDetailPage(): JSX.Element {
   const [comments, setComments] = useState<GrievanceComment[]>([]);
   const [activeTab, setActiveTab] = useState<GrievanceTab>("details");
   const [taskInput, setTaskInput] = useState("");
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [tasks, setTasks] = useState<GrievanceTask[]>([]);
   const [commentInput, setCommentInput] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
@@ -108,18 +111,29 @@ export function GrievanceDetailPage(): JSX.Element {
   const statusLabelMap = useStatusLabelMap(t);
 
   const loadGrievance = async (id: string) => {
-    const [grievanceData, commentData] = await Promise.all([
+    const [grievanceData, commentData, taskData] = await Promise.all([
       getGrievanceById(id),
-      listGrievanceComments(id)
+      listGrievanceComments(id),
+      listGrievanceTasks(id).catch(() => [])
     ]);
     setGrievance(grievanceData);
     setComments(commentData);
+    setTasks(taskData);
   };
 
   useEffect(() => {
     if (!grievanceId) return;
     setIsLoading(true);
     void loadGrievance(grievanceId).finally(() => setIsLoading(false));
+  }, [grievanceId]);
+
+  useEffect(() => {
+    const channel = subscribeToGrievances(() => {
+      if (grievanceId) void loadGrievance(grievanceId);
+    });
+    return () => {
+      unsubscribeFromGrievances(channel);
+    };
   }, [grievanceId]);
 
   useEffect(() => {
@@ -140,13 +154,24 @@ export function GrievanceDetailPage(): JSX.Element {
     }
   };
 
-  const handleAddTask = () => {
-    if (!taskInput.trim()) return;
-    setTasks((prev) => [
-      ...prev,
-      { id: `task-${crypto.randomUUID()}`, label: taskInput.trim(), done: false }
-    ]);
-    setTaskInput("");
+  const handleAddTask = async () => {
+    if (!grievance || !taskInput.trim()) return;
+    try {
+      const created = await createGrievanceTask(grievance.id, taskInput.trim());
+      setTasks((prev) => [...prev, created]);
+      setTaskInput("");
+    } catch (err) {
+      console.error("[GrievanceDetailPage] Failed to add task:", err);
+    }
+  };
+
+  const handleToggleTask = async (task: GrievanceTask) => {
+    try {
+      const updated = await updateGrievanceTask(task.id, { done: !task.done });
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
+    } catch (err) {
+      console.error("[GrievanceDetailPage] Failed to update task:", err);
+    }
   };
 
   const handleNotifyMember = async () => {
@@ -342,13 +367,7 @@ export function GrievanceDetailPage(): JSX.Element {
                   <input
                     type="checkbox"
                     checked={task.done}
-                    onChange={() =>
-                      setTasks((prev) =>
-                        prev.map((item) =>
-                          item.id === task.id ? { ...item, done: !item.done } : item
-                        )
-                      )
-                    }
+                    onChange={() => void handleToggleTask(task)}
                   />
                   <span>{task.label}</span>
                 </label>
@@ -361,7 +380,7 @@ export function GrievanceDetailPage(): JSX.Element {
               value={taskInput}
               onChange={(event) => setTaskInput(event.target.value)}
             />
-            <Button variant="secondary" onClick={handleAddTask}>
+            <Button variant="secondary" onClick={() => void handleAddTask()}>
               {t("Ajouter", "Add")}
             </Button>
           </div>

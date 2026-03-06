@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { LogOut, HelpCircle, Sun, Moon } from "lucide-react";
+import { IconButton } from "frosted-ui";
 import { useAuth } from "../lib/auth";
 import { RoleSwitcherCompact } from "../components/RoleSwitcher";
+import { NotificationBell } from "../components/NotificationBell";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { Button } from "../components/ui/Button";
 import { UserGuideModal } from "../components/UserGuideModal";
+import { BottomNav } from "../components/BottomNav";
 import { useLocale } from "../i18n/LocaleProvider";
 
 const THEME_STORAGE_KEY = "syndicat-theme";
@@ -31,7 +34,13 @@ export function AppLayout(): JSX.Element {
     t("Invité", "Guest");
 
   useEffect(() => {
-    document.body.classList.toggle("theme-dark", theme === "dark");
+    const isDark = theme === "dark";
+    document.body.classList.toggle("theme-dark", isDark);
+    document.body.classList.toggle("dark", isDark);
+    document.body.classList.toggle("light", !isDark);
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(isDark ? "dark" : "light");
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
@@ -50,7 +59,7 @@ export function AppLayout(): JSX.Element {
                   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                   svg.setAttribute('viewBox', '0 0 40 40');
                   svg.setAttribute('fill', 'none');
-                  svg.innerHTML = '<rect width="40" height="40" rx="10" fill="#2d6a4f"/><path d="M10 20C10 14.4772 14.4772 10 20 10C25.5228 10 30 14.4772 30 20C30 25.5228 25.5228 30 20 30" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="4" fill="white"/>';
+                  svg.innerHTML = '<rect width="40" height="40" rx="12" fill="#34c759"/><path d="M10 20C10 14.4772 14.4772 10 20 10C25.5228 10 30 14.4772 30 20C30 25.5228 25.5228 30 20 30" stroke="white" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="4" fill="white"/>';
                   e.currentTarget.parentElement?.appendChild(svg);
                 }}
               />
@@ -72,17 +81,6 @@ export function AppLayout(): JSX.Element {
               </svg>
               <span>{t("Accueil", "Home")}</span>
             </NavLink>
-            <NavLink
-              to="/avance"
-              className={({ isActive }) => (isActive ? "home-link active" : "home-link")}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-              <span>{t("Avancé", "Advanced")}</span>
-            </NavLink>
           </nav>
         </div>
 
@@ -90,27 +88,30 @@ export function AppLayout(): JSX.Element {
           {isDemoMode && (
             <span className="demo-badge-header">DEMO</span>
           )}
+          <NotificationBell />
           <RoleSwitcherCompact currentPortal="user" />
-          <button
-            className="icon-pill"
+          <IconButton
+            variant="soft"
+            color="gray"
+            size="2"
             aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
             onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
-            type="button"
           >
-            <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
-          </button>
-          <button
-            className="lang-toggle"
-            type="button"
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </IconButton>
+          <Button
+            variant="secondary"
+            size="sm"
             aria-label={t("Changer la langue", "Switch language")}
             onClick={() => setLanguage((current) => (current === "fr" ? "en" : "fr"))}
+            style={{ minWidth: 48, padding: "6px 10px" }}
           >
-            <span>{language.toUpperCase()}</span>
-          </button>
-          <div className="user-chip" title={permissions?.roles.join(", ")}>
+            {language.toUpperCase()}
+          </Button>
+          <Link to="/profil" className="user-chip" title={permissions?.roles.join(", ")}>
             <span className="user-chip-avatar">{displayName[0]?.toUpperCase()}</span>
             <span>{displayName}</span>
-          </div>
+          </Link>
           <Button
             variant="secondary"
             onClick={() => void signOut()}
@@ -124,14 +125,15 @@ export function AppLayout(): JSX.Element {
       </header>
 
       <div className="guide-row">
-        <button className="guide-button" type="button" onClick={() => setGuideOpen(true)}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setGuideOpen(true)}
+          style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
+        >
+          <HelpCircle size={16} />
           {t("Guide d'utilisation", "User guide")}
-        </button>
+        </Button>
       </div>
 
       <main className="app-main">
@@ -139,6 +141,7 @@ export function AppLayout(): JSX.Element {
       </main>
 
       <UserGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <BottomNav />
     </div>
   );
 }

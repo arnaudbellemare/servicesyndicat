@@ -156,7 +156,7 @@ export async function createAssembly(payload: CreateAssemblyPayload): Promise<As
       quorum_required: payload.quorum_required ?? 25,
       quorum_achieved: false,
       status: "scheduled"
-    })
+    } as never)
     .select("*")
     .single();
   if (error) {
@@ -188,7 +188,7 @@ export async function updateAssembly(
     .update({
       ...patch,
       updated_at: new Date().toISOString()
-    })
+    } as never)
     .eq("id", assemblyId)
     .select("*")
     .single();
@@ -243,7 +243,7 @@ export async function registerAttendance(
       attended,
       proxy_for: proxyFor ?? null,
       voted
-    })
+    } as never)
     .select("*")
     .single();
   if (error) {
@@ -252,9 +252,7 @@ export async function registerAttendance(
   return data as AssemblyAttendance;
 }
 
-export function subscribeToAssemblies(
-  onChange: (assembly: Assembly) => void
-): RealtimeChannel {
+export function subscribeToAssemblies(onChange: () => void): RealtimeChannel {
   if (!isSupabaseConfigured) {
     const noopChannel = {
       unsubscribe: () => Promise.resolve("ok")
@@ -267,9 +265,8 @@ export function subscribeToAssemblies(
     .on(
       "postgres_changes",
       { event: "*", schema: "public", table: "assemblies" },
-      (payload) => {
-        const next = payload.new as Assembly;
-        onChange(next);
+      () => {
+        onChange();
       }
     )
     .subscribe();

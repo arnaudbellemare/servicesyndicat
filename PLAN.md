@@ -294,3 +294,27 @@ Creating a union/syndicat management platform adapted from the Gestion Velora se
 6. Workplace mapping
 7. Negotiation proposal tracking
 8. Voting/ratification tools
+
+---
+
+## Test Strategy
+
+See `docs/SPEC.md` for Given/When/Then scenarios, failure handling, and requirement IDs.
+
+### Unit tests
+- **Scope**: Services with mocked Supabase client
+- **Coverage**: Demo vs real branch; `listCondoFees`, `getCondoFee`, `createRequest`, etc.
+- **Tools**: Vitest (already configured)
+
+### Integration tests
+- **Scope**: Supabase + RLS with test project
+- **Coverage**: Co-owner can read own fees; co-owner cannot read other unit's fees
+- **Tools**: Vitest + Supabase local or test project
+
+### E2E tests
+- **Scope**: Critical user flows (login, view fees, submit request, export PDF)
+- **Tools**: Playwright (in devDependencies)
+
+### Security tests
+- **Scope**: RLS policies
+- **Coverage**: Automated cross-unit access denial tests

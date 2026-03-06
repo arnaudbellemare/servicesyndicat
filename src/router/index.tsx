@@ -14,6 +14,34 @@ import { TrackingCategoryPage } from "../pages/TrackingCategoryPage";
 import { ResourcesPage } from "../pages/ResourcesPage";
 import { AssembliesPage } from "../pages/AssembliesPage";
 import { AdvancedPage } from "../pages/AdvancedPage";
+import { CondoFeesPage } from "../pages/CondoFeesPage";
+import { CondoFeeDetailPage } from "../pages/CondoFeeDetailPage";
+import { UnitChargeDetailPage } from "../pages/UnitChargeDetailPage";
+import { PreAuthorizedPaymentPage } from "../pages/PreAuthorizedPaymentPage";
+import { RequestDetailPage } from "../pages/RequestDetailPage";
+import { MeetingDetailPage } from "../pages/MeetingDetailPage";
+import { AnnouncementDetailPage } from "../pages/AnnouncementDetailPage";
+import { DocumentDetailPage } from "../pages/DocumentDetailPage";
+import { WorkOrderDetailPage } from "../pages/WorkOrderDetailPage";
+import { WorkOrdersPage } from "../pages/WorkOrdersPage";
+import { MonLocatairePage } from "../pages/MonLocatairePage";
+import { BoardRoute } from "../components/BoardRoute";
+import { BoardTechnicalTodosPage } from "../pages/board/BoardTechnicalTodosPage";
+import { BoardContingencyStudyPage } from "../pages/board/BoardContingencyStudyPage";
+import { BoardInvoicesPage } from "../pages/board/BoardInvoicesPage";
+import { BoardMeetingsPage } from "../pages/board/BoardMeetingsPage";
+import { BoardDamageApprovalsPage } from "../pages/board/BoardDamageApprovalsPage";
+import { UnionOnlyRoute } from "../components/UnionOnlyRoute";
+import { FaqPage } from "../pages/FaqPage";
+import { ProtocolsPage } from "../pages/ProtocolsPage";
+import { BudgetPage } from "../pages/BudgetPage";
+import { DocumentsHubPage } from "../pages/DocumentsHubPage";
+import { FindAProPage } from "../pages/FindAProPage";
+import { PerksPage } from "../pages/PerksPage";
+import { ProfilePage } from "../pages/ProfilePage";
+import { ForumPage } from "../pages/ForumPage";
+import { RequestsHubPage } from "../pages/RequestsHubPage";
+import { AcceptInvitePage } from "../pages/AcceptInvitePage";
 
 // Roles that can access the user portal
 const USER_ROLES = ["admin", "board_member", "co_owner", "tenant"] as const;
@@ -24,6 +52,10 @@ export const router = createBrowserRouter([
     element: <LoginPage />,
   },
   {
+    path: "/accept-invite",
+    element: <AcceptInvitePage />,
+  },
+  {
     path: "/",
     element: (
       <ProtectedRoute requiredRoles={[...USER_ROLES]}>
@@ -32,16 +64,142 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <HomePage /> },
-      { path: "consultation", element: <ConsultationPage /> },
-      { path: "plaintes", element: <GrievancesPage /> },
-      { path: "plaintes/:grievanceId", element: <GrievanceDetailPage /> },
-      { path: "cotisations", element: <DuesPage /> },
-      { path: "negociations", element: <NegotiationsPage /> },
-      { path: "assemblees", element: <AssembliesPage /> },
-      { path: "ressources", element: <ResourcesPage /> },
-      { path: "suivi", element: <TrackingHubPage /> },
-      { path: "suivi/:categoryId", element: <TrackingCategoryPage /> },
-      { path: "avance", element: <AdvancedPage /> },
+      { path: "profil", element: <ProfilePage /> },
+      {
+        path: "consultation",
+        element: (
+          <UnionOnlyRoute>
+            <ConsultationPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "plaintes",
+        element: (
+          <UnionOnlyRoute>
+            <GrievancesPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "plaintes/:grievanceId",
+        element: (
+          <UnionOnlyRoute>
+            <GrievanceDetailPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "cotisations",
+        element: (
+          <UnionOnlyRoute>
+            <DuesPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "negociations",
+        element: (
+          <UnionOnlyRoute>
+            <NegotiationsPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "assemblees",
+        element: (
+          <UnionOnlyRoute>
+            <AssembliesPage />
+          </UnionOnlyRoute>
+        )
+      },
+      { path: "fees", element: <CondoFeesPage /> },
+      { path: "fees/charges/:chargeId", element: <UnitChargeDetailPage /> },
+      { path: "fees/paiement-preautorise", element: <PreAuthorizedPaymentPage /> },
+      { path: "fees/:feeId", element: <CondoFeeDetailPage /> },
+      { path: "locataire", element: <MonLocatairePage /> },
+      { path: "requests", element: <RequestsHubPage /> },
+      { path: "requests/:requestId", element: <RequestDetailPage /> },
+      { path: "faq", element: <FaqPage /> },
+      { path: "protocols", element: <ProtocolsPage /> },
+      { path: "budget", element: <BudgetPage /> },
+      { path: "documents", element: <DocumentsHubPage /> },
+      { path: "find-pro", element: <FindAProPage /> },
+      { path: "perks", element: <PerksPage /> },
+      { path: "forum", element: <ForumPage /> },
+      { path: "meetings/:meetingId", element: <MeetingDetailPage /> },
+      { path: "announcements/:announcementId", element: <AnnouncementDetailPage /> },
+      { path: "documents/:documentId", element: <DocumentDetailPage /> },
+      { path: "work-orders", element: <WorkOrdersPage /> },
+      { path: "work-orders/:workOrderId", element: <WorkOrderDetailPage /> },
+      {
+        path: "ressources",
+        element: <ResourcesPage />
+      },
+      {
+        path: "suivi",
+        element: (
+          <UnionOnlyRoute>
+            <TrackingHubPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "suivi/:categoryId",
+        element: (
+          <UnionOnlyRoute>
+            <TrackingCategoryPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "avance",
+        element: (
+          <UnionOnlyRoute>
+            <AdvancedPage />
+          </UnionOnlyRoute>
+        )
+      },
+      {
+        path: "conseil/taches-techniques",
+        element: (
+          <BoardRoute>
+            <BoardTechnicalTodosPage />
+          </BoardRoute>
+        )
+      },
+      {
+        path: "conseil/etude-fonds",
+        element: (
+          <BoardRoute>
+            <BoardContingencyStudyPage />
+          </BoardRoute>
+        )
+      },
+      {
+        path: "conseil/factures",
+        element: (
+          <BoardRoute>
+            <BoardInvoicesPage />
+          </BoardRoute>
+        )
+      },
+      {
+        path: "conseil/reunions",
+        element: (
+          <BoardRoute>
+            <BoardMeetingsPage />
+          </BoardRoute>
+        )
+      },
+      {
+        path: "conseil/approbations-sinistres",
+        element: (
+          <BoardRoute>
+            <BoardDamageApprovalsPage />
+          </BoardRoute>
+        )
+      },
       { path: "*", element: <NotFoundPage /> }
     ]
   }

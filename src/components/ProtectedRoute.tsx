@@ -29,12 +29,6 @@ export function ProtectedRoute({
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Check if this is a demo user - allow all access in demo mode
-  const isDemoUser = localStorage.getItem("demo-user") !== null;
-  if (isDemoUser) {
-    return <>{children}</>;
-  }
-
   if (requiredRoles && requiredRoles.length > 0) {
     const hasRequiredRole = hasAnyRole(requiredRoles);
     

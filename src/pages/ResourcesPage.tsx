@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Modal } from "../components/Modal";
@@ -79,6 +80,7 @@ const resources: Resource[] = [
 
 export function ResourcesPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
 
   const handleAccessResource = (resource: Resource) => {
@@ -139,18 +141,29 @@ export function ResourcesPage(): JSX.Element {
             </div>
 
             <div className="modal-footer">
-              <Button variant="secondary" onClick={() => setSelectedResource(null)}>
-                {t("Fermer", "Close")}
-              </Button>
-              <Button onClick={() => {
-                // Simulate download or action
-                alert(t("Fonctionnalité à venir - Téléchargement simulé", "Feature coming soon - Simulated download"));
-                setSelectedResource(null);
-              }}>
-                {selectedResource.type === "document" && t("Télécharger", "Download")}
-                {selectedResource.type === "tool" && t("Ouvrir", "Open")}
-                {selectedResource.type === "link" && t("Visiter", "Visit")}
-              </Button>
+              {selectedResource.actionUrl ? (
+                <>
+                  <Button variant="secondary" onClick={() => setSelectedResource(null)}>
+                    {t("Fermer", "Close")}
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      if (selectedResource.actionUrl?.startsWith("/")) {
+                        navigate(selectedResource.actionUrl);
+                      } else if (selectedResource.actionUrl) {
+                        window.open(selectedResource.actionUrl, "_blank");
+                      }
+                      setSelectedResource(null);
+                    }}
+                  >
+                    {selectedResource.type === "link" ? t("Visiter", "Visit") : t("Ouvrir", "Open")}
+                  </Button>
+                </>
+              ) : (
+                <Button onClick={() => setSelectedResource(null)}>
+                  {t("Fermer", "Close")}
+                </Button>
+              )}
             </div>
           </div>
         )}

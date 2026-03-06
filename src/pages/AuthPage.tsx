@@ -145,7 +145,7 @@ export function AuthPage(): JSX.Element {
       <div className="portal-switch-note">
         <p>
           {t("Vous êtes gestionnaire? ", "Are you a manager? ")}
-          <a href="http://localhost:5175/login">
+          <a href={`${import.meta.env.VITE_MANAGER_PORTAL_URL || "http://localhost:5175"}/login`}>
             {t("Accéder au portail gestion", "Access manager portal")}
           </a>
         </p>

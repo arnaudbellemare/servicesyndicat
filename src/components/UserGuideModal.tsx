@@ -1,6 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
+import { useAuth } from "../lib/auth";
 
 interface UserGuideModalProps {
   open: boolean;
@@ -15,7 +16,37 @@ interface GuideStep {
   contentEn: string;
 }
 
-const guideSteps: GuideStep[] = [
+const coOwnerGuideSteps: GuideStep[] = [
+  {
+    key: "intro",
+    titleFr: "Bienvenue – Portail copropriétaire",
+    titleEn: "Welcome – Co-owner portal",
+    contentFr:
+      "Ce portail vous permet de gérer vos frais de condo, votre locataire, les documents requis et de consulter les incidents liés à votre unité.",
+    contentEn:
+      "This portal lets you manage your condo fees, tenant, required documents, and view issues related to your unit."
+  },
+  {
+    key: "locataire",
+    titleFr: "Mon locataire",
+    titleEn: "My tenant",
+    contentFr:
+      "Consultez et modifiez les informations de votre locataire, téléversez le bail et la preuve d'assurance, consultez le règlement de l'immeuble et les incidents signalés.",
+    contentEn:
+      "View and edit your tenant information, upload lease and insurance proof, view building regulations and reported incidents."
+  },
+  {
+    key: "fees",
+    titleFr: "Frais de condo",
+    titleEn: "Condo fees",
+    contentFr:
+      "Consultez vos cotisations, pénalités et historique de paiement. Les notifications vous alertent lorsque de nouvelles cotisations ou pénalités sont appliquées.",
+    contentEn:
+      "View your fees, penalties and payment history. Notifications alert you when new fees or penalties are applied."
+  }
+];
+
+const unionGuideSteps: GuideStep[] = [
   {
     key: "intro",
     titleFr: "Bienvenue sur Gestion Syndicat",
@@ -83,8 +114,10 @@ const guideSteps: GuideStep[] = [
 
 export function UserGuideModal({ open, onClose }: UserGuideModalProps): JSX.Element {
   const { t, language } = useLocale();
+  const { hasAnyRole } = useAuth();
   const [step, setStep] = useState(0);
 
+  const guideSteps = hasAnyRole(["co_owner", "tenant"]) ? coOwnerGuideSteps : unionGuideSteps;
   const currentStep = guideSteps[step];
   const isLastStep = step === guideSteps.length - 1;
   const isFirstStep = step === 0;

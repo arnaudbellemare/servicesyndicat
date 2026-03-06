@@ -14,7 +14,7 @@ import {
   unsubscribeFromDues,
   recordPayment
 } from "../services/duesService";
-import type { DuesStatus, MemberDues, PaymentMethod } from "../types/supabase";
+import type { DuesStatus, MemberDues, MemberDuesPaymentMethod } from "../types/supabase";
 
 const statuses: { value: DuesStatus | "all"; labelFr: string; labelEn: string }[] = [
   { value: "all", labelFr: "Tous statuts", labelEn: "All statuses" },
@@ -33,7 +33,7 @@ const statusClasses: Record<DuesStatus, string> = {
   waived: "status-waived"
 };
 
-const paymentMethods: { value: PaymentMethod; labelFr: string; labelEn: string }[] = [
+const paymentMethods: { value: MemberDuesPaymentMethod; labelFr: string; labelEn: string }[] = [
   { value: "direct_deposit", labelFr: "Dépôt direct", labelEn: "Direct deposit" },
   { value: "cheque", labelFr: "Chèque", labelEn: "Cheque" },
   { value: "cash", labelFr: "Espèces", labelEn: "Cash" }
@@ -49,7 +49,7 @@ export function DuesPage(): JSX.Element {
   // Modal state
   const [selectedDue, setSelectedDue] = useState<MemberDues | null>(null);
   const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("direct_deposit");
+  const [paymentMethod, setPaymentMethod] = useState<MemberDuesPaymentMethod>("direct_deposit");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
@@ -265,7 +265,7 @@ export function DuesPage(): JSX.Element {
                     id="payment-method"
                     className="input"
                     value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                    onChange={(e) => setPaymentMethod(e.target.value as MemberDuesPaymentMethod)}
                     required
                   >
                     {paymentMethods.map((method) => (

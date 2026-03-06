@@ -37,8 +37,9 @@ export function useUserRole(): UserRoleState {
       .single()
       .then(({ data }) => {
         if (cancelled) return;
+        const row = data as { role?: UserRole } | null;
         setState({
-          role: (data?.role as UserRole) ?? defaultRole,
+          role: (row?.role as UserRole) ?? defaultRole,
           isLoading: false
         });
       });

@@ -1,34 +1,41 @@
-import * as Slot from "@radix-ui/react-slot";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { cn } from "../../lib/cn";
+import type { ComponentProps } from "react";
+import { Button as FrostedButton } from "frosted-ui";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+type FrostedButtonProps = ComponentProps<typeof FrostedButton>;
+
+type ButtonProps = Omit<FrostedButtonProps, "variant" | "color" | "size"> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
-  asChild?: boolean;
-  children: ReactNode;
-}
+};
+
+const variantMap = {
+  primary: { color: "green" as const, variant: "solid" as const },
+  secondary: { color: "gray" as const, variant: "soft" as const },
+  ghost: { color: "gray" as const, variant: "ghost" as const },
+  danger: { color: "red" as const, variant: "solid" as const },
+};
+
+const sizeMap = { sm: "1" as const, md: "2" as const, lg: "3" as const };
 
 export function Button({
   variant = "primary",
   size = "md",
-  asChild = false,
   className,
   children,
   ...props
 }: ButtonProps): JSX.Element {
-  const Component = asChild ? Slot.Root : "button";
-
-  // Use proper CSS classes from globals.css instead of Tailwind
-  const variantClass = `btn-${variant}`;
-  const sizeClass = size === "lg" ? "btn-lg" : size === "sm" ? "btn-sm" : "";
-
+  const { color, variant: fuiVariant } = variantMap[variant];
+  const fuiSize = sizeMap[size];
   return (
-    <Component
-      className={cn("btn", variantClass, sizeClass, className)}
+    <FrostedButton
+      color={color}
+      variant={fuiVariant}
+      size={fuiSize}
+      highContrast={variant === "primary"}
+      className={className}
       {...props}
     >
       {children}
-    </Component>
+    </FrostedButton>
   );
 }

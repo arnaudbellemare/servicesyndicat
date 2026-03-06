@@ -4,6 +4,7 @@ import { Card } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
 import { useLocale } from "../i18n/LocaleProvider";
 import { createGrievance } from "../services/grievancesService";
+import { addGrievanceAttachment } from "../services/grievanceAttachmentsService";
 
 interface AvailabilitySlot {
   id: string;
@@ -35,6 +36,7 @@ export function ConsultationPage(): JSX.Element {
   const [availability, setAvailability] = useState<AvailabilitySlot[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [description, setDescription] = useState("");
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -88,13 +90,23 @@ export function ConsultationPage(): JSX.Element {
             .map((slot) => `${slot.date} (${slot.period})`)
             .join(", ") || "Aucune"}`,
           `Sujets: ${selectedTypes.join(", ") || "Non spécifiés"}`,
-          `Description: ${description}`
-        ].join("\n"),
+          `Description: ${description}`,
+          attachedFiles.length > 0
+            ? `Pièces jointes: ${attachedFiles.map((f) => f.name).join(", ")}`
+            : ""
+        ].filter(Boolean).join("\n"),
         priority: isUrgent ? "urgent" : "medium",
         category: "other",
         employer_name: employerName,
         workplace_location: workplace
       });
+      for (const file of attachedFiles) {
+        try {
+          await addGrievanceAttachment(grievance.id, file);
+        } catch {
+          // Attachment upload failed; grievance still created with file names in description
+        }
+      }
       setFeedback(t("Demande envoyée avec succès.", "Request sent successfully."));
       setTimeout(() => navigate(`/plaintes/${grievance.id}`), 400);
     } catch (error) {
@@ -306,7 +318,40 @@ export function ConsultationPage(): JSX.Element {
             <button className="media-icon-btn" type="button" onClick={() => fileInputRef.current?.click()}>
               📎 {t("Joindre un fichier", "Attach a file")}
             </button>
-            <input ref={fileInputRef} type="file" accept="image/*,.pdf,.doc,.docx" multiple hidden />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,.pdf,.doc,.docx"
+              multiple
+              hidden
+              onChange={(e) => {
+                const files = e.target.files ? Array.from(e.target.files) : [];
+                setAttachedFiles((prev) => [...prev, ...files].slice(0, 5));
+                e.target.value = "";
+              }}
+            />
+            {attachedFiles.length > 0 && (
+              <div className="attached-files" style={{ marginTop: "0.5rem", fontSize: "0.875rem" }}>
+                {attachedFiles.map((f, i) => (
+                  <span key={`${f.name}-${i}`} className="badge badge-outline" style={{ marginRight: "0.25rem", marginBottom: "0.25rem" }}>
+                    {f.name}
+                    <button
+                      type="button"
+                      aria-label={t("Retirer", "Remove")}
+                      onClick={() => setAttachedFiles((prev) => prev.filter((_, j) => j !== i))}
+                      style={{ marginLeft: "0.25rem", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+                {attachedFiles.length >= 5 && (
+                  <span className="muted" style={{ display: "block", marginTop: "0.25rem" }}>
+                    {t("Maximum 5 fichiers", "Maximum 5 files")}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </Card>
 

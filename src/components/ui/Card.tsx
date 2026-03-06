@@ -1,17 +1,8 @@
-import type { HTMLAttributes, ReactNode } from "react";
-import { cn } from "../../lib/cn";
+import type { ComponentProps } from "react";
+import { Card as FrostedCard } from "frosted-ui";
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  children: ReactNode;
-}
+type CardProps = ComponentProps<typeof FrostedCard>;
 
-export function Card({ children, className, ...props }: CardProps): JSX.Element {
-  return (
-    <div
-      className={cn("card", className)}
-      {...props}
-    >
-      {children}
-    </div>
-  );
+export function Card({ variant = "surface", size = "1", className, ...props }: CardProps): JSX.Element {
+  return <FrostedCard variant={variant} size={size} className={className} {...props} />;
 }

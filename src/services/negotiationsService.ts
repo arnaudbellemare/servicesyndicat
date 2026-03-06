@@ -168,7 +168,7 @@ export async function createNegotiation(payload: CreateNegotiationPayload): Prom
       chief_negotiator: payload.chief_negotiator ?? null,
       negotiation_team: payload.negotiation_team ?? null,
       status: "preparation"
-    })
+    } as never)
     .select("*")
     .single();
   if (error) {
@@ -197,10 +197,7 @@ export async function updateNegotiation(
 
   const { data, error } = await supabase
     .from("negotiations")
-    .update({
-      ...patch,
-      updated_at: new Date().toISOString()
-    })
+    .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq("id", negotiationId)
     .select("*")
     .single();
@@ -255,7 +252,7 @@ export async function createNegotiationProposal(
       union_position: payload.union_position ?? null,
       employer_response: payload.employer_response ?? null,
       status: payload.status ?? "proposed"
-    })
+    } as never)
     .select("*")
     .single();
   if (error) {
@@ -284,10 +281,7 @@ export async function updateProposalStatus(
 
   const { data, error } = await supabase
     .from("negotiation_proposals")
-    .update({
-      status,
-      updated_at: new Date().toISOString()
-    })
+    .update({ status, updated_at: new Date().toISOString() } as never)
     .eq("id", proposalId)
     .select("*")
     .single();
