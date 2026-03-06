@@ -12,7 +12,7 @@ export function ProtectedRoute({
   requiredRoles,
   fallback 
 }: ProtectedRouteProps): JSX.Element {
-  const { user, isLoading, hasAnyRole } = useAuth();
+  const { user, isLoading, hasAnyRole, permissions } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -31,7 +31,11 @@ export function ProtectedRoute({
 
   if (requiredRoles && requiredRoles.length > 0) {
     const hasRequiredRole = hasAnyRole(requiredRoles);
-    
+    // If user has no roles at all, session may be incomplete (e.g. new domain, stale session). Redirect to login.
+    const hasNoRoles = !permissions?.roles?.length;
+    if (hasNoRoles) {
+      return <Navigate to="/login" state={{ from: location }} replace />;
+    }
     if (!hasRequiredRole) {
       if (fallback) {
         return <>{fallback}</>;
