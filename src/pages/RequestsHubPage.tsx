@@ -11,6 +11,7 @@ import {
   Field
 } from "frosted-ui";
 import { Button } from "../components/ui/Button";
+import { PolarisSelect } from "../components/PolarisSelect";
 import { Wrench, Building2, CreditCard, FileText, ShieldCheck, Key, Check, Inbox, CheckCircle2, AlertCircle } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
@@ -534,22 +535,12 @@ export function RequestsHubPage(): JSX.Element {
               {selectedServices.size > 0 && (
                 <div className="paid-service-form" style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--border)" }}>
                   {selectedServices.has("fob_access") && (
-                    <Field.Root style={{ marginBottom: "1rem" }}>
-                      <Field.Label>
-                        {t("Nombre de FOB", "Number of FOBs")}
-                      </Field.Label>
-                      <select
-                        className="input"
-                        value={fobQuantity}
-                        onChange={(e) => setFobQuantity(Number(e.target.value))}
-                      >
-                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
-                      </select>
-                    </Field.Root>
+                    <PolarisSelect
+                      label={t("Nombre de FOB", "Number of FOBs")}
+                      value={String(fobQuantity)}
+                      onChange={(v) => setFobQuantity(Number(v))}
+                      options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ value: String(n), label: String(n) }))}
+                    />
                   )}
 
                   <Field.Root>
@@ -585,39 +576,33 @@ export function RequestsHubPage(): JSX.Element {
         </Tabs.Content>
 
         <Tabs.Content value="unit-work">
-          <div className="polaris-card">
-            <div className="polaris-card-section">
-              <div className="polaris-card-header">
-                <div className="polaris-card-icon" aria-hidden>
-                  <Wrench size={20} />
-                </div>
-                <div>
-                  <h2 className="polaris-card-title">{t("Travaux dans votre unité", "Work in your unit")}</h2>
-                  <p className="polaris-card-desc">
-                    {t(
-                      "Demande de travaux techniques pour examen du conseil. Plomberie, HVAC, électricité, etc.",
-                      "Technical work request for board review. Plumbing, HVAC, electrical, etc."
-                    )}
-                  </p>
-                </div>
-              </div>
+          <Card variant="surface" className="card-frosted">
+            <Inset side="all" p="current">
+              <Heading size="4">
+                <Wrench size={20} style={{ verticalAlign: "middle", marginRight: "0.5rem" }} />
+                {t("Travaux dans votre unité", "Work in your unit")}
+              </Heading>
+              <Text size="2" color="gray" style={{ marginTop: "0.5rem", marginBottom: "1.25rem" }}>
+                {t(
+                  "Demande de travaux techniques pour examen du conseil. Plomberie, HVAC, électricité, etc.",
+                  "Technical work request for board review. Plumbing, HVAC, electrical, etc."
+                )}
+              </Text>
+              <PolarisSelect
+                id="unit-work-type"
+                label={t("Type de travaux", "Work type")}
+                value={unitWorkCategory}
+                onChange={setUnitWorkCategory}
+                placeholder={t("Sélectionnez un type...", "Select a type...")}
+                helperText={t("Choisissez la catégorie qui correspond le mieux à votre demande.", "Choose the category that best matches your request.")}
+                required
+                options={UNIT_WORK_CATEGORIES.map((c) => ({
+                  value: c.value,
+                  label: lang === "fr" ? c.labelFr : c.labelEn
+                }))}
+              />
               <div className="polaris-form-group">
-                <label className="polaris-form-label">{t("Type de travaux", "Work type")} *</label>
-                <select
-                  className="polaris-form-input"
-                  value={unitWorkCategory}
-                  onChange={(e) => setUnitWorkCategory(e.target.value)}
-                >
-                  <option value="">{t("Sélectionnez...", "Select...")}</option>
-                  {UNIT_WORK_CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {lang === "fr" ? c.labelFr : c.labelEn}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="polaris-form-group">
-                <label className="polaris-form-label">{t("Sujet", "Subject")} *</label>
+                <label className="polaris-form-label">{t("Sujet", "Subject")} <span className="polaris-required" aria-hidden> *</span></label>
                 <input
                   type="text"
                   className="polaris-form-input"
@@ -654,43 +639,36 @@ export function RequestsHubPage(): JSX.Element {
                     : t("Soumettre pour examen du conseil", "Submit for board review")}
                 </Button>
               </div>
-            </div>
-          </div>
+            </Inset>
+          </Card>
         </Tabs.Content>
 
         <Tabs.Content value="common">
-          <div className="polaris-card">
-            <div className="polaris-card-section">
-              <div className="polaris-card-header">
-                <div className="polaris-card-icon" aria-hidden>
-                  <Building2 size={20} />
-                </div>
-                <div>
-                  <h2 className="polaris-card-title">{t("Parties communes", "Common areas")}</h2>
-                  <p className="polaris-card-desc">
-                    {t(
-                      "Signalez un problème dans les parties communes ou adressez une question de gestion.",
-                      "Report a problem in common areas or ask a management question."
-                    )}
-                  </p>
-                </div>
-              </div>
+          <Card variant="surface" className="card-frosted">
+            <Inset side="all" p="current">
+              <Heading size="4">
+                <Building2 size={20} style={{ verticalAlign: "middle", marginRight: "0.5rem" }} />
+                {t("Parties communes", "Common areas")}
+              </Heading>
+              <Text size="2" color="gray" style={{ marginTop: "0.5rem", marginBottom: "1.25rem" }}>
+                {t(
+                  "Signalez un problème dans les parties communes ou adressez une question de gestion.",
+                  "Report a problem in common areas or ask a management question."
+                )}
+              </Text>
+              <PolarisSelect
+                id="common-area-category"
+                label={t("Catégorie", "Category")}
+                value={commonAreaCategory}
+                onChange={(v) => setCommonAreaCategory(v as RequestCategory)}
+                helperText={t("Type de demande pour les parties communes.", "Type of request for common areas.")}
+                options={COMMON_AREA_CATEGORIES.map((c) => ({
+                  value: c.value,
+                  label: lang === "fr" ? c.labelFr : c.labelEn
+                }))}
+              />
               <div className="polaris-form-group">
-                <label className="polaris-form-label">{t("Catégorie", "Category")}</label>
-                <select
-                  className="polaris-form-input"
-                  value={commonAreaCategory}
-                  onChange={(e) => setCommonAreaCategory(e.target.value as RequestCategory)}
-                >
-                  {COMMON_AREA_CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {lang === "fr" ? c.labelFr : c.labelEn}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="polaris-form-group">
-                <label className="polaris-form-label">{t("Sujet", "Subject")} *</label>
+                <label className="polaris-form-label">{t("Sujet", "Subject")} <span className="polaris-required" aria-hidden> *</span></label>
                 <input
                   type="text"
                   className="polaris-form-input"
@@ -729,8 +707,8 @@ export function RequestsHubPage(): JSX.Element {
                   {submitting ? t("Envoi...", "Submitting...") : t("Soumettre", "Submit")}
                 </Button>
               </div>
-            </div>
-          </div>
+            </Inset>
+          </Card>
         </Tabs.Content>
       </Tabs.Root>
     </section>
