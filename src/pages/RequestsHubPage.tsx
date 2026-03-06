@@ -11,7 +11,7 @@ import {
   Field
 } from "frosted-ui";
 import { Button } from "../components/ui/Button";
-import { Wrench, Building2, CreditCard } from "lucide-react";
+import { Wrench, Building2, CreditCard, FileText, ShieldCheck, Key, Check, Inbox, CheckCircle2, AlertCircle } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listRequests, createRequest, subscribeToRequests, unsubscribeFromRequests } from "../services/requestsService";
@@ -63,6 +63,23 @@ const COMMON_AREA_CATEGORIES: { value: RequestCategory; labelFr: string; labelEn
   { value: "administrative", labelFr: "Demande administrative", labelEn: "Administrative request" },
   { value: "other", labelFr: "Autre", labelEn: "Other" }
 ];
+
+const SERVICE_ICONS: Record<PaidServiceType, JSX.Element> = {
+  notary_documents: <FileText size={20} />,
+  attestation: <ShieldCheck size={20} />,
+  fob_access: <Key size={20} />,
+};
+
+function renderProcedure(text: string): JSX.Element {
+  const steps = text.split("\n").filter(Boolean).map(s => s.replace(/^\d+\.\s*/, ""));
+  return (
+    <ol className="paid-service-steps">
+      {steps.map((step, i) => (
+        <li key={i}>{step}</li>
+      ))}
+    </ol>
+  );
+}
 
 export function RequestsHubPage(): JSX.Element {
   const { t, language } = useLocale();
@@ -320,18 +337,16 @@ export function RequestsHubPage(): JSX.Element {
       </Text>
 
       {success && (
-        <Card className="feedback-success">
-          <Inset side="all" p="current">
-            <Text size="2">{success}</Text>
-          </Inset>
-        </Card>
+        <div className="feedback-banner feedback-banner-success">
+          <CheckCircle2 size={18} />
+          <Text size="2">{success}</Text>
+        </div>
       )}
       {error && (
-        <Card className="feedback-error">
-          <Inset side="all" p="current">
-            <Text size="2">{error}</Text>
-          </Inset>
-        </Card>
+        <div className="feedback-banner feedback-banner-error">
+          <AlertCircle size={18} />
+          <Text size="2">{error}</Text>
+        </div>
       )}
 
       <Tabs.Root value={activeTab} onValueChange={setActiveTab}>
@@ -344,13 +359,20 @@ export function RequestsHubPage(): JSX.Element {
 
         <Tabs.Content value="list">
           {requests.length === 0 ? (
-            <Card variant="surface" className="card-frosted">
-              <Inset side="all" p="current">
-                <Text size="2" color="gray">
-                  {t("Aucune demande pour le moment.", "No requests yet.")}
-                </Text>
-              </Inset>
-            </Card>
+            <div className="empty-state">
+              <div className="empty-state-icon">
+                <Inbox size={40} />
+              </div>
+              <Heading size="3" style={{ marginTop: "1rem" }}>
+                {t("Aucune demande pour le moment", "No requests yet")}
+              </Heading>
+              <Text size="2" color="gray" style={{ marginTop: "0.5rem", maxWidth: "320px", margin: "0.5rem auto 0" }}>
+                {t(
+                  "Soumettez une demande via les onglets ci-dessus pour commencer.",
+                  "Submit a request using the tabs above to get started."
+                )}
+              </Text>
+            </div>
           ) : (
             <div className="polaris-table-wrap">
               <table className="polaris-table">
@@ -469,18 +491,26 @@ export function RequestsHubPage(): JSX.Element {
                     key={svc.type}
                     variant="surface"
                     className={`paid-service-card ${selectedServices.has(svc.type) ? "selected" : ""}`}
-                    style={{ cursor: "pointer" }}
+                    style={{ cursor: "pointer", position: "relative" }}
                     onClick={() => togglePaidService(svc.type)}
                   >
+                    {selectedServices.has(svc.type) && (
+                      <div className="paid-service-check">
+                        <Check size={14} />
+                      </div>
+                    )}
                     <Inset side="all" p="current">
                       <div className="paid-service-header">
-                        <Heading size="3">{lang === "fr" ? svc.labelFr : svc.labelEn}</Heading>
-                        <span className="paid-service-amount">
+                        <div className="paid-service-icon">{SERVICE_ICONS[svc.type]}</div>
+                        <div className="paid-service-header-text">
+                          <Heading size="3">{lang === "fr" ? svc.labelFr : svc.labelEn}</Heading>
+                          <span className="paid-service-amount">
                           {formatAmount(svc.amount, lang)}
                           {svc.type === "fob_access" && selectedServices.has(svc.type) && fobQuantity > 1
                             ? ` × ${fobQuantity}`
                             : ""}
                         </span>
+                        </div>
                       </div>
                       <Text size="2" color="gray">
                         {lang === "fr" ? svc.descriptionFr : svc.descriptionEn}
@@ -494,7 +524,7 @@ export function RequestsHubPage(): JSX.Element {
                       )}
                       <details className="paid-service-procedure" onClick={(e) => e.stopPropagation()}>
                         <summary>{t("Procédure", "Procedure")}</summary>
-                        <pre>{lang === "fr" ? svc.procedureFr : svc.procedureEn}</pre>
+                        {renderProcedure(lang === "fr" ? svc.procedureFr : svc.procedureEn)}
                       </details>
                     </Inset>
                   </Card>

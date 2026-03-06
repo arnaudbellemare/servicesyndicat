@@ -2170,6 +2170,19 @@ body.theme-dark .request-title-link:hover {
 }
 
 /* Requests Hub – paid services, unit work, common area */
+.requests-hub .fui-TabsContent {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.requests-hub .card-frosted .fui-Inset {
+  padding: 1.5rem !important;
+}
+
 .requests-hub .feedback-success {
   background: var(--accent-muted, rgba(52, 199, 89, 0.12));
   border: 1px solid var(--accent);
@@ -2182,6 +2195,42 @@ body.theme-dark .request-title-link:hover {
   color: var(--danger);
 }
 
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--radius-lg);
+  font-size: 0.9375rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.feedback-banner-success {
+  background: var(--accent-muted);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+}
+
+.feedback-banner-success svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.feedback-banner-error {
+  background: var(--danger-muted);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.feedback-banner-error svg {
+  flex-shrink: 0;
+}
+
 .paid-services-list {
   display: flex;
   flex-direction: column;
@@ -2189,7 +2238,45 @@ body.theme-dark .request-title-link:hover {
 }
 
 .paid-service-card {
+  position: relative;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.paid-service-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-muted);
+  color: var(--accent);
+  border-radius: var(--radius);
+  flex-shrink: 0;
+}
+
+.paid-service-card.selected .paid-service-icon {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.paid-service-check {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  animation: scaleIn 0.2s ease-out;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
 }
 
 .paid-service-card:hover {
@@ -2265,6 +2352,15 @@ body.theme-dark .request-title-link:hover {
 }
 
 .paid-service-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.paid-service-header-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -2357,16 +2453,43 @@ body.theme-dark .request-title-link:hover {
   transform: rotate(180deg);
 }
 
-.paid-service-procedure pre {
-  white-space: pre-wrap;
-  font-family: inherit;
-  font-size: 0.8125rem;
+.paid-service-steps {
   margin: 0.75rem 0 0 0;
-  padding: 1rem;
-  color: var(--muted);
-  background: var(--surface-hover);
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  background: var(--bg-muted, var(--surface-hover));
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
+  list-style: none;
+  counter-reset: step;
+}
+
+.paid-service-steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.4rem 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.paid-service-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: -1.5rem;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-muted);
+  color: var(--accent);
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.paid-service-steps li + li {
+  border-top: 1px solid var(--border);
 }
 
 /* Request form sections – Unit work, Common areas */
@@ -2843,8 +2966,20 @@ body.theme-dark .request-title-link:hover {
 /* Empty state */
 .empty-state {
   text-align: center;
-  padding: 3rem;
+  padding: 3rem 2rem;
   color: var(--muted);
+}
+
+.empty-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--bg-muted, var(--surface-hover));
+  color: var(--muted);
+  margin: 0 auto;
 }
 
 /* Not found */
