@@ -6,11 +6,15 @@ import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { Building2, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import "./LoginPage.css";
 
+const MANAGER_PORTAL_URL = import.meta.env.VITE_MANAGER_PORTAL_URL || "https://admin.nestreva.com";
+const MANAGER_SIDE_ROLES = ["admin", "manager", "accountant", "maintenance", "board_member"] as const;
+const CLIENT_SIDE_ROLES = ["co_owner", "tenant"] as const;
+
 export function LoginPage(): JSX.Element {
   const { t } = useLocale();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { user, signIn } = useAuth();
+  const { user, signIn, permissions, hasAnyRole } = useAuth();
   const isDemoMode = !isSupabaseConfigured;
   
   const [email, setEmail] = useState("");
@@ -22,7 +26,14 @@ export function LoginPage(): JSX.Element {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (user) {
-    const redirectTo = searchParams.get("redirect") || location.state?.from?.pathname || "/";
+    const redirectTo = searchParams.get("redirect") || (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/";
+    if (permissions?.roles?.length) {
+      const onlyManagerSide = hasAnyRole([...MANAGER_SIDE_ROLES]) && !hasAnyRole([...CLIENT_SIDE_ROLES]);
+      if (onlyManagerSide) {
+        window.location.href = `${MANAGER_PORTAL_URL}${redirectTo !== "/" ? redirectTo : ""}`;
+        return null;
+      }
+    }
     return <Navigate to={redirectTo} replace />;
   }
 
