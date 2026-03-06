@@ -388,8 +388,7 @@ export function MonLocatairePage(): JSX.Element {
                             {t("Ajouter un locataire", "Add tenant")}
                           </Button>
                           <Button
-                            variant="soft"
-                            color="red"
+                            variant="danger"
                             onClick={() => setTenantToDelete(selectedTenant)}
                           >
                             {t("Supprimer le locataire", "Delete tenant")}
@@ -631,7 +630,7 @@ export function MonLocatairePage(): JSX.Element {
               <Button variant="secondary" onClick={() => setTenantToDelete(null)}>
                 {t("Annuler", "Cancel")}
               </Button>
-              <Button variant="primary" color="red" onClick={handleDeleteTenant} disabled={savingTenant}>
+              <Button variant="danger" onClick={handleDeleteTenant} disabled={savingTenant}>
                 {savingTenant ? t("Suppression...", "Deleting...") : t("Supprimer", "Delete")}
               </Button>
             </div>

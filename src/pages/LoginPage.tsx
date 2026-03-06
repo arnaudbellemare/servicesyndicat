@@ -10,7 +10,7 @@ const MANAGER_PORTAL_URL = import.meta.env.VITE_MANAGER_PORTAL_URL || "https://a
 const MANAGER_SIDE_ROLES = ["admin", "manager", "accountant", "maintenance", "board_member"] as const;
 const CLIENT_SIDE_ROLES = ["co_owner", "tenant"] as const;
 
-export function LoginPage(): JSX.Element {
+export function LoginPage(): JSX.Element | null {
   const { t } = useLocale();
   const location = useLocation();
   const [searchParams] = useSearchParams();

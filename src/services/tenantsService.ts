@@ -86,6 +86,9 @@ export async function createTenant(
   if (!isSupabaseConfigured) {
     const newTenant: Tenant = {
       ...payload,
+      email: payload.email ?? null,
+      phone: payload.phone ?? null,
+      is_active: payload.is_active ?? true,
       id: `tenant-demo-${crypto.randomUUID().slice(0, 8)}`,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
