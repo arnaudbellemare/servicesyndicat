@@ -9,8 +9,8 @@ import "./LoginPage.css";
 const MANAGER_PORTAL_URL =
   import.meta.env.VITE_MANAGER_PORTAL_URL ||
   (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175");
-const MANAGER_SIDE_ROLES = ["admin", "manager", "accountant", "maintenance", "board_member"] as const;
-const CLIENT_SIDE_ROLES = ["co_owner", "tenant"] as const;
+/** Roles that can use the client portal (ServiceSyndicat). */
+const CLIENT_PORTAL_ROLES = ["admin", "board_member", "co_owner", "tenant"] as const;
 
 export function LoginPage(): JSX.Element | null {
   const { t } = useLocale();
@@ -27,16 +27,14 @@ export function LoginPage(): JSX.Element | null {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Logged-in: only redirect to app if they have client-side access. Do NOT redirect manager-only
+  // to admin from here — they may have clicked "Accéder au portail utilisateur" to see this page.
   if (user) {
     const redirectTo = searchParams.get("redirect") || (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/";
-    if (permissions?.roles?.length) {
-      const onlyManagerSide = hasAnyRole([...MANAGER_SIDE_ROLES]) && !hasAnyRole([...CLIENT_SIDE_ROLES]);
-      if (onlyManagerSide) {
-        window.location.href = `${MANAGER_PORTAL_URL}${redirectTo !== "/" ? redirectTo : ""}`;
-        return null;
-      }
+    if (permissions?.roles?.length && hasAnyRole([...CLIENT_PORTAL_ROLES])) {
+      return <Navigate to={redirectTo} replace />;
     }
-    return <Navigate to={redirectTo} replace />;
+    // Manager-only or no roles: stay on login page so they can log in with another account or leave
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
