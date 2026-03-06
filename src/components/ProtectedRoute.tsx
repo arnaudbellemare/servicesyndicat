@@ -1,16 +1,23 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth, type UserRole } from "../lib/auth";
 
+const MANAGER_PORTAL_URL =
+  import.meta.env.VITE_MANAGER_PORTAL_URL ||
+  (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175");
+
+/** Roles that belong to the manager portal only (no access to client portal). */
+const MANAGER_ONLY_ROLES: UserRole[] = ["manager", "accountant", "maintenance"];
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredRoles?: UserRole[];
   fallback?: React.ReactNode;
 }
 
-export function ProtectedRoute({ 
-  children, 
+export function ProtectedRoute({
+  children,
   requiredRoles,
-  fallback 
+  fallback,
 }: ProtectedRouteProps): JSX.Element {
   const { user, isLoading, hasAnyRole, permissions } = useAuth();
   const location = useLocation();
@@ -25,18 +32,27 @@ export function ProtectedRoute({
   }
 
   if (!user) {
-    // Redirect to login, save the location they tried to access
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (requiredRoles && requiredRoles.length > 0) {
     const hasRequiredRole = hasAnyRole(requiredRoles);
-    // If user has no roles at all, session may be incomplete (e.g. new domain, stale session). Redirect to login.
     const hasNoRoles = !permissions?.roles?.length;
+
     if (hasNoRoles) {
       return <Navigate to="/login" state={{ from: location }} replace />;
     }
+
     if (!hasRequiredRole) {
+      // User has roles but not for this portal → if they're manager-side only, send to admin app
+      if (hasAnyRole(MANAGER_ONLY_ROLES)) {
+        window.location.href = MANAGER_PORTAL_URL;
+        return (
+          <div className="loading-screen">
+            <p>Redirection vers le portail gestion…</p>
+          </div>
+        );
+      }
       if (fallback) {
         return <>{fallback}</>;
       }
