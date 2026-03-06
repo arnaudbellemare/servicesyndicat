@@ -6,7 +6,9 @@ import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { Building2, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import "./LoginPage.css";
 
-const MANAGER_PORTAL_URL = import.meta.env.VITE_MANAGER_PORTAL_URL || "https://admin.nestreva.com";
+const MANAGER_PORTAL_URL =
+  import.meta.env.VITE_MANAGER_PORTAL_URL ||
+  (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175");
 const MANAGER_SIDE_ROLES = ["admin", "manager", "accountant", "maintenance", "board_member"] as const;
 const CLIENT_SIDE_ROLES = ["co_owner", "tenant"] as const;
 
@@ -182,7 +184,7 @@ export function LoginPage(): JSX.Element | null {
           
           <p className="portal-switch">
             {t("Vous êtes gestionnaire? ", "Are you a manager? ")}
-            <a href={`${import.meta.env.VITE_MANAGER_PORTAL_URL || "http://localhost:5175"}/login`}>{t("Accéder au portail gestion", "Access manager portal")}</a>
+            <a href={`${MANAGER_PORTAL_URL}/login`}>{t("Accéder au portail gestion", "Access manager portal")}</a>
           </p>
         </div>
       </div>

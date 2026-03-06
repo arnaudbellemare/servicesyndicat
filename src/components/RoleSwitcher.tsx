@@ -2,9 +2,14 @@ import { useAuth, type UserRole } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { User, Building2, Home, Wrench, Shield } from "lucide-react";
 
-// Get portal URLs from environment variables with fallbacks
-const USER_PORTAL_URL = import.meta.env.VITE_USER_PORTAL_URL || "http://localhost:5173";
-const MANAGER_PORTAL_URL = import.meta.env.VITE_MANAGER_PORTAL_URL || "http://localhost:5175";
+// Get portal URLs from environment variables with fallbacks (production defaults for nestreva.com)
+const USER_PORTAL_URL =
+  import.meta.env.VITE_SERVICE_PORTAL_URL ||
+  import.meta.env.VITE_USER_PORTAL_URL ||
+  (import.meta.env.PROD ? "https://client.nestreva.com" : "http://localhost:5173");
+const MANAGER_PORTAL_URL =
+  import.meta.env.VITE_MANAGER_PORTAL_URL ||
+  (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175");
 
 const roleConfig: Record<UserRole, { icon: typeof User; labelFr: string; labelEn: string; portal: "manager" | "user" | "both" }> = {
   admin: { icon: Shield, labelFr: "Administrateur", labelEn: "Administrator", portal: "both" },
