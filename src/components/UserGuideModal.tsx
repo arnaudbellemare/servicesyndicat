@@ -144,7 +144,7 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps): JSX.Elem
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={handleClose}>
+    <Dialog.Root open={open} onOpenChange={(isOpen) => { if (!isOpen) handleClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog-content guide-modal">

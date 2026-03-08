@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, Heading, Inset, Text, Badge } from "frosted-ui";
-import { Button } from "../components/ui/Button";
-import { Calendar, ChevronRight, FileDown, CreditCard } from "lucide-react";
+import { Badge } from "../components/ui/Badge";
+import { Card, Inset } from "../components/ui/Card";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
+import { ChevronRight, FileDown, CreditCard } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
@@ -40,10 +42,13 @@ export function CondoFeesPage(): JSX.Element {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const unitIds = [
-    ...(permissions?.ownedUnits ?? []),
-    ...(permissions?.rentedUnits ?? [])
-  ];
+  const unitIds = useMemo(
+    () => [...(permissions?.ownedUnits ?? []), ...(permissions?.rentedUnits ?? [])],
+    [
+      permissions?.ownedUnits?.join(",") ?? "",
+      permissions?.rentedUnits?.join(",") ?? ""
+    ]
+  );
   const primaryUnitId = unitIds[0] ?? "unit-001"; // unit-001 matches demo condo fees
 
   const loadFees = useCallback(() => {
@@ -96,15 +101,18 @@ export function CondoFeesPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Heading size="6">{t("Frais de condo", "Condo fees")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Cotisations, pénalités et historique de paiement",
-          "Fees, penalties and payment history"
-        )}
-      </Text>
+      <p className="section-label-yucca">{t("Finances", "Finances")}</p>
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Frais de condo", "Condo fees")}</h1>
+        <p className="page-header-subtitle">
+          {t(
+            "Cotisations, pénalités et historique de paiement",
+            "Fees, penalties and payment history"
+          )}
+        </p>
+      </header>
 
-      <div className="fees-summary">
+      <div className="fees-summary mission-card">
         <div className="fees-summary-hero">
           <span className="fees-summary-hero-label">{t("Solde à payer", "Balance due")}</span>
           <span className="fees-summary-hero-amount">{formatCurrency(totalBalanceWithCharges)}</span>
@@ -125,16 +133,14 @@ export function CondoFeesPage(): JSX.Element {
             </span>
           </div>
         </div>
-        <div className="fees-summary-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <Link to="/fees/paiement-preautorise">
-            <Button size="lg" variant="secondary">
-              <CreditCard size={18} aria-hidden />
-              {t("Prélèvement préautorisé", "Pre-authorized payment")}
-            </Button>
+        <div className="fees-summary-actions">
+          <Link to="/fees/paiement-preautorise" className="fees-action-btn fees-action-btn--secondary">
+            <CreditCard size={18} aria-hidden />
+            {t("Prélèvement préautorisé", "Pre-authorized payment")}
           </Link>
-          <Button
-            size="lg"
-            variant="primary"
+          <button
+            type="button"
+            className="fees-action-btn fees-action-btn--primary"
             onClick={() =>
               downloadAccountStatementPDF({
                 unitId: primaryUnitId,
@@ -146,13 +152,13 @@ export function CondoFeesPage(): JSX.Element {
           >
             <FileDown size={18} aria-hidden />
             {t("Exporter en PDF", "Export PDF")}
-          </Button>
+          </button>
         </div>
       </div>
 
-      <Card variant="surface" className="filters">
+      <div className="fees-filter">
         <select
-          className="input"
+          className="fees-filter-select"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as FeeStatus | "all")}
         >
@@ -162,27 +168,30 @@ export function CondoFeesPage(): JSX.Element {
             </option>
           ))}
         </select>
-      </Card>
+      </div>
 
       {loadError && (
         <div className="stack-sm" style={{ marginBottom: "1rem" }}>
           <Text size="2" className="text-warning">{loadError}</Text>
-          <Button variant="secondary" size="sm" onClick={loadFees}>
+          <button type="button" className="retry-btn" onClick={loadFees}>
             {t("Réessayer", "Retry")}
-          </Button>
+          </button>
         </div>
       )}
       {unitCharges.filter((c) => c.status === "pending").length > 0 && (
         <>
-          <Heading size="4" style={{ marginTop: "1.5rem", marginBottom: "0.5rem" }}>
+          <p className="section-label-yucca" style={{ marginTop: "1.5rem" }}>
+            {t("Imputations", "Charges")}
+          </p>
+          <h2 className="mission-card-title" style={{ marginBottom: "0.5rem" }}>
             {t("Factures fournisseurs imputées", "Supplier charges to your unit")}
-          </Heading>
-          <Text size="2" color="gray" style={{ marginBottom: "1rem" }}>
+          </h2>
+          <p className="mission-card-body" style={{ marginBottom: "1rem" }}>
             {t(
               "Factures de fournisseurs (plombier, réparations) imputées à votre unité par le gestionnaire.",
               "Supplier invoices (plumber, repairs) charged to your unit by the manager."
             )}
-          </Text>
+          </p>
           <div className="fee-cards-list" style={{ marginBottom: "1.5rem" }}>
             {unitCharges
               .filter((c) => c.status === "pending")
@@ -218,72 +227,60 @@ export function CondoFeesPage(): JSX.Element {
         </>
       )}
 
-      <Heading size="4" style={{ marginBottom: "0.5rem" }}>
-        {t("Cotisations mensuelles", "Monthly condo fees")}
-      </Heading>
-      {isLoading ? (
-        <Text size="2" color="gray">{t("Chargement...", "Loading...")}</Text>
-      ) : (
+      <div className="fees-section">
+        <p className="section-label-yucca" style={{ marginTop: "1.5rem" }}>{t("Historique", "History")}</p>
+        <h2 className="fees-section-title">{t("Cotisations mensuelles", "Monthly condo fees")}</h2>
+        {isLoading ? (
+          <div className="fees-loading">
+            <div className="fees-loading-spinner" aria-hidden />
+            <Text size="2" color="gray">{t("Chargement...", "Loading...")}</Text>
+          </div>
+        ) : (
         <div className="fee-cards-list">
           {fees.map((fee) => (
-            <Card key={fee.id} variant="surface" className="fee-card">
-              <Inset side="all" p="current">
-                <div className="fee-card-header">
-                  <div className="fee-card-main">
-                    <Heading size="4" className="fee-period">{formatPeriod(fee.period_month, fee.period_year, lang)}</Heading>
-                    <span className="fee-due-date">
-                      <Calendar size={14} aria-hidden />
-                      {t("Échéance", "Due")} {formatDueDate(fee.due_date, lang)}
-                    </span>
-                  </div>
-                  <Badge color={fee.status === "paid" ? "green" : fee.status === "overdue" ? "red" : "amber"} variant="soft" size="2">
-                    {getStatusLabel(statuses.find((s) => s.value === fee.status) ?? statuses[0])}
-                  </Badge>
-                </div>
+            <Link key={fee.id} to={`/fees/${fee.id}`} className="fee-row">
+              <div className="fee-row-main">
+                <span className="fee-row-period">{formatPeriod(fee.period_month, fee.period_year, lang)}</span>
+                <span className="fee-row-due">
+                  {t("Échéance", "Due")} {formatDueDate(fee.due_date, lang)}
+                </span>
                 {fee.penalty_amount > 0 && (
-                  <div className="fee-penalty">
-                    <Text size="2" color="gray">
-                      {t("Pénalité", "Penalty")}: {formatCurrency(fee.penalty_amount)}
-                      {fee.penalty_reason && ` — ${fee.penalty_reason}`}
-                      {fee.penalty_tenant_related && (
-                        <Badge color="amber" variant="soft" size="1" style={{ marginLeft: "0.5rem" }}>
-                          {t("Imputable locataire", "Tenant chargeable")}
-                        </Badge>
-                      )}
-                    </Text>
-                  </div>
+                  <span className="fee-row-penalty">
+                    {t("Pénalité", "Penalty")} {formatCurrency(fee.penalty_amount)}
+                  </span>
                 )}
-                <div className="fee-card-footer">
-                  <div className="fee-amount-display">
-                    {fee.status === "paid" ? (
-                      <span className="fee-amount-paid">{formatCurrency(fee.total_amount)}</span>
-                    ) : fee.penalty_amount > 0 && fee.total_amount !== fee.balance ? (
-                      <>
-                        <span className="fee-amount-original">{formatCurrency(fee.total_amount)}</span>
-                        <span className="fee-amount-due">{formatCurrency(fee.balance)}</span>
-                      </>
-                    ) : (
-                      <span className="fee-amount-due">{formatCurrency(fee.balance)}</span>
-                    )}
-                  </div>
-                  <Link to={`/fees/${fee.id}`} className="fee-details-link">
-                    {t("Détails", "Details")}
-                    <ChevronRight size={16} strokeWidth={2} aria-hidden />
-                  </Link>
-                </div>
-              </Inset>
-            </Card>
+              </div>
+              <div className="fee-row-meta">
+                <span className={
+                  fee.status === "paid"
+                    ? "fee-row-amount fee-row-amount--paid"
+                    : "fee-row-amount fee-row-amount--due"
+                }>
+                  {fee.status === "paid"
+                    ? formatCurrency(fee.total_amount)
+                    : fee.penalty_amount > 0 && fee.total_amount !== fee.balance
+                      ? formatCurrency(fee.balance)
+                      : formatCurrency(fee.balance)}
+                </span>
+                <span className={`fee-row-status fee-row-status--${fee.status === "paid" ? "paid" : fee.status === "overdue" ? "overdue" : "pending"}`}>
+                  {getStatusLabel(statuses.find((s) => s.value === fee.status) ?? statuses[0])}
+                </span>
+                <ChevronRight size={18} strokeWidth={2} className="fee-row-chevron" aria-hidden />
+              </div>
+            </Link>
           ))}
         </div>
-      )}
+        )}
+      </div>
 
       {!isLoading && fees.length === 0 && (
-        <Card variant="surface" className="empty-state">
-          <Inset side="all" p="current">
-            <Text size="2" color="gray">{t("Aucun frais de condo.", "No condo fees.")}</Text>
-            <BackToHome />
-          </Inset>
-        </Card>
+        <div className="empty-state-card cta-block">
+          <p className="cta-block-title">{t("Aucun frais pour le moment", "No fees yet")}</p>
+          <p className="cta-block-subtitle">
+            {t("Vos cotisations apparaîtront ici lorsqu'elles seront facturées.", "Your fees will appear here when billed.")}
+          </p>
+          <BackToHome />
+        </div>
       )}
 
     </section>

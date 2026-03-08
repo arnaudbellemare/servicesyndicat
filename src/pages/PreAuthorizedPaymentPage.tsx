@@ -1,6 +1,8 @@
 import { useEffect, useState, ChangeEvent } from "react";
 import { Link } from "react-router-dom";
-import { Card, Heading, Inset, Text, Field } from "frosted-ui";
+import { Card, Inset } from "../components/ui/Card";
+import { Field } from "../components/ui/Field";
+import { Text } from "../components/ui/Text";
 import { CreditCard, CheckCircle } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -109,7 +111,7 @@ export function PreAuthorizedPaymentPage(): JSX.Element {
     return (
       <section className="stack">
         <BackToHome to="/fees" labelFr="Retour aux frais" labelEn="Back to fees" />
-        <Heading size="6">{t("Prélèvement préautorisé", "Pre-authorized payment")}</Heading>
+        <h1 className="page-header-title">{t("Prélèvement préautorisé", "Pre-authorized payment")}</h1>
         <Card variant="surface">
           <Inset side="all" p="current">
             <Text size="2" color="gray">
@@ -129,12 +131,14 @@ export function PreAuthorizedPaymentPage(): JSX.Element {
   return (
     <section className="stack">
       <BackToHome to="/fees" labelFr="Retour aux frais" labelEn="Back to fees" />
-      <Heading size="6">{t("Prélèvement préautorisé", "Pre-authorized payment")}</Heading>
-      <Text size="2" color="gray">
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Prélèvement préautorisé", "Pre-authorized payment")}</h1>
+        <p className="page-header-subtitle">
         {lang === "fr"
           ? "Autorisez le débiteur automatique de vos frais de condo depuis votre compte bancaire. Fournissez les informations de votre chèque annulé."
           : "Authorize automatic debit of your condo fees from your bank account. Provide your void cheque information."}
-      </Text>
+        </p>
+      </header>
 
       {error && (
         <div className="stack-sm" style={{ marginBottom: "1rem" }}>

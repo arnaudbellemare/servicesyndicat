@@ -1,4 +1,6 @@
-import { Card, Heading, Inset, Text } from "frosted-ui";
+import { Card, Inset } from "../components/ui/Card";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
 import { Gift, Info } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { BackToHome } from "../components/BackToHome";
@@ -28,13 +30,15 @@ export function PerksPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Heading size="6">{t("Avantages exclusifs", "Exclusive perks")}</Heading>
-      <Text size="2" color="gray" style={{ marginTop: "0.25rem" }}>
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Avantages exclusifs", "Exclusive perks")}</h1>
+        <p className="page-header-subtitle">
         {t(
           "Offres spéciales et privilèges de notre réseau pour les copropriétaires.",
           "Special deals and privileges from our network for co-owners."
         )}
-      </Text>
+        </p>
+      </header>
 
       <div className="perks-list" style={{ marginTop: "1.5rem" }}>
         {demoPerks.map((p) => (

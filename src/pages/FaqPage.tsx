@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Accordion, Card, Heading, Inset, Text } from "frosted-ui";
+import { ChevronDown } from "lucide-react";
+import { Accordion } from "../components/ui/Accordion";
 import { useLocale } from "../i18n/LocaleProvider";
 import { BackToHome } from "../components/BackToHome";
 import { useAuth } from "../lib/auth";
@@ -41,37 +42,42 @@ export function FaqPage(): JSX.Element {
   const lang = language === "en" ? "en" : "fr";
 
   return (
-    <section className="stack">
-      <Heading size="6">{t("Questions fréquentes", "Frequently asked questions")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Réponses aux questions les plus courantes, préparées par le gestionnaire.",
-          "Answers to the most common questions, prepared by the manager."
-        )}
-      </Text>
+    <section className="faq-page">
+      <p className="section-label-yucca">{t("Support", "Support")}</p>
+      <header className="faq-header">
+        <h1 className="faq-title page-header-title">{t("Questions fréquentes", "Frequently asked questions")}</h1>
+        <p className="faq-subtitle page-header-subtitle">
+          {t(
+            "Réponses aux questions les plus courantes, préparées par le gestionnaire.",
+            "Answers to the most common questions, prepared by the manager."
+          )}
+        </p>
+      </header>
 
       {faqs.length === 0 ? (
-        <Card variant="surface">
-          <Inset side="all" p="current">
-            <Text size="2" color="gray">{t("Aucune FAQ disponible pour le moment.", "No FAQs available yet.")}</Text>
-            <BackToHome />
-          </Inset>
-        </Card>
+        <div className="empty-state-card cta-block">
+          <p className="cta-block-title">{t("Questions? On y répond bientôt.", "Questions? We've got answers—coming soon.")}</p>
+          <p className="cta-block-subtitle">{t("Aucune FAQ disponible pour le moment.", "No FAQs available yet.")}</p>
+          <BackToHome />
+        </div>
       ) : (
-        <Accordion.Root type="single" className="faq-accordion">
+        <div className="faq-list">
           {faqs.map((faq) => (
-            <Accordion.Item key={faq.id} value={faq.id}>
+            <Accordion.Item key={faq.id} value={faq.id} className="faq-card">
               <Accordion.Trigger>
-                <Text size="2" weight="medium">{lang === "en" ? faq.question_en : faq.question_fr}</Text>
+                <div className="faq-trigger-inner">
+                  <span className="faq-question">{lang === "en" ? faq.question_en : faq.question_fr}</span>
+                  <ChevronDown className="faq-chevron" size={20} aria-hidden />
+                </div>
               </Accordion.Trigger>
               <Accordion.Content>
-                <Text size="2" color="gray" style={{ display: "block", marginTop: "0.5rem" }}>
+                <div className="faq-answer">
                   {lang === "en" ? faq.answer_en : faq.answer_fr}
-                </Text>
+                </div>
               </Accordion.Content>
             </Accordion.Item>
           ))}
-        </Accordion.Root>
+        </div>
       )}
     </section>
   );

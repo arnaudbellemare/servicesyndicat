@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Accordion, Card, Heading, Inset, Text } from "frosted-ui";
+import { ChevronDown } from "lucide-react";
+import { Accordion } from "../components/ui/Accordion";
+import { Text } from "../components/ui/Text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { BackToHome } from "../components/BackToHome";
 import { useAuth } from "../lib/auth";
@@ -24,43 +26,51 @@ export function ProtocolsPage(): JSX.Element {
   const lang = language === "en" ? "en" : "fr";
 
   return (
-    <section className="stack">
-      <Heading size="6">{t("Guides et protocoles", "Guides and protocols")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Étapes à suivre pour les situations courantes. Liste à jour fournie par le gestionnaire.",
-          "Step-by-step guides for common situations. Updated by the manager."
-        )}
-      </Text>
+    <section className="protocols-page">
+      <p className="section-label-yucca">{t("Guides", "Guides")}</p>
+      <header className="protocols-header">
+        <h1 className="protocols-title page-header-title">{t("Guides et protocoles", "Guides and protocols")}</h1>
+        <p className="protocols-subtitle page-header-subtitle">
+          {t(
+            "Étapes à suivre pour les situations courantes. Liste à jour fournie par le gestionnaire.",
+            "Step-by-step guides for common situations. Updated by the manager."
+          )}
+        </p>
+      </header>
 
       {protocols.length === 0 ? (
-        <Card variant="surface">
-          <Inset side="all" p="current">
-            <Text size="2" color="gray">{t("Aucun protocole disponible.", "No protocols available.")}</Text>
-            <BackToHome />
-          </Inset>
-        </Card>
+        <div className="empty-state-card cta-block">
+          <p className="cta-block-title">{t("Aucun protocole disponible", "No protocols available")}</p>
+          <p className="cta-block-subtitle">
+            {t("Vos guides et protocoles apparaîtront ici quand le gestionnaire les ajoutera.", "Guides and protocols will appear here when added by the manager.")}
+          </p>
+          <BackToHome />
+        </div>
       ) : (
-        <Accordion.Root type="single" className="protocols-accordion">
+        <div className="protocols-list">
           {protocols.map((proto) => (
-            <Accordion.Item key={proto.id} value={proto.id}>
+            <Accordion.Item key={proto.id} value={proto.id} className="protocol-card">
               <Accordion.Trigger>
-                <div>
-                  <Text size="2" weight="medium">{lang === "en" ? proto.title_en : proto.title_fr}</Text>
-                  <Text size="1" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
-                    {lang === "en" ? proto.description_en : proto.description_fr}
-                  </Text>
+                <div className="protocol-trigger-inner">
+                  <div className="protocol-text">
+                    <span className="protocol-title">{lang === "en" ? proto.title_en : proto.title_fr}</span>
+                    <span className="protocol-desc">{lang === "en" ? proto.description_en : proto.description_fr}</span>
+                  </div>
+                  <ChevronDown className="protocol-chevron" size={20} aria-hidden />
                 </div>
               </Accordion.Trigger>
               <Accordion.Content>
                 {proto.steps.length > 0 ? (
-                  <ol style={{ marginTop: "1rem", paddingLeft: "1.25rem" }}>
+                  <ol className="protocol-steps">
                     {proto.steps
                       .sort((a, b) => a.order - b.order)
                       .map((step) => (
-                        <li key={step.order} style={{ marginBottom: "0.75rem" }}>
-                          <Text size="2" weight="medium">{lang === "en" ? step.title_en : step.title_fr}</Text>
-                          <Text size="2" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
+                        <li key={step.order} className="protocol-step">
+                          <Text size="2" weight="medium" as="span" className="protocol-step-title">
+                            {lang === "en" ? step.title_en : step.title_fr}
+                          </Text>
+                          {" "}
+                          <Text size="2" color="gray" as="span" className="protocol-step-desc">
                             {lang === "en" ? step.description_en : step.description_fr}
                           </Text>
                         </li>
@@ -70,7 +80,7 @@ export function ProtocolsPage(): JSX.Element {
               </Accordion.Content>
             </Accordion.Item>
           ))}
-        </Accordion.Root>
+        </div>
       )}
     </section>
   );

@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS cross_portal_notifications (
 
 ServiceSyndicat subscribes to and displays these notifications via **NotificationBell** and `crossPortalNotificationsService`. Filter by `target_user_id` or `target_building_id` (and `target_unit_id` for unit-specific notifications).
 
-### Notification types from ManagerSyndicat
+### Notification types from ManagerSyndicat → ServiceSyndicat
 
 | type | When to send | data fields | action_url |
 |------|--------------|-------------|------------|
@@ -123,6 +123,55 @@ ServiceSyndicat subscribes to and displays these notifications via **Notificatio
 | `penalty_added` | Manager adds or applies penalty to a fee | `condoFeeId`, `amount`, `penaltyType`, `period` | `/fees/{id}` |
 | `tenant_issue_added` | Incident/complaint linked to unit/tenant | `requestId`, `unitId`, `tenantId` | `/requests/{id}` |
 | `unit_charge_added` | Supplier invoice (plumber, repair) charged to unit | `chargeId`, `amount`, `vendorName` | `/fees/charges/{id}` |
+
+### Notification types from ServiceSyndicat → ManagerSyndicat
+
+ManagerSyndicat can subscribe to `cross_portal_notifications` where `source_portal = 'service'` and `target_building_id` matches managed buildings.
+
+| type | When sent | data fields | action_url |
+|------|-----------|-------------|------------|
+| `paid_service_requested` | Co-owner submits paid services (FOB, attestation, etc.) | `requestId`, `serviceTypes`, `fobQuantity`, `amount`, `unitId` | `/requests/{id}` |
+| `unit_work_requested` | Co-owner submits unit work (plumbing, HVAC, etc.) for board review | `requestId`, `subject`, `unitId`, `category` | `/requests/{id}` |
+| `common_area_requested` | Co-owner submits common area request (maintenance, question, etc.) | `requestId`, `subject`, `category` | `/requests/{id}` |
+
+---
+
+## Requests & Work Orders Flow (Property Management)
+
+### Co-owner → Manager flow
+
+1. **Co-owner (ServiceSyndicat)** submits in **Demandes et services**:
+   - **Services payants** (FOB, attestations) → creates `Request` + `createManagerNotification(paid_service_requested)`
+   - **Travaux unité** (unit work) → creates `Request` + `createManagerNotification(unit_work_requested)`
+   - **Parties communes** (common area) → creates `Request` + `createManagerNotification(common_area_requested)`
+
+2. **Manager (ManagerSyndicat)** receives notifications, queries `requests` table, and:
+   - Reviews, assigns, updates status
+   - Creates **work orders** from approved unit work requests (links via `related_request_id`)
+   - Manages paid services (Square invoice, FOB delivery, etc.)
+
+3. **Co-owner (ServiceSyndicat)** sees:
+   - Their requests in **Mes demandes**
+   - Work orders created by the manager in **Bons de travail**
+   - "View related request" on work order detail links back to the original request
+
+### Data flow
+
+- **requests** table: ServiceSyndicat INSERTs; ManagerSyndicat SELECT/UPDATE
+- **work_orders** table: ManagerSyndicat INSERTs; ServiceSyndicat SELECT only
+- **cross_portal_notifications**: ServiceSyndicat writes (source: `service`, target: `target_building_id`) so ManagerSyndicat can alert on new requests
+
+### Tenant context
+
+- Co-owners can manage their co-ownership (owned units) and, if they rent, their tenant situation
+- **Mon locataire** lets co-owners manage tenant info and documents for rented units
+- Incidents/complaints linked to a unit appear in co-owner's Incidents tab; manager sends `tenant_issue_added` notification
+- Co-owners submit requests for their units (owned or rented); `submitted_by_co_owner_id` or `submitted_by_tenant_id` indicates who initiated
+
+### RLS
+
+- Migration `20260101000005_requests_coowner_insert.sql`: co-owners can INSERT requests for their units or common areas of their building
+- ManagerSyndicat needs its own RLS/policies for full CRUD on `requests` and `work_orders` for managed buildings
 
 ---
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, Badge, Inset, Heading, Text } from "frosted-ui";
+import { Badge } from "../components/ui/Badge";
+import { Card } from "../components/ui/Card";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listRequests, subscribeToRequests, unsubscribeFromRequests } from "../services/requestsService";
@@ -50,44 +51,46 @@ export function RequestsListPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Heading size="6">{t("Mes demandes", "My requests")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Vos demandes de maintenance, plaintes et questions liées à votre unité.",
-          "Your maintenance requests, complaints and questions related to your unit."
-        )}
-      </Text>
+      <p className="section-label-yucca">{t("Demandes", "Requests")}</p>
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Mes demandes", "My requests")}</h1>
+        <p className="page-header-subtitle">
+          {t(
+            "Vos demandes de maintenance, plaintes et questions liées à votre unité.",
+            "Your maintenance requests, complaints and questions related to your unit."
+          )}
+        </p>
+      </header>
 
       {requests.length === 0 ? (
-        <Card variant="surface">
-          <Inset side="all" p="current">
-            <Text size="2" color="gray">{t("Aucune demande pour le moment.", "No requests yet.")}</Text>
-          </Inset>
-        </Card>
+        <div className="empty-state-card cta-block">
+          <p className="cta-block-title">{t("Aucune demande pour le moment", "No requests yet")}</p>
+          <p className="cta-block-subtitle">
+            {t("Créez une demande depuis la page Demandes et services.", "Create a request from the Requests & services page.")}
+          </p>
+        </div>
       ) : (
-        <div className="stack-sm">
+        <div className="list-cards">
           {requests.map((req) => (
-            <Card key={req.id} variant="surface">
-              <Inset side="all" p="current">
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <Link to={`/requests/${req.id}`} className="request-title-link">
-                      {req.subject}
-                    </Link>
-                    <Text size="1" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
-                      {getRequestCategoryLabel(req.category, lang)} — {getRequestStatusLabel(req.status, lang)}
-                    </Text>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                    <Badge color={statusToBadgeColor(req.status)} variant="soft" size="2">
-                      {getRequestStatusLabel(req.status, lang)}
-                    </Badge>
-                    <Link to={`/requests/${req.id}`} className="request-view-link">
-                      {t("Voir", "View")}
-                    </Link>
-                  </div>
+            <Card key={req.id} variant="surface" className="list-card">
+              <div className="list-card-inner">
+                <div className="list-card-main">
+                  <Link to={`/requests/${req.id}`} className="list-card-title request-title-link">
+                    {req.subject}
+                  </Link>
+                  <p className="list-card-meta">
+                    {getRequestCategoryLabel(req.category, lang)} — {getRequestStatusLabel(req.status, lang)}
+                  </p>
                 </div>
-              </Inset>
+                <div className="list-card-actions">
+                  <Badge color={statusToBadgeColor(req.status)} variant="soft" size="2">
+                    {getRequestStatusLabel(req.status, lang)}
+                  </Badge>
+                  <Link to={`/requests/${req.id}`} className="request-view-link">
+                    {t("Voir", "View")}
+                  </Link>
+                </div>
+              </div>
             </Card>
           ))}
         </div>

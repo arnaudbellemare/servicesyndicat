@@ -8,7 +8,8 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Heading, Text } from "frosted-ui";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
 import { Button } from "../components/ui/Button";
 import { FileText, ExternalLink } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";

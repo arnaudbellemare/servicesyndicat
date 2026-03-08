@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Card, Heading, Inset, Text } from "frosted-ui";
+import { Card, Inset } from "../components/ui/Card";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
 import { TrendingUp } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
@@ -50,14 +52,16 @@ export function BudgetPage(): JSX.Element {
     : 0;
 
   return (
-    <section className="stack">
-      <Heading size="6">{t("Budget et finances", "Budget and finances")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Résumé budgétaire et mises à jour mensuelles issues des réunions du CA.",
-          "Budget summary and monthly updates from board meetings."
-        )}
-      </Text>
+    <section className="stack budget-page">
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Budget et finances", "Budget and finances")}</h1>
+        <p className="page-header-subtitle">
+          {t(
+            "Résumé budgétaire et mises à jour mensuelles issues des réunions du CA.",
+            "Budget summary and monthly updates from board meetings."
+          )}
+        </p>
+      </header>
 
       {summary && (
         <Card variant="surface" className="budget-summary-card">

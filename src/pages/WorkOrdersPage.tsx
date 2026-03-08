@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Card,
-  Inset,
-  Heading,
-  Text,
-  Badge
-} from "frosted-ui";
+import { Text } from "../components/ui/Text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listWorkOrdersByUnits, subscribeToWorkOrders, unsubscribeFromWorkOrders } from "../services/workOrdersService";
@@ -74,55 +68,68 @@ export function WorkOrdersPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Heading size="6">{t("Bons de travail", "Work Orders")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Suivez les travaux planifi\u00e9s et compl\u00e9t\u00e9s pour vos unit\u00e9s.",
-          "Track planned and completed work for your units."
-        )}
-      </Text>
+      <p className="section-label-yucca">{t("Travaux", "Work")}</p>
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Bons de travail", "Work Orders")}</h1>
+        <p className="page-header-subtitle">
+          {t(
+            "Suivez les travaux planifiés et complétés pour vos unités.",
+            "Track planned and completed work for your units."
+          )}
+        </p>
+      </header>
 
       {loading ? (
-        <Text size="2" color="gray">{t("Chargement...", "Loading...")}</Text>
+        <div className="loading-state">
+          <div className="fees-loading-spinner" aria-hidden />
+          <Text size="2" color="gray">{t("Chargement...", "Loading...")}</Text>
+        </div>
       ) : workOrders.length === 0 ? (
-        <Card variant="surface">
-          <Inset side="all" p="current">
-            <Text size="2" color="gray">
-              {t("Aucun bon de travail pour le moment.", "No work orders yet.")}
-            </Text>
-          </Inset>
-        </Card>
+        <div className="empty-state-card cta-block">
+          <p className="cta-block-title">{t("Aucun bon de travail", "No work orders yet")}</p>
+          <p className="cta-block-subtitle">
+            {t("Vos travaux planifiés apparaîtront ici.", "Your scheduled work will appear here.")}
+          </p>
+        </div>
       ) : (
-        <>
+        <div className="workorders-sections">
           {active.length > 0 && (
-            <>
-              <Heading size="4" style={{ marginTop: "0.5rem" }}>
-                {t("En cours", "Active")}
-              </Heading>
-              <div className="stack-sm">
+            <div className="skyfast-section">
+              <h2 className="skyfast-section-label">{t("En cours", "Active")}</h2>
+              <div className="wo-list">
                 {active.map((wo) => (
                   <WorkOrderCard key={wo.id} wo={wo} lang={lang} t={t} />
                 ))}
               </div>
-            </>
+            </div>
           )}
           {past.length > 0 && (
-            <>
-              <Heading size="4" style={{ marginTop: "1rem" }}>
-                {t("Compl\u00e9t\u00e9s / Annul\u00e9s", "Completed / Cancelled")}
-              </Heading>
-              <div className="stack-sm">
+            <div className="skyfast-section">
+              <h2 className="skyfast-section-label">{t("Complétés / Annulés", "Completed / Cancelled")}</h2>
+              <div className="wo-list">
                 {past.map((wo) => (
                   <WorkOrderCard key={wo.id} wo={wo} lang={lang} t={t} />
                 ))}
               </div>
-            </>
+            </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );
 }
+
+const categoryLabels: Record<string, { fr: string; en: string }> = {
+  plumbing: { fr: "Plomberie", en: "Plumbing" },
+  electrical: { fr: "Électricité", en: "Electrical" },
+  hvac: { fr: "CVC", en: "HVAC" },
+  elevator: { fr: "Ascenseur", en: "Elevator" },
+  structural: { fr: "Structurel", en: "Structural" },
+  cosmetic: { fr: "Cosmétique", en: "Cosmetic" },
+  cleaning: { fr: "Nettoyage", en: "Cleaning" },
+  security: { fr: "Sécurité", en: "Security" },
+  other: { fr: "Autre", en: "Other" }
+};
 
 function WorkOrderCard({
   wo,
@@ -134,43 +141,26 @@ function WorkOrderCard({
   t: (fr: string, en: string) => string;
 }): JSX.Element {
   const label = statusLabels[wo.status]?.[lang] ?? wo.status;
+  const catLabel = (wo.category && categoryLabels[wo.category]?.[lang]) ?? wo.category ?? "";
+  const meta = [
+    catLabel,
+    wo.scheduled_date ? new Date(wo.scheduled_date).toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA") : ""
+  ].filter(Boolean).join(" - ");
+  const costLine = wo.estimated_cost != null
+    ? `${t("Estimé", "Estimated")}: ${wo.estimated_cost.toFixed(2)} $`
+    : "";
 
   return (
-    <Card variant="surface">
-      <Inset side="all" p="current">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem"
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <Link to={`/work-orders/${wo.id}`} className="request-title-link">
-              {wo.title}
-            </Link>
-            <Text size="1" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
-              {wo.category ?? ""}{wo.scheduled_date ? ` \u2014 ${new Date(wo.scheduled_date).toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA")}` : ""}
-            </Text>
-            {wo.estimated_cost != null && (
-              <Text size="1" color="gray" style={{ display: "block" }}>
-                {t("Estimé", "Estimated")}: {wo.estimated_cost.toFixed(2)} $
-                {wo.actual_cost != null && ` \u2014 ${t("Réel", "Actual")}: ${wo.actual_cost.toFixed(2)} $`}
-              </Text>
-            )}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <Badge color={statusColor(wo.status)} variant="soft" size="2">
-              {label}
-            </Badge>
-            <Link to={`/work-orders/${wo.id}`} className="request-view-link">
-              {t("Voir", "View")}
-            </Link>
-          </div>
-        </div>
-      </Inset>
-    </Card>
+    <Link to={`/work-orders/${wo.id}`} className="wo-card">
+      <div className="wo-card-main">
+        <span className="wo-card-title">{wo.title}</span>
+        {meta && <span className="wo-card-meta">{meta}</span>}
+        {costLine && <span className="wo-card-meta">{costLine}</span>}
+      </div>
+      <div className="wo-card-actions">
+        <span className={`wo-status-badge wo-status-${statusColor(wo.status)}`}>{label}</span>
+        <span className="wo-view-btn">{t("Voir", "View")}</span>
+      </div>
+    </Link>
   );
 }

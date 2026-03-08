@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Card, Heading, Inset, Text } from "frosted-ui";
-import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
   getCondoFee,
@@ -80,19 +78,23 @@ export function CondoFeeDetailPage(): JSX.Element {
   );
 
   return (
-    <section className="stack fee-detail-page">
-      <Link to="/fees" className="request-title-link fee-detail-back">
+    <section className="fee-detail-page">
+      <Link to="/fees" className="detail-back fee-detail-back">
         ← {t("Retour aux frais de condo", "Back to condo fees")}
       </Link>
 
-      <Heading size="6" className="fee-detail-period">
-        {formatPeriod(fee.period_month, fee.period_year, lang)}
-      </Heading>
+      <header className="detail-page-header">
+        <p className="section-label-yucca">{t("Cotisation", "Fee")}</p>
+        <h1 className="detail-title fee-detail-period">
+          {formatPeriod(fee.period_month, fee.period_year, lang)}
+        </h1>
+      </header>
 
-      <section className="fee-detail-section" aria-labelledby="fee-amounts-heading">
-        <Heading id="fee-amounts-heading" size="3" className="fee-section-heading">
+      <div className="fee-detail-cards">
+        <div className="detail-card" aria-labelledby="fee-amounts-heading">
+          <h2 id="fee-amounts-heading" className="detail-card-label">
           {t("Détail des montants", "Amount breakdown")}
-        </Heading>
+          </h2>
         <div className="fee-detail-grid">
           <DetailRow label={t("Base", "Base")} value={formatCurrency(fee.base_amount)} />
           {fee.special_assessment_amount > 0 && (
@@ -110,18 +112,18 @@ export function CondoFeeDetailPage(): JSX.Element {
               />
               {(fee.penalty_tenant_related || fee.penalty_type || fee.penalty_reason) && (
                 <div className="fee-detail-note">
-                  {fee.penalty_tenant_related && (
-                    <Text size="2" color="gray">
-                      {t("Due à un comportement du locataire", "Due to tenant behaviour")}
-                    </Text>
-                  )}
-                  {(fee.penalty_type ?? fee.penalty_reason) && (
-                    <Text size="2" color="gray">
-                      {fee.penalty_type && getPenaltyTypeLabel(fee.penalty_type, lang)}
-                      {fee.penalty_type && fee.penalty_reason ? ": " : ""}
-                      {fee.penalty_reason ?? ""}
-                    </Text>
-                  )}
+                  <p className="fee-detail-note-text">
+                    {fee.penalty_tenant_related && (
+                      <>{t("Due à un comportement du locataire.", "Due to tenant behaviour.")} </>
+                    )}
+                    {(fee.penalty_type ?? fee.penalty_reason) && (
+                      <>
+                        {fee.penalty_type && getPenaltyTypeLabel(fee.penalty_type, lang)}
+                        {fee.penalty_type && fee.penalty_reason ? ": " : ""}
+                        {fee.penalty_reason ?? ""}
+                      </>
+                    )}
+                  </p>
                 </div>
               )}
             </>
@@ -133,12 +135,12 @@ export function CondoFeeDetailPage(): JSX.Element {
             />
           )}
         </div>
-      </section>
+        </div>
 
-      <section className="fee-detail-section fee-detail-summary" aria-labelledby="fee-summary-heading">
-        <Heading id="fee-summary-heading" size="3" className="fee-section-heading">
-          {t("Récapitulatif", "Summary")}
-        </Heading>
+        <div className="detail-card fee-detail-summary" aria-labelledby="fee-summary-heading">
+          <h2 id="fee-summary-heading" className="detail-card-label">
+            {t("Récapitulatif", "Summary")}
+          </h2>
         <div className="fee-detail-grid">
           <DetailRow label={t("Total", "Total")} value={formatCurrency(fee.total_amount)} />
           <DetailRow label={t("Payé", "Paid")} value={formatCurrency(fee.amount_paid)} />
@@ -152,12 +154,12 @@ export function CondoFeeDetailPage(): JSX.Element {
             highlight={fee.balance > 0}
           />
         </div>
-      </section>
+        </div>
 
-      <section className="fee-detail-section" aria-labelledby="fee-info-heading">
-        <Heading id="fee-info-heading" size="3" className="fee-section-heading">
-          {t("Informations", "Details")}
-        </Heading>
+        <div className="detail-card" aria-labelledby="fee-info-heading">
+          <h2 id="fee-info-heading" className="detail-card-label">
+            {t("Informations", "Details")}
+          </h2>
         <div className="fee-detail-grid">
           <DetailRow
             label={t("Échéance", "Due date")}
@@ -166,22 +168,22 @@ export function CondoFeeDetailPage(): JSX.Element {
           {fee.notes && (
             <div className="fee-detail-note fee-detail-note--full">
               <span className="fee-detail-label">{t("Notes", "Notes")}</span>
-              <Text size="2" color="gray">
-                {fee.notes}
-              </Text>
+              <p className="fee-detail-note-text">{fee.notes}</p>
             </div>
           )}
         </div>
-      </section>
+        </div>
 
       {fee.balance > 0 && (
-        <section className="fee-detail-section fee-detail-payment" aria-labelledby="fee-payment-heading">
-          <Heading id="fee-payment-heading" size="3" className="fee-section-heading">
+        <div className="detail-card fee-detail-payment" aria-labelledby="fee-payment-heading">
+          <h2 id="fee-payment-heading" className="detail-card-label">
             {t("Paiement", "Payment")}
-          </Heading>
+          </h2>
+          <div className="fee-detail-payment-actions">
           {isPaymentConfigured && (
-            <Button
-              variant="primary"
+            <button
+              type="button"
+              className="detail-cta-btn"
               disabled={paymentLinkLoading}
               onClick={async () => {
                 if (!feeId || !fee) return;
@@ -199,50 +201,50 @@ export function CondoFeeDetailPage(): JSX.Element {
               }}
             >
               {paymentLinkLoading ? t("Préparation...", "Preparing...") : t("Payer en ligne", "Pay online")}
-            </Button>
+            </button>
           )}
-          <Button variant={isPaymentConfigured ? "secondary" : "primary"} onClick={() => setShowPaymentInfo(!showPaymentInfo)}>
+          <button
+            type="button"
+            className={isPaymentConfigured ? "locataire-upload-btn" : "detail-cta-btn"}
+            onClick={() => setShowPaymentInfo(!showPaymentInfo)}
+          >
             {showPaymentInfo ? t("Masquer les options", "Hide options") : t("Payer", "Pay")}
-          </Button>
+          </button>
           {showPaymentInfo && (
-            <Card variant="surface" className="fee-payment-options">
-              <Inset side="all" p="current">
-                <Text size="2" weight="bold" style={{ display: "block", marginBottom: "0.5rem" }}>
-                  {t("Options de paiement", "Payment options")}
-                </Text>
-                <ul className="fee-payment-list">
-                  <li>
-                    <Link to="/fees/paiement-preautorise" style={{ fontWeight: 500 }}>
-                      {t("Prélèvement préautorisé (chèque annulé)", "Pre-authorized payment (void cheque)")}
-                    </Link>
-                    <Text size="2" color="gray" style={{ display: "block", marginTop: 0 }}>
-                      {t("Débiter automatiquement à chaque échéance.", "Automatic debit on each due date.")}
-                    </Text>
-                  </li>
-                  <li>
-                    <Text size="2">
-                      {t("Virement bancaire – coordonnées fournies par le gestionnaire", "Bank transfer – details provided by the manager")}
-                    </Text>
-                  </li>
-                  <li>
-                    <Text size="2">
-                      {t("Chèque à l'ordre du syndicat – envoyé à l'adresse du gestionnaire", "Cheque payable to the syndicate – mailed to the manager's address")}
-                    </Text>
-                  </li>
-                </ul>
-                <Text size="2" color="gray" style={{ marginTop: "0.75rem" }}>
-                  {t("Contactez le gestionnaire pour les coordonnées précises.", "Contact the manager for exact payment details.")}
-                </Text>
-              </Inset>
-            </Card>
+            <div className="fee-payment-options">
+              <p className="fee-payment-options-title">
+                {t("Options de paiement", "Payment options")}
+              </p>
+              <ul className="fee-payment-list">
+                <li>
+                  <Link to="/fees/paiement-preautorise" className="fee-payment-link">
+                    {t("Prélèvement préautorisé (chèque annulé)", "Pre-authorized payment (void cheque)")}
+                  </Link>
+                  <span className="fee-payment-desc">
+                    {t("Débiter automatiquement à chaque échéance.", "Automatic debit on each due date.")}
+                  </span>
+                </li>
+                <li>
+                  {t("Virement bancaire – coordonnées fournies par le gestionnaire", "Bank transfer – details provided by the manager")}
+                </li>
+                <li>
+                  {t("Chèque à l'ordre du syndicat – envoyé à l'adresse du gestionnaire", "Cheque payable to the syndicate – mailed to the manager's address")}
+                </li>
+              </ul>
+              <p className="fee-payment-desc">
+                {t("Contactez le gestionnaire pour les coordonnées précises.", "Contact the manager for exact payment details.")}
+              </p>
+            </div>
           )}
-          <Text size="2" color="gray" className="fee-payment-hint">
+          <p className="fee-payment-hint">
             {isPaymentConfigured
               ? t("Ou utilisez virement bancaire ou chèque. Contactez le gestionnaire pour les coordonnées.", "Or use bank transfer or cheque. Contact the manager for details.")
               : t("Pour régler votre solde : virement bancaire ou chèque. Le paiement en ligne sera disponible prochainement.", "To pay your balance: bank transfer or cheque. Online payment will be available soon.")}
-          </Text>
-        </section>
+          </p>
+          </div>
+        </div>
       )}
+      </div>
     </section>
   );
 }

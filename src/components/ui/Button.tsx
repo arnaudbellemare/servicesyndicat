@@ -1,41 +1,57 @@
-import type { ComponentProps } from "react";
-import { Button as FrostedButton } from "frosted-ui";
+import type { ButtonHTMLAttributes } from "react";
+import { Button as PolarisButton } from "@shopify/polaris";
 
-type FrostedButtonProps = ComponentProps<typeof FrostedButton>;
-
-type ButtonProps = Omit<FrostedButtonProps, "variant" | "color" | "size"> & {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "soft";
   size?: "sm" | "md" | "lg";
+  children?: React.ReactNode;
+  /** Icon to display to the left of the button content (Polaris Button icon prop) */
+  icon?: React.ReactElement;
 };
 
 const variantMap = {
-  primary: { color: "green" as const, variant: "solid" as const },
-  secondary: { color: "gray" as const, variant: "soft" as const },
-  ghost: { color: "gray" as const, variant: "ghost" as const },
-  danger: { color: "red" as const, variant: "solid" as const },
+  primary: "primary" as const,
+  secondary: "secondary" as const,
+  ghost: "tertiary" as const,
+  danger: "primary" as const,
+  soft: "secondary" as const,
 };
 
-const sizeMap = { sm: "1" as const, md: "2" as const, lg: "3" as const };
+const toneMap = {
+  primary: undefined,
+  secondary: undefined,
+  ghost: undefined,
+  danger: "critical" as const,
+  soft: undefined,
+};
 
 export function Button({
   variant = "primary",
   size = "md",
-  className,
   children,
+  icon,
   ...props
 }: ButtonProps): JSX.Element {
-  const { color, variant: fuiVariant } = variantMap[variant];
-  const fuiSize = sizeMap[size];
+  const sizeMap = { sm: "slim" as const, md: "medium" as const, lg: "large" as const };
+  const content =
+    children == null
+      ? ""
+      : typeof children === "string"
+        ? children
+        : typeof children === "number"
+          ? String(children)
+          : Array.isArray(children)
+            ? children.map((c) => (typeof c === "string" ? c : String(c)))
+            : String(children);
   return (
-    <FrostedButton
-      color={color}
-      variant={fuiVariant}
-      size={fuiSize}
-      highContrast={variant === "primary"}
-      className={className}
-      {...props}
+    <PolarisButton
+      variant={variantMap[variant]}
+      tone={toneMap[variant]}
+      size={sizeMap[size]}
+      icon={icon}
+      {...(props as Record<string, unknown>)}
     >
-      {children}
-    </FrostedButton>
+      {content}
+    </PolarisButton>
   );
 }

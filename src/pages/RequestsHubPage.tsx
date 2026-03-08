@@ -1,23 +1,18 @@
 import type { ChangeEvent } from "react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Card,
-  Inset,
-  Heading,
-  Text,
-  Badge,
-  Tabs,
-  Field
-} from "frosted-ui";
+import { Badge } from "../components/ui/Badge";
+import { Text } from "../components/ui/Text";
+import { Field } from "../components/ui/Field";
 import { Button } from "../components/ui/Button";
 import { PolarisSelect } from "../components/PolarisSelect";
-import { Wrench, Building2, CreditCard, FileText, ShieldCheck, Key, Check, Inbox, CheckCircle2, AlertCircle } from "lucide-react";
+import { Wrench, Building2, CreditCard, FileText, ShieldCheck, Key, Check, Inbox, CheckCircle2, AlertCircle, X } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listRequests, createRequest, subscribeToRequests, unsubscribeFromRequests } from "../services/requestsService";
 import { getRequestStatusLabel, getRequestCategoryLabel } from "../services/requestsService";
 import { createManagerNotification } from "../services/crossPortalNotificationsService";
+import { resolveSubmitterIds } from "../services/submitterResolverService";
 import { getUnit } from "../services/unitsService";
 import {
   PAID_SERVICES,
@@ -91,8 +86,23 @@ export function RequestsHubPage(): JSX.Element {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Auto-dismiss success banner after 6 seconds
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => setSuccess(null), 6000);
+    return () => clearTimeout(timer);
+  }, [success]);
+
+  // Auto-dismiss error banner after 8 seconds
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => setError(null), 8000);
+    return () => clearTimeout(timer);
+  }, [error]);
+
   // Paid service form – multi-select with optional quantity for FOB
   const [selectedServices, setSelectedServices] = useState<Set<PaidServiceType>>(new Set());
+  const [addServiceDropdown, setAddServiceDropdown] = useState("");
   const [fobQuantity, setFobQuantity] = useState(1);
   const [paidServiceNotes, setPaidServiceNotes] = useState("");
 
@@ -143,6 +153,7 @@ export function RequestsHubPage(): JSX.Element {
 
   const resetForms = () => {
     setSelectedServices(new Set());
+    setAddServiceDropdown("");
     setFobQuantity(1);
     setPaidServiceNotes("");
     setUnitWorkCategory("");
@@ -215,10 +226,20 @@ export function RequestsHubPage(): JSX.Element {
         `\n${lang === "fr" ? "Montant total" : "Total"}: ${formatAmount(paidServicesTotal, lang)}. ${lang === "fr" ? "Un courriel Square sera envoyé pour le paiement." : "A Square invoice will be sent by email."}`
       ].join("");
 
+      const submitter = user?.id
+        ? await resolveSubmitterIds(
+            user.id,
+            primaryUnitId,
+            permissions?.ownedUnits ?? [],
+            permissions?.rentedUnits ?? []
+          )
+        : { coOwnerId: null as string | null, tenantId: null as string | null };
+
       const req = await createRequest({
         building_id: buildingId,
         unit_id: primaryUnitId,
-        submitted_by_co_owner_id: user?.id ?? null,
+        submitted_by_co_owner_id: submitter.coOwnerId,
+        submitted_by_tenant_id: submitter.tenantId,
         category: "administrative",
         priority: "medium",
         subject,
@@ -270,14 +291,38 @@ export function RequestsHubPage(): JSX.Element {
       const cat = UNIT_WORK_CATEGORIES.find((c) => c.value === unitWorkCategory);
       const subject = `${cat ? (lang === "fr" ? cat.labelFr : cat.labelEn) : unitWorkCategory} – ${unitWorkSubject}`;
 
+      const submitter = user?.id
+        ? await resolveSubmitterIds(
+            user.id,
+            primaryUnitId,
+            permissions?.ownedUnits ?? [],
+            permissions?.rentedUnits ?? []
+          )
+        : { coOwnerId: null as string | null, tenantId: null as string | null };
+
       const req = await createRequest({
         building_id: buildingId,
         unit_id: primaryUnitId,
-        submitted_by_co_owner_id: user?.id ?? null,
+        submitted_by_co_owner_id: submitter.coOwnerId,
+        submitted_by_tenant_id: submitter.tenantId,
         category: "maintenance",
         priority: "medium",
         subject,
         description: unitWorkDescription.trim() || subject
+      });
+
+      await createManagerNotification({
+        type: "unit_work_requested",
+        targetBuildingId: buildingId,
+        targetUnitId: primaryUnitId,
+        title: lang === "fr" ? `Demande: ${subject}` : `Request: ${subject}`,
+        message:
+          lang === "fr"
+            ? "Demande de travaux dans l'unité soumise pour examen du conseil."
+            : "Unit work request submitted for board review.",
+        data: { requestId: req.id, subject, unitId: primaryUnitId, category: unitWorkCategory },
+        actionUrl: `/requests/${req.id}`,
+        priority: "high"
       });
 
       setSuccess(
@@ -302,14 +347,38 @@ export function RequestsHubPage(): JSX.Element {
     setError(null);
     setSuccess(null);
     try {
+      const submitter = user?.id
+        ? await resolveSubmitterIds(
+            user.id,
+            null,
+            permissions?.ownedUnits ?? [],
+            permissions?.rentedUnits ?? []
+          )
+        : { coOwnerId: null as string | null, tenantId: null as string | null };
+
       const req = await createRequest({
         building_id: buildingId,
         unit_id: null,
-        submitted_by_co_owner_id: user?.id ?? null,
+        submitted_by_co_owner_id: submitter.coOwnerId,
+        submitted_by_tenant_id: submitter.tenantId,
         category: commonAreaCategory,
         priority: "medium",
         subject: commonAreaSubject.trim(),
         description: commonAreaDescription.trim() || commonAreaSubject.trim()
+      });
+
+      await createManagerNotification({
+        type: "common_area_requested",
+        targetBuildingId: buildingId,
+        targetUnitId: null,
+        title: lang === "fr" ? `Demande: ${commonAreaSubject.trim()}` : `Request: ${commonAreaSubject.trim()}`,
+        message:
+          lang === "fr"
+            ? "Demande concernant les parties communes soumise au gestionnaire."
+            : "Common area request submitted to the manager.",
+        data: { requestId: req.id, subject: commonAreaSubject.trim(), category: commonAreaCategory },
+        actionUrl: `/requests/${req.id}`,
+        priority: "normal"
       });
 
       setSuccess(
@@ -327,213 +396,184 @@ export function RequestsHubPage(): JSX.Element {
     }
   };
 
+  const navItems = [
+    { value: "list" as const, icon: Inbox, label: t("Mes demandes", "My requests") },
+    { value: "paid" as const, icon: CreditCard, label: t("Services payants", "Paid services") },
+    { value: "unit-work" as const, icon: Wrench, label: t("Travaux unité", "Unit work") },
+    { value: "common" as const, icon: Building2, label: t("Parties communes", "Common areas") },
+  ];
+
   return (
-    <section className="stack requests-hub">
-      <Heading size="6">{t("Demandes et services", "Requests & services")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Soumettez des demandes de services payants, travaux dans votre unité ou parties communes.",
-          "Submit paid service requests, unit work requests, or common area requests."
-        )}
-      </Text>
+    <section className="stack demandes-page">
+      <p className="section-label-yucca">{t("Services", "Services")}</p>
+      <header className="page-header demandes-header">
+        <h1 className="page-header-title">{t("Demandes et services", "Requests & services")}</h1>
+        <p className="page-header-subtitle">{t("Mes demandes, services payants, travaux ou parties communes.", "My requests, paid services, unit work or common areas.")}</p>
+      </header>
 
       {success && (
         <div className="feedback-banner feedback-banner-success">
           <CheckCircle2 size={18} />
           <Text size="2">{success}</Text>
+          <button type="button" className="feedback-banner-dismiss" onClick={() => setSuccess(null)} aria-label={t("Fermer", "Close")}><X size={16} /></button>
         </div>
       )}
       {error && (
         <div className="feedback-banner feedback-banner-error">
           <AlertCircle size={18} />
           <Text size="2">{error}</Text>
+          <button type="button" className="feedback-banner-dismiss" onClick={() => setError(null)} aria-label={t("Fermer", "Close")}><X size={16} /></button>
         </div>
       )}
 
-      <Tabs.Root value={activeTab} onValueChange={setActiveTab}>
-        <Tabs.List size="2" color="green" highContrast style={{ marginBottom: "1rem" }}>
-          <Tabs.Trigger value="list">{t("Mes demandes", "My requests")}</Tabs.Trigger>
-          <Tabs.Trigger value="paid">{t("Services payants", "Paid services")}</Tabs.Trigger>
-          <Tabs.Trigger value="unit-work">{t("Travaux unité", "Unit work")}</Tabs.Trigger>
-          <Tabs.Trigger value="common">{t("Parties communes", "Common areas")}</Tabs.Trigger>
-        </Tabs.List>
+      <div className="demandes-layout">
+        <nav className="demandes-nav" aria-label={t("Navigation demandes", "Requests navigation")}>
+          {navItems.map(({ value, icon: Icon, label }) => (
+            <button
+              key={value}
+              type="button"
+              className={`demandes-nav-item ${activeTab === value ? "active" : ""}`}
+              onClick={() => { setActiveTab(value); setSuccess(null); setError(null); }}
+            >
+              <Icon size={20} aria-hidden />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
 
-        <Tabs.Content value="list">
-          {requests.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">
-                <Inbox size={40} />
-              </div>
-              <Heading size="3" style={{ marginTop: "1rem" }}>
-                {t("Aucune demande pour le moment", "No requests yet")}
-              </Heading>
-              <Text size="2" color="gray" style={{ marginTop: "0.5rem", maxWidth: "320px", margin: "0.5rem auto 0" }}>
-                {t(
-                  "Soumettez une demande via les onglets ci-dessus pour commencer.",
-                  "Submit a request using the tabs above to get started."
-                )}
-              </Text>
-            </div>
-          ) : (
-            <div className="polaris-table-wrap">
-              <table className="polaris-table">
-                <thead>
-                  <tr>
-                    <th>{t("Sujet", "Subject")}</th>
-                    <th>{t("Catégorie", "Category")}</th>
-                    <th>{t("Statut", "Status")}</th>
-                    <th className="polaris-table-actions">{t("Action", "Action")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {requests.map((req) => (
-                    <tr key={req.id}>
-                      <td>
-                        <Link to={`/requests/${req.id}?from=demandes`} className="request-title-link">
-                          {req.subject}
-                        </Link>
-                      </td>
-                      <td>
-                        <Text size="1" color="gray">
-                          {getRequestCategoryLabel(req.category, lang)}
-                        </Text>
-                      </td>
-                      <td>
-                        <Badge color={statusToBadgeColor(req.status)} variant="soft" size="2">
-                          {getRequestStatusLabel(req.status, lang)}
-                        </Badge>
-                      </td>
-                      <td className="polaris-table-actions">
-                        <Link to={`/requests/${req.id}`} className="request-view-link">
-                          {t("Voir", "View")}
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Tabs.Content>
-
-        <Tabs.Content value="paid">
-          <Card variant="surface" className="card-frosted">
-            <Inset side="all" p="current">
-              <Heading size="4">
-                <CreditCard size={20} style={{ verticalAlign: "middle", marginRight: "0.5rem" }} />
-                {t("Services payants", "Paid services")}
-              </Heading>
-              <Text size="2" color="gray" style={{ marginTop: "0.5rem", marginBottom: "1.25rem" }}>
-                {t(
-                  "Cliquez sur un service pour l'ajouter à votre demande. Cliquez à nouveau pour le retirer.",
-                  "Click a service to add it to your request. Click again to remove it."
-                )}
-              </Text>
-
-              {selectedServices.size > 0 && (
-                <div className="paid-service-demand-list" style={{ marginBottom: "1.5rem" }}>
-                  <p className="paid-service-section-label">
-                    {t("Votre demande", "Your request")}
-                  </p>
-                  <div className="polaris-table-wrap">
-                  <table className="polaris-table">
+        <main className="demandes-main">
+          {activeTab === "list" && (
+            <div className="demandes-content">
+              {requests.length === 0 ? (
+                <div className="demandes-empty">
+                  <div className="demandes-empty-icon"><Inbox size={48} /></div>
+                  <h2 className="section-label" style={{ marginTop: 0, marginBottom: "0.5rem" }}>{t("Aucune demande", "No requests")}</h2>
+                  <Text size="2" color="gray">{t("Choisissez une option à gauche pour en créer une.", "Choose an option on the left to create one.")}</Text>
+                </div>
+              ) : (
+                <div className="demandes-table-wrap">
+                  <table className="demandes-table">
                     <thead>
                       <tr>
-                        <th>{t("Service", "Service")}</th>
-                        <th className="polaris-table-numeric">{t("Montant", "Amount")}</th>
-                        <th className="polaris-table-actions">{t("Action", "Action")}</th>
+                        <th>{t("Sujet", "Subject")}</th>
+                        <th>{t("Catégorie", "Category")}</th>
+                        <th>{t("Statut", "Status")}</th>
+                        <th className="demandes-table-actions">{t("Action", "Action")}</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {Array.from(selectedServices).map((type) => {
-                        const svc = getPaidService(type);
-                        if (!svc) return null;
-                        const qty = type === "fob_access" ? fobQuantity : 1;
-                        const lineTotal = svc.amount * qty;
-                        return (
-                          <tr key={type}>
-                            <td>
-                              {lang === "fr" ? svc.labelFr : svc.labelEn}
-                              {qty > 1 ? ` × ${qty}` : ""}
-                            </td>
-                            <td className="polaris-table-numeric">{formatAmount(lineTotal, lang)}</td>
-                            <td className="polaris-table-actions">
-                              <button
-                                type="button"
-                                className="remove-btn"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  togglePaidService(type);
-                                }}
-                                aria-label={t("Retirer", "Remove")}
-                              >
-                                {t("Retirer", "Remove")}
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {requests.map((req) => (
+                        <tr key={req.id}>
+                          <td>
+                            <Link to={`/requests/${req.id}?from=demandes`} className="demandes-link">{req.subject}</Link>
+                          </td>
+                          <td><Text size="1" color="gray">{getRequestCategoryLabel(req.category, lang)}</Text></td>
+                          <td>
+                            <Badge color={statusToBadgeColor(req.status)} variant="soft" size="2">{getRequestStatusLabel(req.status, lang)}</Badge>
+                          </td>
+                          <td className="demandes-table-actions">
+                            <Link to={`/requests/${req.id}`} className="demandes-link">{t("Voir", "View")}</Link>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "paid" && (
+            <div className="demandes-content demandes-content-form">
+              <div className="demandes-content-head">
+                <h2 className="demandes-content-title">{t("Services payants", "Paid services")}</h2>
+                <Text size="2" color="gray">{t("Ajoutez des services à votre demande, puis soumettez.", "Add services to your request, then submit.")}</Text>
+              </div>
+
+              <PolarisSelect
+                id="paid-add-service"
+                label={t("Ajouter un service", "Add a service")}
+                value={addServiceDropdown}
+                onChange={(value) => {
+                  if (value) {
+                    setSelectedServices((prev) => {
+                      const next = new Set(prev);
+                      next.add(value as PaidServiceType);
+                      return next;
+                    });
+                    setAddServiceDropdown("");
+                  }
+                }}
+                placeholder={t("Choisir un service...", "Choose a service...")}
+                options={PAID_SERVICES.map((s) => ({
+                  value: s.type,
+                  label: lang === "fr" ? `${s.labelFr} — ${formatAmount(s.amount, lang)}` : `${s.labelEn} — ${formatAmount(s.amount, lang)}`
+                }))}
+              />
+
+              {selectedServices.size > 0 && (
+                <div className="demandes-cart">
+                  <h3 className="demandes-cart-title">{t("Votre demande", "Your request")}</h3>
+                  <div className="demandes-table-wrap">
+                    <table className="demandes-table">
+                      <thead>
+                        <tr>
+                          <th>{t("Service", "Service")}</th>
+                          <th className="demandes-table-numeric">{t("Montant", "Amount")}</th>
+                          <th className="demandes-table-actions">{t("Action", "Action")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Array.from(selectedServices).map((type) => {
+                          const svc = getPaidService(type);
+                          if (!svc) return null;
+                          const qty = type === "fob_access" ? fobQuantity : 1;
+                          return (
+                            <tr key={type}>
+                              <td>{lang === "fr" ? svc.labelFr : svc.labelEn}{qty > 1 ? ` × ${qty}` : ""}</td>
+                              <td className="demandes-table-numeric">{formatAmount(svc.amount * qty, lang)}</td>
+                              <td className="demandes-table-actions">
+                                <button type="button" className="demandes-btn-text" onClick={() => togglePaidService(type)}>{t("Retirer", "Remove")}</button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
-                  <div className="paid-service-total" style={{ marginTop: "1rem" }}>
+                  <div className="demandes-cart-total">
                     <span>{t("Total", "Total")}</span>
-                    <span className="total-amount">{formatAmount(paidServicesTotal, lang)}</span>
+                    <span>{formatAmount(paidServicesTotal, lang)}</span>
                   </div>
                 </div>
               )}
 
-              <p className="paid-service-section-label">
-                {t("Services disponibles", "Available services")}
-              </p>
-              <div className="paid-services-list">
+              <h3 className="demandes-section-label">{t("Services disponibles", "Available services")}</h3>
+              <div className="demandes-service-grid">
                 {PAID_SERVICES.map((svc) => (
-                  <Card
+                  <div
                     key={svc.type}
-                    variant="surface"
-                    className={`paid-service-card ${selectedServices.has(svc.type) ? "selected" : ""}`}
-                    style={{ cursor: "pointer", position: "relative" }}
+                    className={`demandes-service-card ${selectedServices.has(svc.type) ? "is-selected" : ""}`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => togglePaidService(svc.type)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePaidService(svc.type); } }}
                   >
-                    {selectedServices.has(svc.type) && (
-                      <div className="paid-service-check">
-                        <Check size={14} />
-                      </div>
-                    )}
-                    <Inset side="all" p="current">
-                      <div className="paid-service-header">
-                        <div className="paid-service-icon">{SERVICE_ICONS[svc.type]}</div>
-                        <div className="paid-service-header-text">
-                          <Heading size="3">{lang === "fr" ? svc.labelFr : svc.labelEn}</Heading>
-                          <span className="paid-service-amount">
-                          {formatAmount(svc.amount, lang)}
-                          {svc.type === "fob_access" && selectedServices.has(svc.type) && fobQuantity > 1
-                            ? ` × ${fobQuantity}`
-                            : ""}
-                        </span>
-                        </div>
-                      </div>
-                      <Text size="2" color="gray">
-                        {lang === "fr" ? svc.descriptionFr : svc.descriptionEn}
-                      </Text>
-                      {svc.type === "fob_access" && (
-                        <Text size="2" color="gray" style={{ marginTop: "0.5rem" }}>
-                          {lang === "fr"
-                            ? "Les FOB seront déposés dans l'Expedibox du hall. Code de retrait envoyé par courriel."
-                            : "FOBs will be placed in the lobby Expedibox. Pickup code sent by email."}
-                        </Text>
-                      )}
-                      <details className="paid-service-procedure" onClick={(e) => e.stopPropagation()}>
-                        <summary>{t("Procédure", "Procedure")}</summary>
-                        {renderProcedure(lang === "fr" ? svc.procedureFr : svc.procedureEn)}
-                      </details>
-                    </Inset>
-                  </Card>
+                    {selectedServices.has(svc.type) && <span className="demandes-service-card-badge"><Check size={16} /></span>}
+                    <span className="demandes-service-card-icon">{SERVICE_ICONS[svc.type]}</span>
+                    <span className="demandes-service-card-title">{lang === "fr" ? svc.labelFr : svc.labelEn}</span>
+                    <span className="demandes-service-card-desc">{lang === "fr" ? svc.descriptionFr : svc.descriptionEn}</span>
+                    <span className="demandes-service-card-price">{formatAmount(svc.amount, lang)}</span>
+                    <details className="demandes-service-card-procedure" onClick={(e) => e.stopPropagation()}>
+                      <summary>{t("Procédure", "Procedure")}</summary>
+                      {renderProcedure(lang === "fr" ? svc.procedureFr : svc.procedureEn)}
+                    </details>
+                  </div>
                 ))}
               </div>
 
               {selectedServices.size > 0 && (
-                <div className="paid-service-form" style={{ marginTop: "1.5rem", paddingTop: "1.5rem", borderTop: "1px solid var(--border)" }}>
+                <div className="demandes-form-footer">
                   {selectedServices.has("fob_access") && (
                     <PolarisSelect
                       label={t("Nombre de FOB", "Number of FOBs")}
@@ -542,175 +582,85 @@ export function RequestsHubPage(): JSX.Element {
                       options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ value: String(n), label: String(n) }))}
                     />
                   )}
-
                   <Field.Root>
-                    <Field.Label>
-                      {t("Notes ou précisions (optionnel)", "Notes or details (optional)")}
-                    </Field.Label>
+                    <Field.Label>{t("Notes (optionnel)", "Notes (optional)")}</Field.Label>
                     <textarea
                       className="input"
                       rows={3}
                       value={paidServiceNotes}
                       onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setPaidServiceNotes(e.target.value)}
-                      placeholder={
-                        lang === "fr"
-                          ? "Ex: Coordonnées du notaire, type d'attestation..."
-                          : "E.g. Notary contact, type of attestation..."
-                      }
+                      placeholder={lang === "fr" ? "Ex: notaire, type d'attestation..." : "E.g. notary, attestation type..."}
                     />
                   </Field.Root>
-                  <Button
-                    variant="primary"
-                    onClick={handlePaidServiceSubmit}
-                    disabled={submitting}
-                    style={{ marginTop: "1rem" }}
-                  >
-                    {submitting
-                      ? t("Envoi...", "Submitting...")
-                      : t("Soumettre la demande", "Submit request")}
+                  <Button variant="primary" onClick={handlePaidServiceSubmit} disabled={submitting}>
+                    {submitting ? t("Envoi...", "Submitting...") : t("Soumettre la demande", "Submit request")}
                   </Button>
                 </div>
               )}
-            </Inset>
-          </Card>
-        </Tabs.Content>
+            </div>
+          )}
 
-        <Tabs.Content value="unit-work">
-          <Card variant="surface" className="card-frosted">
-            <Inset side="all" p="current">
-              <Heading size="4">
-                <Wrench size={20} style={{ verticalAlign: "middle", marginRight: "0.5rem" }} />
-                {t("Travaux dans votre unité", "Work in your unit")}
-              </Heading>
-              <Text size="2" color="gray" style={{ marginTop: "0.5rem", marginBottom: "1.25rem" }}>
-                {t(
-                  "Demande de travaux techniques pour examen du conseil. Plomberie, HVAC, électricité, etc.",
-                  "Technical work request for board review. Plumbing, HVAC, electrical, etc."
-                )}
-              </Text>
+          {activeTab === "unit-work" && (
+            <div className="demandes-content demandes-content-form">
+              <div className="demandes-content-head">
+                <h2 className="demandes-content-title">{t("Travaux dans votre unité", "Work in your unit")}</h2>
+                <Text size="2" color="gray">{t("Demande de travaux pour examen du conseil.", "Work request for board review.")}</Text>
+              </div>
               <PolarisSelect
                 id="unit-work-type"
                 label={t("Type de travaux", "Work type")}
                 value={unitWorkCategory}
                 onChange={setUnitWorkCategory}
                 placeholder={t("Sélectionnez un type...", "Select a type...")}
-                helperText={t("Choisissez la catégorie qui correspond le mieux à votre demande.", "Choose the category that best matches your request.")}
                 required
-                options={UNIT_WORK_CATEGORIES.map((c) => ({
-                  value: c.value,
-                  label: lang === "fr" ? c.labelFr : c.labelEn
-                }))}
+                options={UNIT_WORK_CATEGORIES.map((c) => ({ value: c.value, label: lang === "fr" ? c.labelFr : c.labelEn }))}
               />
               <div className="polaris-form-group">
                 <label className="polaris-form-label">{t("Sujet", "Subject")} <span className="polaris-required" aria-hidden> *</span></label>
-                <input
-                  type="text"
-                  className="polaris-form-input"
-                  value={unitWorkSubject}
-                  onChange={(e) => setUnitWorkSubject(e.target.value)}
-                  placeholder={lang === "fr" ? "Ex: Fuite sous l'évier" : "E.g. Leak under sink"}
-                />
+                <input type="text" className="polaris-form-input" value={unitWorkSubject} onChange={(e) => setUnitWorkSubject(e.target.value)} placeholder={lang === "fr" ? "Ex: Fuite sous l'évier" : "E.g. Leak under sink"} />
               </div>
               <div className="polaris-form-group">
-                <label className="polaris-form-label">
-                  {t("Description détaillée", "Detailed description")}{" "}
-                  <span className="optional">({t("optionnel", "optional")})</span>
-                </label>
-                <textarea
-                  className="polaris-form-input"
-                  rows={4}
-                  value={unitWorkDescription}
-                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setUnitWorkDescription(e.target.value)}
-                  placeholder={
-                    lang === "fr"
-                      ? "Décrivez le problème ou les travaux souhaités..."
-                      : "Describe the issue or work needed..."
-                  }
-                />
+                <label className="polaris-form-label">{t("Description", "Description")} <span className="optional">({t("optionnel", "optional")})</span></label>
+                <textarea className="polaris-form-input" rows={4} value={unitWorkDescription} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setUnitWorkDescription(e.target.value)} placeholder={lang === "fr" ? "Décrivez le problème..." : "Describe the issue..."} />
               </div>
               <div className="polaris-form-actions">
-                <Button
-                  variant="primary"
-                  onClick={handleUnitWorkSubmit}
-                  disabled={submitting || !unitWorkCategory || !unitWorkSubject.trim()}
-                >
-                  {submitting
-                    ? t("Envoi...", "Submitting...")
-                    : t("Soumettre pour examen du conseil", "Submit for board review")}
+                <Button variant="primary" onClick={handleUnitWorkSubmit} disabled={submitting || !unitWorkCategory || !unitWorkSubject.trim()}>
+                  {submitting ? t("Envoi...", "Submitting...") : t("Soumettre pour examen du conseil", "Submit for board review")}
                 </Button>
               </div>
-            </Inset>
-          </Card>
-        </Tabs.Content>
+            </div>
+          )}
 
-        <Tabs.Content value="common">
-          <Card variant="surface" className="card-frosted">
-            <Inset side="all" p="current">
-              <Heading size="4">
-                <Building2 size={20} style={{ verticalAlign: "middle", marginRight: "0.5rem" }} />
-                {t("Parties communes", "Common areas")}
-              </Heading>
-              <Text size="2" color="gray" style={{ marginTop: "0.5rem", marginBottom: "1.25rem" }}>
-                {t(
-                  "Signalez un problème dans les parties communes ou adressez une question de gestion.",
-                  "Report a problem in common areas or ask a management question."
-                )}
-              </Text>
+          {activeTab === "common" && (
+            <div className="demandes-content demandes-content-form">
+              <div className="demandes-content-head">
+                <h2 className="demandes-content-title">{t("Parties communes", "Common areas")}</h2>
+                <Text size="2" color="gray">{t("Signalez un problème ou posez une question.", "Report an issue or ask a question.")}</Text>
+              </div>
               <PolarisSelect
                 id="common-area-category"
                 label={t("Catégorie", "Category")}
                 value={commonAreaCategory}
                 onChange={(v) => setCommonAreaCategory(v as RequestCategory)}
-                helperText={t("Type de demande pour les parties communes.", "Type of request for common areas.")}
-                options={COMMON_AREA_CATEGORIES.map((c) => ({
-                  value: c.value,
-                  label: lang === "fr" ? c.labelFr : c.labelEn
-                }))}
+                options={COMMON_AREA_CATEGORIES.map((c) => ({ value: c.value, label: lang === "fr" ? c.labelFr : c.labelEn }))}
               />
               <div className="polaris-form-group">
                 <label className="polaris-form-label">{t("Sujet", "Subject")} <span className="polaris-required" aria-hidden> *</span></label>
-                <input
-                  type="text"
-                  className="polaris-form-input"
-                  value={commonAreaSubject}
-                  onChange={(e) => setCommonAreaSubject(e.target.value)}
-                  placeholder={
-                    lang === "fr"
-                      ? "Ex: Lumière défectueuse au sous-sol"
-                      : "E.g. Broken light in basement"
-                  }
-                />
+                <input type="text" className="polaris-form-input" value={commonAreaSubject} onChange={(e) => setCommonAreaSubject(e.target.value)} placeholder={lang === "fr" ? "Ex: Lumière au sous-sol" : "E.g. Basement light"} />
               </div>
               <div className="polaris-form-group">
-                <label className="polaris-form-label">
-                  {t("Description", "Description")}{" "}
-                  <span className="optional">({t("optionnel", "optional")})</span>
-                </label>
-                <textarea
-                  className="polaris-form-input"
-                  rows={4}
-                  value={commonAreaDescription}
-                  onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setCommonAreaDescription(e.target.value)}
-                  placeholder={
-                    lang === "fr"
-                      ? "Décrivez le problème ou votre question..."
-                      : "Describe the problem or your question..."
-                  }
-                />
+                <label className="polaris-form-label">{t("Description", "Description")} <span className="optional">({t("optionnel", "optional")})</span></label>
+                <textarea className="polaris-form-input" rows={4} value={commonAreaDescription} onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setCommonAreaDescription(e.target.value)} placeholder={lang === "fr" ? "Décrivez..." : "Describe..."} />
               </div>
               <div className="polaris-form-actions">
-                <Button
-                  variant="primary"
-                  onClick={handleCommonAreaSubmit}
-                  disabled={submitting || !commonAreaSubject.trim()}
-                >
+                <Button variant="primary" onClick={handleCommonAreaSubmit} disabled={submitting || !commonAreaSubject.trim()}>
                   {submitting ? t("Envoi...", "Submitting...") : t("Soumettre", "Submit")}
                 </Button>
               </div>
-            </Inset>
-          </Card>
-        </Tabs.Content>
-      </Tabs.Root>
+            </div>
+          )}
+        </main>
+      </div>
     </section>
   );
 }

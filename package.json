@@ -17,22 +17,28 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.2.7",
+    "@fontsource/geist": "^5.2.8",
     "@radix-ui/react-dialog": "^1.1.6",
     "@radix-ui/react-label": "^2.1.2",
     "@radix-ui/react-slot": "^1.1.2",
     "@sentry/react": "^10.40.0",
+    "@shopify/polaris": "^13.9.5",
     "@supabase/supabase-js": "^2.57.2",
-    "frosted-ui": "0.0.1-canary.124",
+    "@tailwindcss/vite": "^4.2.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "jspdf": "^3.0.3",
     "lucide-react": "^0.575.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.2.0",
+    "tailwind-merge": "^3.5.0",
+    "tailwindcss": "^4.2.1",
     "web-vitals": "^4.2.4"
   },
   "devDependencies": {
     "@remotion/cli": "^4.0.0",
-    "workbox-window": "^7.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
@@ -45,6 +51,7 @@
     "typescript": "^5.8.2",
     "vite": "^6.2.0",
     "vite-plugin-pwa": "^0.21.1",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "workbox-window": "^7.4.0"
   }
 }

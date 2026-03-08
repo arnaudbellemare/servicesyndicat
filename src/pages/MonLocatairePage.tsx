@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Tabs, TextField, Field, Card, Inset, Heading, Text, Badge } from "frosted-ui";
+import { Badge } from "../components/ui/Badge";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
+import { Field, TextField } from "../components/ui/Field";
 import { Modal } from "../components/Modal";
+import { PolarisSelect } from "../components/PolarisSelect";
+import { User, FileText, Scale, AlertTriangle, Plus, Mail, Phone, Calendar, ChevronRight, Upload } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -214,58 +219,60 @@ export function MonLocatairePage(): JSX.Element {
     { id: "incidents", labelFr: "Incidents", labelEn: "Unit issues" }
   ];
 
+  const navItems = tabs.map((tab) => ({ ...tab, icon: tab.id === "info" ? User : tab.id === "documents" ? FileText : tab.id === "regulations" ? Scale : AlertTriangle }));
+
   if (!permissions?.ownedUnits?.length && !permissions?.roles?.includes("co_owner")) {
     return (
-      <section className="stack">
-        <Heading size="6">{t("Mon locataire", "My tenant")}</Heading>
-        <Card variant="surface">
-          <Inset side="all" p="current">
-            <Text size="2" color="gray">
-              {t(
-                "Cette section est réservée aux copropriétaires qui ont des unités louées.",
-                "This section is for co-owners who have rental units."
-              )}
-            </Text>
-          </Inset>
-        </Card>
+      <section className="locataire-page">
+        <header className="locataire-header">
+          <Heading size="6">{t("Mon locataire", "My tenant")}</Heading>
+        </header>
+        <div className="locataire-empty-block">
+          <User size={48} className="locataire-empty-icon" aria-hidden />
+          <Text size="2" color="gray">
+            {t("Cette section est réservée aux copropriétaires qui ont des unités louées.", "This section is for co-owners who have rental units.")}
+          </Text>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="stack">
-      <Heading size="6">{t("Mon locataire", "My tenant")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Gérez les informations de votre locataire, les documents requis et consultez les incidents liés à votre unité.",
-          "Manage your tenant information, required documents and view issues related to your unit."
-        )}
-      </Text>
+    <section className="locataire-page">
+      <header className="locataire-header">
+        <Heading size="6">{t("Mon locataire", "My tenant")}</Heading>
+        <Text size="2" color="gray">{t("Gérez les informations de votre locataire, documents et incidents.", "Manage tenant info, documents and unit issues.")}</Text>
+      </header>
 
-      <Tabs.Root value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)}>
-        <Tabs.List size="2" color="green" highContrast style={{ marginBottom: "1rem" }}>
-          {tabs.map((tab) => (
-            <Tabs.Trigger key={tab.id} value={tab.id}>
-              {t(tab.labelFr, tab.labelEn)}
-            </Tabs.Trigger>
+      <div className="locataire-layout">
+        <nav className="locataire-nav" aria-label={t("Navigation Mon locataire", "My tenant navigation")}>
+          {navItems.map(({ id, icon: Icon, labelFr, labelEn }) => (
+            <button
+              key={id}
+              type="button"
+              className={`locataire-nav-item ${activeTab === id ? "active" : ""}`}
+              onClick={() => setActiveTab(id as TabId)}
+            >
+              <Icon size={20} aria-hidden />
+              <span>{t(labelFr, labelEn)}</span>
+            </button>
           ))}
-        </Tabs.List>
+        </nav>
 
-        <Tabs.Content value="info">
-        <Card variant="surface" size="2">
-          <Inset side="all" p="current">
+        <main className="locataire-main">
+          {activeTab === "info" && (
+            <div className="locataire-content">
           {tenants.length === 0 && !isAddTenantOpen ? (
-            <div className="stack-sm">
-              <Text size="2" color="gray">
-                {t("Aucun locataire enregistré pour vos unités.", "No tenant registered for your units.")}
-              </Text>
-              <Button variant="primary" onClick={() => setIsAddTenantOpen(true)}>
+            <div className="locataire-empty-block">
+              <User size={48} className="locataire-empty-icon" aria-hidden />
+              <Text size="2" color="gray">{t("Aucun locataire enregistré pour vos unités.", "No tenant registered for your units.")}</Text>
+              <Button variant="primary" onClick={() => setIsAddTenantOpen(true)} style={{ marginTop: "1rem" }} icon={<Plus size={18} />}>
                 {t("Ajouter un locataire", "Add tenant")}
               </Button>
             </div>
           ) : isAddTenantOpen ? (
-            <div className="stack-sm">
-              <Heading size="4">{t("Ajouter un locataire", "Add tenant")}</Heading>
+            <div className="locataire-content-form">
+              <h2 className="locataire-content-title">{t("Ajouter un locataire", "Add tenant")}</h2>
               <Field.Root>
                 <Field.Label>{t("Prénom", "First name")} *</Field.Label>
                 <TextField.Root>
@@ -323,98 +330,57 @@ export function MonLocatairePage(): JSX.Element {
                   />
                 </TextField.Root>
               </Field.Root>
-              <div className="row gap">
-                <Button
-                  variant="primary"
-                  onClick={handleAddTenant}
-                  disabled={
-                    savingTenant ||
-                    !addTenantForm.first_name?.trim() ||
-                    !addTenantForm.last_name?.trim() ||
-                    !addTenantForm.lease_start ||
-                    !addTenantForm.lease_end
-                  }
-                >
+              <div className="locataire-form-actions">
+                <Button variant="primary" onClick={handleAddTenant} disabled={savingTenant || !addTenantForm.first_name?.trim() || !addTenantForm.last_name?.trim() || !addTenantForm.lease_start || !addTenantForm.lease_end}>
                   {savingTenant ? t("Enregistrement...", "Saving...") : t("Enregistrer", "Save")}
                 </Button>
-                <Button variant="secondary" onClick={() => setIsAddTenantOpen(false)}>
-                  {t("Annuler", "Cancel")}
-                </Button>
+                <Button variant="secondary" onClick={() => setIsAddTenantOpen(false)}>{t("Annuler", "Cancel")}</Button>
               </div>
             </div>
           ) : (
             <>
               {tenants.length > 1 && (
-                <Field.Root>
-                  <Field.Label>{t("Unité / Locataire", "Unit / Tenant")}</Field.Label>
-                  <select
-                    className="input"
-                    value={selectedTenant?.id ?? ""}
-                    onChange={(e) => {
-                      const t = tenants.find((x) => x.id === e.target.value);
-                      if (t) setSelectedTenant(t);
-                    }}
-                  >
-                    {tenants.map((tenant) => (
-                      <option key={tenant.id} value={tenant.id}>
-                        {tenant.first_name} {tenant.last_name} (unit {tenant.unit_id})
-                      </option>
-                    ))}
-                  </select>
-                </Field.Root>
+                <PolarisSelect
+                  label={t("Unité / Locataire", "Unit / Tenant")}
+                  value={selectedTenant?.id ?? ""}
+                  onChange={(v) => { const t = tenants.find((x) => x.id === v); if (t) setSelectedTenant(t); }}
+                  options={tenants.map((t) => ({ value: t.id, label: `${t.first_name} ${t.last_name} (${t.unit_id})` }))}
+                />
               )}
               {selectedTenant && (
-                <div className="stack-sm">
+                <div className="locataire-tenant-block">
                   {!isEditing ? (
                     <>
-                      <div className="row spread" style={{ flexWrap: "wrap", gap: "0.75rem" }}>
-                        <Heading size="4">{selectedTenant.first_name} {selectedTenant.last_name}</Heading>
-                        <div className="row gap">
-                          <Button
-                            variant="secondary"
-                            onClick={() => {
-                              setIsEditing(true);
-                              setEditForm({
-                                first_name: selectedTenant.first_name,
-                                last_name: selectedTenant.last_name,
-                                email: selectedTenant.email ?? "",
-                                phone: selectedTenant.phone ?? ""
-                              });
-                            }}
-                          >
-                            {t("Modifier", "Edit")}
-                          </Button>
-                          <Button variant="secondary" onClick={() => setIsAddTenantOpen(true)}>
-                            {t("Ajouter un locataire", "Add tenant")}
-                          </Button>
-                          <Button
-                            variant="danger"
-                            onClick={() => setTenantToDelete(selectedTenant)}
-                          >
-                            {t("Supprimer le locataire", "Delete tenant")}
-                          </Button>
+                      <div className="locataire-tenant-header">
+                        <h2 className="locataire-tenant-name">{selectedTenant.first_name} {selectedTenant.last_name}</h2>
+                        <span className={`locataire-tenant-status locataire-tenant-status--${selectedTenant.is_active ? "active" : "inactive"}`}>
+                          {selectedTenant.is_active ? t("Actif", "Active") : t("Inactif", "Inactive")}
+                        </span>
+                      </div>
+                      <div className="locataire-tenant-meta">
+                        <div className="locataire-tenant-meta-row">
+                          <Mail size={16} aria-hidden />
+                          <span>{selectedTenant.email ?? "—"}</span>
+                        </div>
+                        <div className="locataire-tenant-meta-row">
+                          <Phone size={16} aria-hidden />
+                          <span>{selectedTenant.phone ?? "—"}</span>
+                        </div>
+                        <div className="locataire-tenant-meta-row">
+                          <Calendar size={16} aria-hidden />
+                          <span>{new Date(selectedTenant.lease_start).toLocaleDateString(lang === "en" ? "en-CA" : "fr-CA")} → {new Date(selectedTenant.lease_end).toLocaleDateString(lang === "en" ? "en-CA" : "fr-CA")}</span>
                         </div>
                       </div>
-                      <div>
-                        <Text size="2" color="gray">{t("Courriel:", "Email:")}</Text>{" "}
-                        <Text size="2">{selectedTenant.email ?? "—"}</Text>
-                      </div>
-                      <div>
-                        <Text size="2" color="gray">{t("Téléphone:", "Phone:")}</Text>{" "}
-                        <Text size="2">{selectedTenant.phone ?? "—"}</Text>
-                      </div>
-                      <div>
-                        <Text size="2" color="gray">{t("Bail du", "Lease from")}</Text>{" "}
-                        <Text size="2">{new Date(selectedTenant.lease_start).toLocaleDateString(lang === "en" ? "en-CA" : "fr-CA")} {t("au", "to")} {new Date(selectedTenant.lease_end).toLocaleDateString(lang === "en" ? "en-CA" : "fr-CA")}</Text>
-                      </div>
-                      <div>
-                        <Badge color={selectedTenant.is_active ? "green" : "red"} variant="soft" size="2">
-                          {selectedTenant.is_active ? t("Actif", "Active") : t("Inactif", "Inactive")}
-                        </Badge>
+                      <div className="locataire-form-actions">
+                        <Button variant="secondary" onClick={() => { setIsEditing(true); setEditForm({ first_name: selectedTenant.first_name, last_name: selectedTenant.last_name, email: selectedTenant.email ?? "", phone: selectedTenant.phone ?? "" }); }}>
+                          {t("Modifier", "Edit")}
+                        </Button>
+                        <Button variant="secondary" onClick={() => setIsAddTenantOpen(true)}>{t("Ajouter un locataire", "Add tenant")}</Button>
+                        <Button variant="secondary" className="locataire-delete-btn" onClick={() => setTenantToDelete(selectedTenant)}>{t("Supprimer le locataire", "Delete tenant")}</Button>
                       </div>
                     </>
                   ) : (
-                    <div className="stack-sm">
+                    <div className="locataire-content-form">
                       <Field.Root>
                         <Field.Label>{t("Prénom", "First name")}</Field.Label>
                         <TextField.Root>
@@ -452,19 +418,9 @@ export function MonLocatairePage(): JSX.Element {
                           />
                         </TextField.Root>
                       </Field.Root>
-                      <div className="row gap">
-                        <Button variant="primary" onClick={handleSaveTenant}>
-                          {t("Enregistrer", "Save")}
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          onClick={() => {
-                            setIsEditing(false);
-                            setEditForm({});
-                          }}
-                        >
-                          {t("Annuler", "Cancel")}
-                        </Button>
+                      <div className="locataire-form-actions">
+                        <Button variant="primary" onClick={handleSaveTenant}>{t("Enregistrer", "Save")}</Button>
+                        <Button variant="secondary" onClick={() => { setIsEditing(false); setEditForm({}); }}>{t("Annuler", "Cancel")}</Button>
                       </div>
                     </div>
                   )}
@@ -472,146 +428,159 @@ export function MonLocatairePage(): JSX.Element {
               )}
             </>
           )}
-          </Inset>
-        </Card>
-        </Tabs.Content>
-
-        <Tabs.Content value="documents">
-        <Card variant="surface" size="2">
-          <Inset side="all" p="current">
-          <Heading size="4">{t("Documents du locataire", "Tenant documents")}</Heading>
-          {requirements.length > 0 && (
-            <div className="stack-sm" style={{ marginBottom: "1.25rem" }}>
-              <Text size="2" color="gray" weight="medium">{t("Documents requis:", "Required documents:")}</Text>
-              <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                {requirements.map((r) => (
-                  <li key={r.id}>
-                    <Text size="2">
-                      {getTenantDocumentTypeLabel(r.document_type, lang)} — {t("requis avant le", "required by")}{" "}
-                      {new Date(r.required_at).toLocaleDateString(lang === "en" ? "en-CA" : "fr-CA")}
-                    </Text>
-                  </li>
-                ))}
-              </ul>
             </div>
           )}
-          <Field.Root>
-            <Field.Label>{t("Téléverser un document", "Upload document")}</Field.Label>
-            <div className="row gap" style={{ flexWrap: "wrap" }}>
-              {(["lease", "insurance_proof", "rules_ack"] as TenantDocumentType[]).map((docType) => (
-                <Button
-                  key={docType}
-                  variant="secondary"
-                  disabled={!selectedTenant || uploading === docType}
-                  onClick={() => triggerFileUpload(docType)}
-                >
-                  {uploading === docType
-                    ? t("Téléversement...", "Uploading...")
-                    : getTenantDocumentTypeLabel(docType, lang)}
-                </Button>
-              ))}
-            </div>
-          </Field.Root>
-          {documents.length > 0 ? (
-            <div className="stack-sm" style={{ marginTop: "1.25rem" }}>
-              <Text size="2" color="gray" weight="medium">{t("Documents fournis:", "Documents provided:")}</Text>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginTop: "0.5rem" }}>
-                {documents.map((d) => (
-                  <div key={d.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", padding: "0.75rem 1rem", background: "var(--accent-muted, rgba(45, 106, 79, 0.06))", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                      <Text size="2" weight="medium">{getTenantDocumentTypeLabel(d.document_type, lang)}</Text>
-                      <Badge color={d.validation_status === "approved" ? "green" : d.validation_status === "rejected" ? "red" : "amber"} variant="soft" size="2">
-                        {getValidationStatusLabel(d.validation_status, lang)}
-                      </Badge>
+
+          {activeTab === "documents" && (
+            <div className="locataire-content">
+              <header className="page-header" style={{ marginBottom: "1.5rem" }}>
+                <h2 className="page-header-title">{t("Documents du locataire", "Tenant documents")}</h2>
+                <p className="page-header-subtitle">
+                  {t("Téléversez le bail, la preuve d'assurance et l'accusé de réception.", "Upload lease, insurance proof and rules acknowledgment.")}
+                </p>
+              </header>
+              {!selectedTenant ? (
+                <div className="detail-card">
+                  <div className="empty-state-card">
+                    <Text size="2" color="gray">{t("Sélectionnez d'abord un locataire dans l'onglet Info.", "Select a tenant first in the Info tab.")}</Text>
+                  </div>
+                </div>
+              ) : (
+                <div className="locataire-docs-grid">
+                  {requirements.length > 0 && (
+                    <div className="detail-card locataire-doc-card">
+                      <h3 className="detail-card-label">{t("Documents requis", "Required documents")}</h3>
+                      <ul className="locataire-requirements-list">
+                        {requirements.map((r) => (
+                          <li key={r.id} className="locataire-requirement-row">
+                            <span className="locataire-req-type">{getTenantDocumentTypeLabel(r.document_type, lang)}</span>
+                            <span className="locataire-req-deadline">
+                              {t("requis avant le", "required by")} {new Date(r.required_at).toLocaleDateString(lang === "en" ? "en-CA" : "fr-CA")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    {d.file_url && (
-                      <a href={d.file_url} target="_blank" rel="noopener noreferrer" className="request-view-link">
-                        {t("Voir", "View")}
-                      </a>
+                  )}
+                  <div className="detail-card locataire-doc-card">
+                    <h3 className="detail-card-label">{t("Téléverser un document", "Upload document")}</h3>
+                    <div className="locataire-upload-buttons">
+                      {(["lease", "insurance_proof", "rules_ack"] as TenantDocumentType[]).map((docType) => (
+                        <button
+                          key={docType}
+                          type="button"
+                          className="locataire-upload-btn"
+                          disabled={uploading === docType}
+                          onClick={() => triggerFileUpload(docType)}
+                        >
+                          <Upload size={18} aria-hidden />
+                          {uploading === docType ? t("Téléversement...", "Uploading...") : getTenantDocumentTypeLabel(docType, lang)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="detail-card locataire-doc-card locataire-doc-provided">
+                    <h3 className="detail-card-label">{t("Documents fournis", "Documents provided")}</h3>
+                    {documents.length > 0 ? (
+                      <div className="locataire-doc-list">
+                        {documents.map((d) => (
+                          <div key={d.id} className="locataire-doc-item">
+                            <div className="locataire-doc-item-info">
+                              <span className="locataire-doc-item-type">{getTenantDocumentTypeLabel(d.document_type, lang)}</span>
+                              <Badge color={d.validation_status === "approved" ? "green" : d.validation_status === "rejected" ? "red" : "amber"} variant="soft" size="2">
+                                {getValidationStatusLabel(d.validation_status, lang)}
+                              </Badge>
+                            </div>
+                            {d.file_url && (
+                              <a href={d.file_url} target="_blank" rel="noopener noreferrer" className="request-view-link locataire-doc-view">
+                                {t("Voir", "View")}
+                                <ChevronRight size={16} aria-hidden />
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="empty-state-card">
+                        <Text size="2" color="gray">{t("Aucun document téléversé.", "No documents uploaded.")}</Text>
+                      </div>
                     )}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
-          ) : (
-            <Text size="2" color="gray">{t("Aucun document téléversé.", "No documents uploaded.")}</Text>
           )}
-          </Inset>
-        </Card>
-        </Tabs.Content>
 
-        <Tabs.Content value="regulations">
-        <Card variant="surface" size="2">
-          <Inset side="all" p="current">
-          <Heading size="4">{t("Règlement de l'immeuble", "Building regulations")}</Heading>
-          {regulations.length > 0 ? (
-            <ul className="document-list">
-              {regulations.map((doc) => (
-                <li key={doc.id}>
-                  <Link to={`/documents/${doc.id}?from=locataire`} className="request-title-link">
-                    {doc.title}
-                  </Link>
-                  {doc.description && (
-                    <Text size="2" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
-                      {doc.description}
-                    </Text>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Text size="2" color="gray">
-              {t("Aucun règlement disponible pour l'instant.", "No regulations available at this time.")}
-            </Text>
-          )}
-          </Inset>
-        </Card>
-        </Tabs.Content>
-
-        <Tabs.Content value="incidents">
-        <Card variant="surface" size="2">
-          <Inset side="all" p="current">
-          <Heading size="4">{t("Incidents liés à votre unité", "Issues related to your unit")}</Heading>
-          <Text size="2" color="gray" style={{ marginTop: "0.25rem", marginBottom: "1rem" }}>
-            {t(
-              "Les incidents et plaintes enregistrés par le gestionnaire apparaissent ici.",
-              "Incidents and complaints recorded by the manager appear here."
-            )}
-          </Text>
-          {unitRequests.length > 0 ? (
-            <div className="incident-cards">
-              {unitRequests.map((req) => (
-                <Link
-                  key={req.id}
-                  to={`/requests/${req.id}?from=incidents`}
-                  className="incident-card"
-                >
-                  <div className="incident-card-header">
-                    <span className="incident-card-title">{req.subject}</span>
-                    <Badge color={req.status === "resolved" || req.status === "closed" ? "green" : req.status === "cancelled" ? "red" : "amber"} variant="soft" size="2">
-                      {getRequestStatusLabel(req.status, lang)}
-                    </Badge>
+          {activeTab === "regulations" && (
+            <div className="locataire-content">
+              <header className="page-header" style={{ marginBottom: "1.5rem" }}>
+                <h2 className="page-header-title">{t("Règlement de l'immeuble", "Building regulations")}</h2>
+                <p className="page-header-subtitle">
+                  {t("Consultez le règlement et les documents de gestion.", "View by-laws and management documents.")}
+                </p>
+              </header>
+              {regulations.length > 0 ? (
+                <div className="detail-card">
+                  <div className="locataire-reg-list">
+                    {regulations.map((doc) => (
+                      <Link key={doc.id} to={`/documents/${doc.id}?from=locataire`} className="locataire-reg-item">
+                        <FileText size={20} className="locataire-reg-icon" aria-hidden />
+                        <div>
+                          <span className="locataire-reg-title">{doc.title}</span>
+                          {doc.description && <span className="locataire-reg-desc">{doc.description}</span>}
+                        </div>
+                        <ChevronRight size={20} className="locataire-reg-arrow" aria-hidden />
+                      </Link>
+                    ))}
                   </div>
-                  <Text size="2" color="gray" className="incident-card-meta">
-                    {getRequestCategoryLabel(req.category, lang)}
-                  </Text>
-                  <p className="incident-card-preview">
-                    <Text size="2" color="gray">
-                      {req.description.length > 120 ? `${req.description.slice(0, 120)}…` : req.description}
-                    </Text>
-                  </p>
-                </Link>
-              ))}
+                </div>
+              ) : (
+                <div className="detail-card">
+                  <div className="empty-state-card">
+                    <Text size="2" color="gray">{t("Aucun règlement disponible pour l'instant.", "No regulations available at this time.")}</Text>
+                  </div>
+                </div>
+              )}
             </div>
-          ) : (
-            <Text size="2" color="gray">
-              {t("Aucun incident enregistré pour vos unités.", "No incidents recorded for your units.")}
-            </Text>
           )}
-          </Inset>
-        </Card>
-        </Tabs.Content>
-      </Tabs.Root>
+
+          {activeTab === "incidents" && (
+            <div className="locataire-content">
+              <header className="page-header" style={{ marginBottom: "1.5rem" }}>
+                <h2 className="page-header-title">{t("Incidents liés à votre unité", "Issues related to your unit")}</h2>
+                <p className="page-header-subtitle">
+                  {t("Les incidents et plaintes enregistrés par le gestionnaire apparaissent ici.", "Incidents and complaints recorded by the manager appear here.")}
+                </p>
+              </header>
+              {unitRequests.length > 0 ? (
+                <div className="locataire-incident-grid">
+                  {unitRequests.map((req) => (
+                    <Link key={req.id} to={`/requests/${req.id}?from=incidents`} className="locataire-incident-card">
+                      <div className="locataire-incident-header">
+                        <span className="locataire-incident-title">{req.subject}</span>
+                        <Badge color={req.status === "resolved" || req.status === "closed" ? "green" : req.status === "cancelled" ? "red" : "amber"} variant="soft" size="2">
+                          {getRequestStatusLabel(req.status, lang)}
+                        </Badge>
+                      </div>
+                      <span className="locataire-incident-category">{getRequestCategoryLabel(req.category, lang)}</span>
+                      <p className="locataire-incident-preview">{req.description.length > 120 ? `${req.description.slice(0, 120)}…` : req.description}</p>
+                      <span className="locataire-incident-link">
+                        {t("Voir les détails", "View details")}
+                        <ChevronRight size={16} />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="locataire-empty-block">
+                  <AlertTriangle size={48} className="locataire-empty-icon" aria-hidden />
+                  <Text size="2" color="gray">{t("Aucun incident enregistré pour vos unités.", "No incidents recorded for your units.")}</Text>
+                </div>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
 
       {/* Delete tenant confirmation */}
       <Modal
@@ -626,11 +595,11 @@ export function MonLocatairePage(): JSX.Element {
               <strong>{tenantToDelete.first_name} {tenantToDelete.last_name}</strong>{" "}
               {t("de cette unité ?", "from this unit?")}
             </Text>
-            <div className="row gap" style={{ marginTop: "1.25rem" }}>
+            <div className="locataire-form-actions" style={{ marginTop: "1.25rem" }}>
               <Button variant="secondary" onClick={() => setTenantToDelete(null)}>
                 {t("Annuler", "Cancel")}
               </Button>
-              <Button variant="danger" onClick={handleDeleteTenant} disabled={savingTenant}>
+              <Button variant="secondary" className="locataire-delete-btn" onClick={handleDeleteTenant} disabled={savingTenant}>
                 {savingTenant ? t("Suppression...", "Deleting...") : t("Supprimer", "Delete")}
               </Button>
             </div>

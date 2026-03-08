@@ -85,12 +85,10 @@ export function DuesPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <div className="row spread align-center">
-        <div>
-          <h2>{t("Cotisations", "Dues")}</h2>
-          <p>{t("Gestion des cotisations syndicales", "Manage union dues")}</p>
-        </div>
-      </div>
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Cotisations", "Dues")}</h1>
+        <p className="page-header-subtitle">{t("Gestion des cotisations syndicales", "Manage union dues")}</p>
+      </header>
 
       <Card className="dues-summary">
         <div className="summary-grid">
@@ -157,9 +155,8 @@ export function DuesPage(): JSX.Element {
                   setPaymentSuccess(false);
                   setPaymentError(null);
                 }}
-                className="btn-with-icon"
+                icon={<CreditCard size={16} />}
               >
-                <CreditCard size={16} style={{ marginRight: "6px" }} />
                 {t("Payer", "Pay")}
               </Button>
             )}

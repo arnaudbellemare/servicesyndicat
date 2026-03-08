@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Phone } from "lucide-react";
-import { Card, Heading, Inset, Text, Badge } from "frosted-ui";
+import { Text } from "../components/ui/Text";
 import { useLocale } from "../i18n/LocaleProvider";
 
 const demoPros = [
@@ -52,19 +52,21 @@ export function FindAProPage(): JSX.Element {
   }, [categoryFilter]);
 
   return (
-    <section className="stack">
-      <Heading size="6">{t("Trouver un professionnel", "Find a pro")}</Heading>
-      <Text size="2" color="gray">
-        {t(
-          "Professionnels et entrepreneurs recommandés par le syndicat pour vos travaux.",
-          "Professionals and contractors recommended by the syndicate for your work."
-        )}
-      </Text>
+    <section className="findapro-page stack">
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Trouver un professionnel", "Find a pro")}</h1>
+        <p className="page-header-subtitle">
+          {t(
+            "Professionnels et entrepreneurs recommandés par le syndicat pour vos travaux.",
+            "Professionals and contractors recommended by the syndicate for your work."
+          )}
+        </p>
+      </header>
 
-      <div className="pro-category-filters">
+      <div className="pro-tabs">
         <button
           type="button"
-          className={`pro-category-btn ${categoryFilter === "all" ? "active" : ""}`}
+          className={`pro-tab ${categoryFilter === "all" ? "active" : ""}`}
           onClick={() => setCategoryFilter("all")}
         >
           {t("Tous", "All")}
@@ -73,7 +75,7 @@ export function FindAProPage(): JSX.Element {
           <button
             key={c.key}
             type="button"
-            className={`pro-category-btn ${categoryFilter === c.key ? "active" : ""}`}
+            className={`pro-tab ${categoryFilter === c.key ? "active" : ""}`}
             onClick={() => setCategoryFilter(c.key)}
           >
             {isEn ? c.labelEn : c.labelFr}
@@ -81,54 +83,57 @@ export function FindAProPage(): JSX.Element {
         ))}
       </div>
 
-      <div className="stack-sm" style={{ marginTop: "1rem" }}>
-        {filteredPros.length === 0 ? (
-          <Card variant="surface">
-            <Inset side="all" p="current">
-              <Text size="2" color="gray">
-                {t("Aucun professionnel dans cette catégorie.", "No professionals in this category.")}
-              </Text>
-            </Inset>
-          </Card>
-        ) : (
-          filteredPros.map((pro) => (
-            <Card key={pro.id} variant="surface">
-              <Inset side="all" p="current">
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "1rem" }}>
-                  <div>
-                    <Heading size="4" style={{ margin: 0 }}>{isEn ? pro.nameEn : pro.nameFr}</Heading>
-                    <Badge color="green" variant="soft" size="1" style={{ marginTop: "0.5rem", display: "inline-block" }}>
-                      {isEn ? pro.categoryEn : pro.categoryFr}
-                    </Badge>
-                    <Text size="2" color="gray" style={{ display: "block", marginTop: "0.5rem" }}>
-                      {isEn ? pro.noteEn : pro.noteFr}
-                    </Text>
-                  </div>
+      <div className="skyfast-layout findapro-layout">
+        <div className="skyfast-main">
+          <div className="skyfast-section">
+            <h2 className="skyfast-section-label">
+              {t("Professionnels", "Professionals")}
+            </h2>
+            {filteredPros.length === 0 ? (
+              <div className="findapro-empty">
+                <Text size="2" color="gray">
+                  {t("Aucun professionnel dans cette catégorie.", "No professionals in this category.")}
+                </Text>
+              </div>
+            ) : (
+              <div className="findapro-list">
+                {filteredPros.map((pro) => (
                   <a
+                    key={pro.id}
                     href={`tel:${pro.phone}`}
-                    className="pro-call-link"
+                    className="findapro-list-item"
                     aria-label={`${t("Appeler", "Call")} ${pro.phone}`}
                   >
-                    <Phone size={16} />
-                    <span>{pro.phone}</span>
+                    <div className="findapro-item-main">
+                      <span className="findapro-item-name">{isEn ? pro.nameEn : pro.nameFr}</span>
+                      <span className="findapro-item-note">{isEn ? pro.noteEn : pro.noteFr}</span>
+                    </div>
+                    <span className="findapro-item-phone">
+                      <Phone size={16} strokeWidth={2} aria-hidden />
+                      {pro.phone}
+                    </span>
                   </a>
-                </div>
-              </Inset>
-            </Card>
-          ))
-        )}
-      </div>
-
-      <Card variant="surface">
-        <Inset side="all" p="current">
-          <Text size="2" color="gray">
-            {t(
-              "Liste maintenue par le gestionnaire. Contactez le syndicat pour ajouter ou modifier des professionnels.",
-              "List maintained by the manager. Contact the syndicate to add or update professionals."
+                ))}
+              </div>
             )}
-          </Text>
-        </Inset>
-      </Card>
+          </div>
+        </div>
+        <aside className="skyfast-sidebar">
+          <div className="skyfast-section">
+            <h2 className="skyfast-section-label">
+              {t("À propos", "About")}
+            </h2>
+            <div className="findapro-about-block">
+              <Text size="2" color="gray">
+                {t(
+                  "Liste maintenue par le gestionnaire. Contactez le syndicat pour ajouter ou modifier des professionnels.",
+                  "List maintained by the manager. Contact the syndicate to add or update professionals."
+                )}
+              </Text>
+            </div>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }

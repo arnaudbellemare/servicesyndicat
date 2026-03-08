@@ -445,28 +445,29 @@ export function HomePage(): JSX.Element {
   return (
     <section className="dashboard">
       <div className="dashboard-greeting">
+        <p className="section-label-yucca">
+          {isCoOwner
+            ? t("Votre portail", "Your portal")
+            : t("Accueil", "Home")}
+        </p>
         <h2 className="dashboard-title">
           {isCoOwner ? welcomeTitle : `${greeting}${"."}`}
         </h2>
         <p className="dashboard-subtitle">{welcomeSubtitle}</p>
-        {isCoOwner && (
-          <p className="dashboard-section-header" style={{ marginTop: "1rem", fontWeight: 600, fontSize: "1rem" }}>
-            {t("Gérez votre propriété en toute simplicité", "Manage your property with ease")}
-          </p>
-        )}
       </div>
 
+      <p className="section-label-yucca" style={{ marginTop: 0, marginBottom: "0.75rem" }}>
+        {t("Accès rapide", "Quick access")}
+      </p>
       <div className="workflow-grid">
         {allTiles.map((tile, index) => (
           <Link
             key={tile.key}
-            className={`workflow-tile ${tile.themeClass}`}
+            className="workflow-tile"
             to={tile.to}
-            style={{ "--tile-delay": `${index * 80}ms` } as React.CSSProperties}
+            style={{ "--tile-delay": `${index * 50}ms` } as React.CSSProperties}
           >
-            <div className="tile-blob" aria-hidden="true" />
-            <div className="tile-blob-2" aria-hidden="true" />
-            <span className="tile-arrow" aria-hidden="true">&rsaquo;</span>
+            <span className="tile-arrow" aria-hidden="true">&rarr;</span>
             <span className="workflow-icon" aria-hidden="true">
               {tile.icon}
             </span>

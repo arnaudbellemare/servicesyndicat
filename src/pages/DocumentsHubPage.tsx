@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, Heading, Inset, Text } from "frosted-ui";
+import { Card, Inset } from "../components/ui/Card";
+import { Text } from "../components/ui/Text";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listDocumentsByCategory, subscribeToDocuments, unsubscribeFromDocuments } from "../services/documentsService";
@@ -43,14 +44,17 @@ export function DocumentsHubPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Heading size="6">{t("Documents", "Documents")}</Heading>
-      <Text size="2" color="gray">
-        {t("Accédez à vos documents : règlement, gestion, procès-verbaux.", "Access your documents: by-laws, management, minutes.")}
-      </Text>
+      <p className="section-label-yucca">{t("Archives", "Archives")}</p>
+      <header className="page-header">
+        <h1 className="page-header-title">{t("Documents", "Documents")}</h1>
+        <p className="page-header-subtitle">
+          {t("Accédez à vos documents : règlement, gestion, procès-verbaux.", "Access your documents: by-laws, management, minutes.")}
+        </p>
+      </header>
 
-      <Card variant="surface" className="card-frosted">
+      <Card variant="surface" className="list-card doc-section-card">
         <Inset side="all" p="current">
-          <Heading size="4">{t("Règlement de copropriété", "By-laws")}</Heading>
+          <h2 className="section-label-yucca" style={{ marginTop: 0 }}>{t("Règlement de copropriété", "By-laws")}</h2>
           <Text size="2" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
             {t("Règles et règlement intérieur.", "Rules and internal regulations.")}
           </Text>
@@ -71,9 +75,9 @@ export function DocumentsHubPage(): JSX.Element {
         </Inset>
       </Card>
 
-      <Card variant="surface" className="card-frosted">
+      <Card variant="surface" className="list-card doc-section-card">
         <Inset side="all" p="current">
-          <Heading size="4">{t("Gestion / Administration", "Management / Administration")}</Heading>
+          <h2 className="section-label-yucca" style={{ marginTop: 0 }}>{t("Gestion / Administration", "Management / Administration")}</h2>
           <Text size="2" color="gray" style={{ display: "block", marginTop: "0.25rem" }}>
             {t("Procès-verbaux, documents financiers.", "Minutes, financial documents.")}
           </Text>

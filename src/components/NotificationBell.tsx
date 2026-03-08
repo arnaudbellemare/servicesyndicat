@@ -14,7 +14,7 @@ import {
   CreditCard,
   Receipt
 } from "lucide-react";
-import { IconButton } from "frosted-ui";
+import { IconButton } from "./ui/IconButton";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import {

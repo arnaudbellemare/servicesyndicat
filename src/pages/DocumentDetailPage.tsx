@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
-import { Card, Heading, Inset, Text } from "frosted-ui";
-import { Download } from "lucide-react";
+import { Link, useParams, useLocation } from "react-router-dom";
+import { Text } from "../components/ui/Text";
+import { ArrowLeft, Download, FileText } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { getDocument } from "../services/documentsService";
-import { BackToHome } from "../components/BackToHome";
 import type { Document } from "../types/supabase";
 
 export function DocumentDetailPage(): JSX.Element {
@@ -22,15 +21,13 @@ export function DocumentDetailPage(): JSX.Element {
   const backLabelEn = fromLocataire ? "Back to regulations" : fromHub ? "Back to documents" : "Back to home";
 
   useEffect(() => {
-    if (documentId) {
-      getDocument(documentId).then(setDoc);
-    }
+    if (documentId) getDocument(documentId).then(setDoc);
   }, [documentId]);
 
   if (!documentId) {
     return (
-      <section className="stack">
-        <BackToHome to="/" labelFr="Retour à l'accueil" labelEn="Back to home" style={{ marginTop: 0 }} />
+      <section className="document-detail-page">
+        <Link to="/" className="document-detail-back"><ArrowLeft size={18} aria-hidden />{t("Retour à l'accueil", "Back to home")}</Link>
         <Text size="2" color="gray">{t("Identifiant manquant", "Missing identifier")}</Text>
       </section>
     );
@@ -38,38 +35,43 @@ export function DocumentDetailPage(): JSX.Element {
 
   if (!doc) {
     return (
-      <section className="stack">
-        <BackToHome to={backTo} labelFr={backLabelFr} labelEn={backLabelEn} variant="back" style={{ marginTop: 0 }} />
+      <section className="document-detail-page">
+        <Link to={backTo} className="document-detail-back"><ArrowLeft size={18} aria-hidden />{t(backLabelFr, backLabelEn)}</Link>
         <Text size="2" color="gray">{t("Chargement...", "Loading...")}</Text>
       </section>
     );
   }
 
   return (
-    <section className="stack">
-      <BackToHome to={backTo} labelFr={backLabelFr} labelEn={backLabelEn} variant="back" style={{ marginTop: 0 }} />
-      <Heading size="6">{doc.title}</Heading>
-      <Card variant="surface">
-        <Inset side="all" p="current">
-          <div className="stack-sm">
-            {doc.description && (
-              <Text size="2" color="gray" style={{ lineHeight: 1.6 }}>
-                {doc.description}
-              </Text>
-            )}
-            <a
-              href={doc.file_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-download-document"
-              style={{ marginTop: doc.description ? "1rem" : 0 }}
-            >
-              <Download size={18} strokeWidth={2} style={{ flexShrink: 0 }} />
-              {t("Télécharger le document", "Download document")}
-            </a>
+    <section className="document-detail-page">
+      <Link to={backTo} className="document-detail-back">
+        <ArrowLeft size={18} aria-hidden />
+        {t(backLabelFr, backLabelEn)}
+      </Link>
+
+      <header className="document-detail-header">
+        <div className="document-detail-icon" aria-hidden>
+          <FileText size={28} />
+        </div>
+        <h1 className="document-detail-title">{doc.title}</h1>
+      </header>
+
+      <div className="document-detail-body">
+        {doc.description && (
+          <div className="document-detail-block">
+            <p className="document-detail-description">{doc.description}</p>
           </div>
-        </Inset>
-      </Card>
+        )}
+        <a
+          href={doc.file_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="document-detail-download"
+        >
+          <Download size={18} strokeWidth={2} aria-hidden />
+          {t("Télécharger le document", "Download document")}
+        </a>
+      </div>
     </section>
   );
 }

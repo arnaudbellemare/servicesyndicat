@@ -7,7 +7,9 @@ import { Link } from "react-router-dom";
 import { ChevronRight, LogOut } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
-import { Card, Heading, Text } from "frosted-ui";
+import { Card } from "../components/ui/Card";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
 import { Button } from "../components/ui/Button";
 
 interface ConnectedAccount {
@@ -56,8 +58,8 @@ export function ProfilePage(): JSX.Element {
           variant="secondary"
           onClick={() => void signOut()}
           className="profile-signout"
+          icon={<LogOut size={16} />}
         >
-          <LogOut size={16} style={{ marginRight: 8 }} />
           {t("Déconnexion", "Sign out")}
         </Button>
       </div>
@@ -93,11 +95,11 @@ export function ProfilePage(): JSX.Element {
         </Card>
       </div>
 
-      <Link to="/" className="profile-cta">
+      <Link to="/" className="profile-cta" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
         <Button variant="primary" className="profile-cta-btn">
           {t("Parcourir les services", "Browse services")}
-          <ChevronRight size={20} style={{ marginLeft: 8 }} />
         </Button>
+        <ChevronRight size={20} aria-hidden />
       </Link>
     </section>
   );
