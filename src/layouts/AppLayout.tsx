@@ -119,7 +119,7 @@ export function AppLayout(): JSX.Element {
             aria-label={t("Déconnexion", "Logout")}
           >
             <LogOut size={16} aria-hidden />
-            {t("Déconnexion", "Logout")}
+            <span className="header-logout-text">{t("Déconnexion", "Logout")}</span>
           </button>
         </div>
       </header>
