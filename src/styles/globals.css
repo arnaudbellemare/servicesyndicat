@@ -121,6 +121,14 @@ body.theme-light {
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
   --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.1);
+  /* Polaris color variables for light mode */
+  --p-color-bg-surface: #ffffff;
+  --p-color-bg-surface-secondary: #f9fafb;
+  --p-color-border: rgba(0, 0, 0, 0.12);
+  --p-color-border-secondary: rgba(0, 0, 0, 0.08);
+  --p-color-text: #1d1d1f;
+  --p-color-text-subdued: #6b7280;
+  --p-color-icon-subdued: #9ca3af;
   color-scheme: light;
 }
 
@@ -150,6 +158,14 @@ body.theme-dark {
   --polaris-surface: #18181b;
   --polaris-border: rgba(255, 255, 255, 0.08);
   --polaris-bg-subdued: rgba(255, 255, 255, 0.03);
+  /* Polaris color variables for dark mode */
+  --p-color-bg-surface: #18181b;
+  --p-color-bg-surface-secondary: #1f1f23;
+  --p-color-border: rgba(255, 255, 255, 0.12);
+  --p-color-border-secondary: rgba(255, 255, 255, 0.08);
+  --p-color-text: #fafafa;
+  --p-color-text-subdued: #a1a1aa;
+  --p-color-icon-subdued: #71717a;
   color-scheme: dark;
 }
 
@@ -622,6 +638,7 @@ a {
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .brand p {
@@ -2946,7 +2963,12 @@ body.theme-dark .fees-section-title {
   text-decoration: none;
   transition: color 0.2s ease, opacity 0.2s ease;
 }
-.btn-link:hover { color: var(--ink); opacity: 0.9; }
+.btn-link:hover { color: var(--accent); opacity: 0.8; }
+
+body.theme-dark .btn-link:hover { 
+  color: var(--accent); 
+  opacity: 0.9; 
+}
 
 /* Find a pro – SKYFAST-style layout */
 .findapro-page .page-header {
@@ -6478,7 +6500,7 @@ body.theme-dark .fee-details-link:hover {
 
 .btn-secondary:hover:not(:disabled) {
   background: var(--secondary-light);
-  border-color: rgba(0, 0, 0, 0.1);
+  border-color: var(--border);
 }
 
 .btn-ghost {
@@ -6489,6 +6511,10 @@ body.theme-dark .fee-details-link:hover {
 
 .btn-ghost:hover:not(:disabled) {
   background: var(--surface);
+}
+
+body.theme-dark .btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .btn-danger {
@@ -8179,8 +8205,7 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-page-sub {
   font-size: 0.9375rem;
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
   margin: 0;
 }
 
