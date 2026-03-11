@@ -13,7 +13,7 @@ import { MeetingsCard } from "../components/dashboard/MeetingsCard";
 import { DocumentsCard } from "../components/dashboard/DocumentsCard";
 import { listCondoFees, getCondoFeeSummary } from "../services/condoFeesService";
 import { listRequests } from "../services/requestsService";
-import type { CondoFee, Request } from "../types/supabase";
+import type { Request } from "../types/supabase";
 import type { CondoFeeSummary } from "../services/condoFeesService";
 
 interface WorkflowTile {
@@ -258,7 +258,7 @@ function getTimeGreeting(language: "fr" | "en"): string {
 
 export function HomePage(): JSX.Element {
   const { language, t } = useLocale();
-  const { user, permissions, hasAnyRole } = useAuth();
+  const { permissions, hasAnyRole } = useAuth();
   const greeting = getTimeGreeting(language as "fr" | "en");
 
   const isCoOwner = hasAnyRole(["co_owner", "tenant"]);

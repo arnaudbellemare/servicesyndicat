@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { LogOut, HelpCircle, Sun, Moon } from "lucide-react";
-import { IconButton } from "../components/ui/IconButton";
+
 import { useAuth } from "../lib/auth";
 import { RoleSwitcherCompact } from "../components/RoleSwitcher";
 import { NotificationBell } from "../components/NotificationBell";

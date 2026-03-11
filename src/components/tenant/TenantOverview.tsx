@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Mail, Phone, Calendar, Edit3, Trash2, Plus, Check, X, AlertCircle,
+  Mail, Phone, Calendar, Edit3, Trash2, Plus, AlertCircle,
 } from "lucide-react";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { Field, TextField } from "../ui/Field";
@@ -8,7 +8,7 @@ import { Button } from "../ui/Button";
 import { PolarisSelect } from "../PolarisSelect";
 import { Modal } from "../Modal";
 import type { Tenant } from "../../types/supabase";
-import type { Updates } from "../../types/supabase";
+
 
 interface TenantOverviewProps {
   tenants: Tenant[];

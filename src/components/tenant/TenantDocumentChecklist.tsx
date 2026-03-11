@@ -3,7 +3,7 @@ import {
   Upload, CheckCircle2, Clock, XCircle, FileText, ExternalLink,
 } from "lucide-react";
 import { useLocale } from "../../i18n/LocaleProvider";
-import { Button } from "../ui/Button";
+
 import {
   getTenantDocumentTypeLabel,
   getValidationStatusLabel,
@@ -49,11 +49,7 @@ export function TenantDocumentChecklist({
   const uploaded = DOC_TYPES.filter((dt) =>
     documents.some((d) => d.document_type === dt && d.file_url)
   ).length;
-  const approved = DOC_TYPES.filter((dt) =>
-    documents.some(
-      (d) => d.document_type === dt && d.validation_status === "approved"
-    )
-  ).length;
+
   const pct = total > 0 ? Math.round((uploaded / total) * 100) : 0;
 
   const triggerUpload = (docType: TenantDocumentType) => {

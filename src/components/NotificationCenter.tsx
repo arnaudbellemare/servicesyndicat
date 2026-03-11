@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, X, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import {

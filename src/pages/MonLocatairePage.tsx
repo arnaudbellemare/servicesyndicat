@@ -4,7 +4,7 @@ import { User, FileText, Scale, AlertTriangle, ChevronRight } from "lucide-react
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Badge } from "../components/ui/Badge";
-import { Text } from "../components/ui/Text";
+
 import { TenantOverview } from "../components/tenant/TenantOverview";
 import { TenantDocumentChecklist } from "../components/tenant/TenantDocumentChecklist";
 import {
