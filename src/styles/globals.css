@@ -1879,6 +1879,9 @@ body.theme-dark .notification-dropdown::-webkit-scrollbar-thumb:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .notification-count {
@@ -1946,6 +1949,12 @@ body.theme-dark .notification-dropdown::-webkit-scrollbar-thumb:hover {
 .notif-icon-red { background: #fee2e2; color: #dc2626; }
 .notif-icon-gray { background: #f3f4f6; color: #6b7280; }
 
+body.theme-dark .notif-icon-blue { background: rgba(37, 99, 235, 0.2); color: #60a5fa; }
+body.theme-dark .notif-icon-green { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+body.theme-dark .notif-icon-amber { background: rgba(217, 119, 6, 0.2); color: #fbbf24; }
+body.theme-dark .notif-icon-red { background: rgba(220, 38, 38, 0.2); color: #f87171; }
+body.theme-dark .notif-icon-gray { background: rgba(255, 255, 255, 0.08); color: #a1a1aa; }
+
 .notification-body {
   flex: 1;
   min-width: 0;
@@ -1956,6 +1965,7 @@ body.theme-dark .notification-dropdown::-webkit-scrollbar-thumb:hover {
 
 .notification-item strong {
   font-size: 0.875rem;
+  color: var(--ink);
 }
 
 .notification-message {
@@ -2473,34 +2483,53 @@ body.theme-dark .notification-dropdown::-webkit-scrollbar-thumb:hover {
 }
 
 .fees-action-btn--secondary {
-  background: white;
+  background: var(--surface-solid);
   color: var(--ink);
   border: 1px solid var(--border);
 }
 
 .fees-action-btn--secondary:hover {
-  background: var(--bg-muted);
-  border-color: var(--p-color-border);
+  background: var(--bg-elevated);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .fees-action-btn--primary {
-  background: var(--ink);
-  color: white;
+  background: var(--accent);
+  color: #fff;
 }
 
 .fees-action-btn--primary:hover {
   opacity: 0.9;
 }
 
+body.theme-light .fees-action-btn--secondary {
+  background: #fff;
+  border-color: #d1d5db;
+}
+
+body.theme-light .fees-action-btn--secondary:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+body.theme-light .fees-action-btn--primary {
+  background: var(--ink);
+  color: #fff;
+}
+
 .retry-btn {
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  background: white;
+  background: var(--surface-solid);
   color: var(--ink);
   border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
+}
+
+body.theme-light .retry-btn {
+  background: #fff;
 }
 
 .retry-btn:hover {
