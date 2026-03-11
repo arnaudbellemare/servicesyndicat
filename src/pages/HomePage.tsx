@@ -1,7 +1,20 @@
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
+import { BentoGrid } from "../components/dashboard/BentoGrid";
+import { DashboardHero } from "../components/dashboard/DashboardHero";
+import { QuickActions } from "../components/dashboard/QuickActions";
+import { FinanceCard } from "../components/dashboard/FinanceCard";
+import { RequestsCard } from "../components/dashboard/RequestsCard";
+import { NotificationsCard } from "../components/dashboard/NotificationsCard";
+import { TenantCard } from "../components/dashboard/TenantCard";
+import { MeetingsCard } from "../components/dashboard/MeetingsCard";
+import { DocumentsCard } from "../components/dashboard/DocumentsCard";
+import { listCondoFees, getCondoFeeSummary } from "../services/condoFeesService";
+import { listRequests } from "../services/requestsService";
+import type { CondoFee, Request } from "../types/supabase";
+import type { CondoFeeSummary } from "../services/condoFeesService";
 
 interface WorkflowTile {
   key: string;
@@ -13,189 +26,6 @@ interface WorkflowTile {
   icon: ReactNode;
   themeClass: string;
 }
-
-// Co-owner tiles - Manage Your Property with Ease
-const coOwnerTiles: WorkflowTile[] = [
-  {
-    key: "requests",
-    labelFr: "Demandes et services",
-    labelEn: "Requests & services",
-    descFr: "Documents notariés, attestations, travaux, parties communes",
-    descEn: "Notary docs, attestations, unit work, common areas",
-    to: "/requests",
-    themeClass: "tile-forest",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 6h28v8H8z" />
-        <path d="M8 18h28v8H8z" />
-        <path d="M8 30h20v8H8z" />
-      </svg>
-    )
-  },
-  {
-    key: "work-orders",
-    labelFr: "Bons de travail",
-    labelEn: "Work orders",
-    descFr: "Suivre les travaux planifiés",
-    descEn: "Track planned work for your units",
-    to: "/work-orders",
-    themeClass: "tile-twilight",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 4h20l6 6v32H8V4h6" />
-        <path d="M14 4v6h20" />
-        <path d="M16 20h16" />
-        <path d="M16 28h12" />
-        <path d="M16 36h8" />
-      </svg>
-    )
-  },
-  {
-    key: "faq",
-    labelFr: "FAQ",
-    labelEn: "FAQ",
-    descFr: "Questions fréquentes et protocoles",
-    descEn: "Frequently asked questions",
-    to: "/faq",
-    themeClass: "tile-ocean",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="24" cy="24" r="16" />
-        <path d="M24 20v4" />
-        <path d="M24 28h.01" />
-      </svg>
-    )
-  },
-  {
-    key: "protocols",
-    labelFr: "Guides et protocoles",
-    labelEn: "Guides & protocols",
-    descFr: "Étapes à suivre",
-    descEn: "Step-by-step to-dos",
-    to: "/protocols",
-    themeClass: "tile-sun",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 6h20l8 8v28H8z" />
-        <path d="M28 6v8h8" />
-        <path d="M16 18h12" />
-        <path d="M16 26h12" />
-      </svg>
-    )
-  },
-  {
-    key: "find-pro",
-    labelFr: "Trouver un pro",
-    labelEn: "Find a pro",
-    descFr: "Professionnels recommandés",
-    descEn: "Recommended professionals",
-    to: "/find-pro",
-    themeClass: "tile-earth",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="20" cy="14" r="6" />
-        <path d="M8 38c0-8 6-12 12-12s12 4 12 12" />
-        <path d="M32 24l8 8 8-8" />
-      </svg>
-    )
-  },
-  {
-    key: "documents",
-    labelFr: "Documents",
-    labelEn: "Documents",
-    descFr: "Règlement, gestion",
-    descEn: "By-laws, management",
-    to: "/documents",
-    themeClass: "tile-twilight",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 6h24v36H8z" />
-        <path d="M16 14h12" />
-        <path d="M16 22h12" />
-      </svg>
-    )
-  },
-  {
-    key: "mon-locataire",
-    labelFr: "Mon locataire",
-    labelEn: "My tenant",
-    descFr: "Gérer le locataire et les documents",
-    descEn: "Manage tenant and documents",
-    to: "/locataire",
-    themeClass: "tile-earth",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M24 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4z" />
-        <path d="M24 16c-6 0-10 3-10 6v4h20v-4c0-3-4-6-10-6z" />
-        <path d="M8 38v-6c0-2 2-4 4-4h24c2 0 4 2 4 4v6" />
-      </svg>
-    )
-  },
-  {
-    key: "condo-fees",
-    labelFr: "Frais de condo",
-    labelEn: "Condo fees",
-    descFr: "Cotisations et pénalités",
-    descEn: "Fees, penalties and payments",
-    to: "/fees",
-    themeClass: "tile-deep",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="24" cy="24" r="16" />
-        <path d="M24 16v16" />
-        <path d="M20 20h4" />
-        <path d="M20 28h4" />
-      </svg>
-    )
-  },
-  {
-    key: "budget",
-    labelFr: "Budget et finances",
-    labelEn: "Budget & finances",
-    descFr: "Résumé et mises à jour CA",
-    descEn: "Summary and board updates",
-    to: "/budget",
-    themeClass: "tile-deep",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 4v40" />
-        <path d="M36 4v40" />
-        <path d="M12 16h24" />
-        <path d="M12 28h24" />
-      </svg>
-    )
-  },
-  {
-    key: "perks",
-    labelFr: "Avantages exclusifs",
-    labelEn: "Exclusive perks",
-    descFr: "Offres du réseau",
-    descEn: "Network deals",
-    to: "/perks",
-    themeClass: "tile-sun",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M24 6l4 12h12l-10 8 4 12-10-8-10 8 4-12-10-8h12z" />
-      </svg>
-    )
-  },
-  {
-    key: "forum",
-    labelFr: "Forum communautaire",
-    labelEn: "Community forum",
-    descFr: "Discussions et annonces",
-    descEn: "Discussions and announcements",
-    to: "/forum",
-    themeClass: "tile-forest",
-    icon: (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 12h32v24H8z" />
-        <path d="M8 20h32" />
-        <path d="M16 28h16" />
-      </svg>
-    )
-  }
-];
 
 // Union member tiles
 const unionTiles: WorkflowTile[] = [
@@ -428,35 +258,121 @@ function getTimeGreeting(language: "fr" | "en"): string {
 
 export function HomePage(): JSX.Element {
   const { language, t } = useLocale();
-  const { hasAnyRole } = useAuth();
+  const { user, permissions, hasAnyRole } = useAuth();
   const greeting = getTimeGreeting(language as "fr" | "en");
+
   const isCoOwner = hasAnyRole(["co_owner", "tenant"]);
   const isBoard = hasAnyRole(["admin", "board_member"]);
-  const baseTiles = isCoOwner ? coOwnerTiles : unionTiles;
-  const allTiles = isBoard ? [...baseTiles, ...boardTiles] : baseTiles;
 
-  const welcomeTitle = isCoOwner
-    ? t("Bienvenue chez vous – ServiceSyndicat", "Welcome Home – ServiceSyndicat")
-    : `${greeting}.`;
-  const welcomeSubtitle = isCoOwner
-    ? t("Votre espace copropriété – Gérez votre propriété en toute simplicité", "Your condo community hub – Manage your property with ease")
-    : t("Que souhaitez-vous faire aujourd'hui ?", "What would you like to do today?");
+  // Data for the hero stats
+  const [summary, setSummary] = useState<CondoFeeSummary | null>(null);
+  const [requests, setRequests] = useState<Request[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isCoOwner) {
+      setLoading(false);
+      return;
+    }
+
+    const unitId = permissions?.ownedUnits?.[0] ?? permissions?.rentedUnits?.[0];
+
+    Promise.all([
+      listCondoFees(unitId).then((fees) => setSummary(getCondoFeeSummary(fees))),
+      listRequests().then((r) => setRequests(r)),
+    ])
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [isCoOwner, permissions?.ownedUnits, permissions?.rentedUnits]);
+
+  // Co-owner / tenant → bento dashboard
+  if (isCoOwner) {
+    const openRequests = requests.filter(
+      (r) => !["resolved", "closed", "cancelled"].includes(r.status)
+    );
+
+    return (
+      <section className="dashboard">
+        <DashboardHero
+          balance={summary?.totalBalance ?? null}
+          openRequests={openRequests.length}
+          nextMeeting={null}
+          loading={loading}
+        />
+
+        <QuickActions />
+
+        <BentoGrid>
+          <FinanceCard />
+          <RequestsCard />
+          <NotificationsCard />
+          <TenantCard />
+          <MeetingsCard />
+          <DocumentsCard />
+        </BentoGrid>
+
+        {/* Board tiles for co-owners who are also board members */}
+        {isBoard && (
+          <>
+            <p
+              className="section-label-yucca"
+              style={{ marginTop: "2rem", marginBottom: "0.75rem" }}
+            >
+              {t("Conseil d'administration", "Board of Directors")}
+            </p>
+            <div className="workflow-grid">
+              {boardTiles.map((tile, index) => (
+                <Link
+                  key={tile.key}
+                  className="workflow-tile"
+                  to={tile.to}
+                  style={
+                    { "--tile-delay": `${index * 50}ms` } as React.CSSProperties
+                  }
+                >
+                  <span className="tile-arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
+                  <span className="workflow-icon" aria-hidden="true">
+                    {tile.icon}
+                  </span>
+                  <span className="workflow-label">
+                    {t(tile.labelFr, tile.labelEn)}
+                  </span>
+                  <span className="workflow-desc">
+                    {t(tile.descFr, tile.descEn)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  // Union members → legacy tile grid
+  const allTiles = isBoard ? [...unionTiles, ...boardTiles] : unionTiles;
 
   return (
     <section className="dashboard">
       <div className="dashboard-greeting">
         <p className="section-label-yucca">
-          {isCoOwner
-            ? t("Votre portail", "Your portal")
-            : t("Accueil", "Home")}
+          {t("Accueil", "Home")}
         </p>
-        <h2 className="dashboard-title">
-          {isCoOwner ? welcomeTitle : `${greeting}${"."}`}
-        </h2>
-        <p className="dashboard-subtitle">{welcomeSubtitle}</p>
+        <h2 className="dashboard-title">{`${greeting}.`}</h2>
+        <p className="dashboard-subtitle">
+          {t(
+            "Que souhaitez-vous faire aujourd'hui ?",
+            "What would you like to do today?"
+          )}
+        </p>
       </div>
 
-      <p className="section-label-yucca" style={{ marginTop: 0, marginBottom: "0.75rem" }}>
+      <p
+        className="section-label-yucca"
+        style={{ marginTop: 0, marginBottom: "0.75rem" }}
+      >
         {t("Accès rapide", "Quick access")}
       </p>
       <div className="workflow-grid">
@@ -465,14 +381,22 @@ export function HomePage(): JSX.Element {
             key={tile.key}
             className="workflow-tile"
             to={tile.to}
-            style={{ "--tile-delay": `${index * 50}ms` } as React.CSSProperties}
+            style={
+              { "--tile-delay": `${index * 50}ms` } as React.CSSProperties
+            }
           >
-            <span className="tile-arrow" aria-hidden="true">&rarr;</span>
+            <span className="tile-arrow" aria-hidden="true">
+              &rarr;
+            </span>
             <span className="workflow-icon" aria-hidden="true">
               {tile.icon}
             </span>
-            <span className="workflow-label">{t(tile.labelFr, tile.labelEn)}</span>
-            <span className="workflow-desc">{t(tile.descFr, tile.descEn)}</span>
+            <span className="workflow-label">
+              {t(tile.labelFr, tile.labelEn)}
+            </span>
+            <span className="workflow-desc">
+              {t(tile.descFr, tile.descEn)}
+            </span>
           </Link>
         ))}
       </div>

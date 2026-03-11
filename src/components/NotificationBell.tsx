@@ -1,19 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import {
-  Bell,
-  DollarSign,
-  AlertTriangle,
-  Wrench,
-  FileText,
-  Calendar,
-  Megaphone,
-  CheckCircle2,
-  ClipboardList,
-  CreditCard,
-  Receipt
-} from "lucide-react";
+import { Bell } from "lucide-react";
 import { IconButton } from "./ui/IconButton";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -23,64 +11,7 @@ import {
   subscribeToNotifications,
   type CrossPortalNotification
 } from "../services/crossPortalNotificationsService";
-
-/**
- * Returns a Lucide icon + color class for each notification type.
- */
-function getNotificationMeta(type: string): { icon: JSX.Element; colorClass: string } {
-  switch (type) {
-    // Condo fees & payments
-    case "condo_fee_generated":
-      return { icon: <DollarSign size={16} />, colorClass: "notif-icon-blue" };
-    case "penalty_added":
-      return { icon: <AlertTriangle size={16} />, colorClass: "notif-icon-red" };
-    case "payment_received":
-      return { icon: <CreditCard size={16} />, colorClass: "notif-icon-green" };
-    case "payment_confirmed":
-      return { icon: <CheckCircle2 size={16} />, colorClass: "notif-icon-green" };
-    case "chargeback_added":
-      return { icon: <Receipt size={16} />, colorClass: "notif-icon-red" };
-
-    // Requests & work orders
-    case "request_created":
-      return { icon: <ClipboardList size={16} />, colorClass: "notif-icon-blue" };
-    case "request_assigned":
-      return { icon: <Wrench size={16} />, colorClass: "notif-icon-amber" };
-    case "request_updated":
-      return { icon: <ClipboardList size={16} />, colorClass: "notif-icon-amber" };
-    case "request_completed":
-      return { icon: <CheckCircle2 size={16} />, colorClass: "notif-icon-green" };
-    case "tenant_issue_added":
-      return { icon: <AlertTriangle size={16} />, colorClass: "notif-icon-red" };
-    case "work_order_created":
-      return { icon: <Wrench size={16} />, colorClass: "notif-icon-blue" };
-    case "work_order_completed":
-      return { icon: <CheckCircle2 size={16} />, colorClass: "notif-icon-green" };
-
-    // Documents
-    case "document_required":
-      return { icon: <FileText size={16} />, colorClass: "notif-icon-amber" };
-    case "document_shared":
-      return { icon: <FileText size={16} />, colorClass: "notif-icon-blue" };
-    case "document_uploaded":
-      return { icon: <FileText size={16} />, colorClass: "notif-icon-blue" };
-
-    // Meetings
-    case "meeting_scheduled":
-      return { icon: <Calendar size={16} />, colorClass: "notif-icon-blue" };
-    case "meeting_reminder":
-      return { icon: <Calendar size={16} />, colorClass: "notif-icon-amber" };
-    case "meeting_minutes_posted":
-      return { icon: <Calendar size={16} />, colorClass: "notif-icon-green" };
-
-    // Announcements
-    case "announcement_posted":
-      return { icon: <Megaphone size={16} />, colorClass: "notif-icon-blue" };
-
-    default:
-      return { icon: <Bell size={16} />, colorClass: "notif-icon-gray" };
-  }
-}
+import { getNotificationMeta } from "./NotificationItem";
 
 function priorityBadge(priority: CrossPortalNotification["priority"]): string | null {
   if (priority === "urgent") return "urgent";
@@ -128,6 +59,11 @@ export function NotificationBell(): JSX.Element {
     } else if (n.actionUrl) {
       window.location.href = n.actionUrl;
     }
+  };
+
+  const handleViewAll = () => {
+    setOpen(false);
+    navigate("/notifications");
   };
 
   const unreadCount = notifications.length;
@@ -180,7 +116,7 @@ export function NotificationBell(): JSX.Element {
               </p>
             ) : (
               <ul className="notification-list">
-                {notifications.map((n) => {
+                {notifications.slice(0, 5).map((n) => {
                   const meta = getNotificationMeta(n.type);
                   const badge = priorityBadge(n.priority);
                   return (
@@ -209,6 +145,15 @@ export function NotificationBell(): JSX.Element {
                   );
                 })}
               </ul>
+            )}
+            {notifications.length > 0 && (
+              <button
+                type="button"
+                className="notification-view-all"
+                onClick={handleViewAll}
+              >
+                {t("Voir tout", "View all")}
+              </button>
             )}
           </div>
         </>,

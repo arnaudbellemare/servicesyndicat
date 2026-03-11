@@ -90,15 +90,14 @@ export function AppLayout(): JSX.Element {
           )}
           <NotificationBell />
           <RoleSwitcherCompact currentPortal="user" />
-          <IconButton
-            variant="soft"
-            color="gray"
-            size="2"
+          <button
+            type="button"
+            className="header-theme-btn"
             aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
             onClick={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-          </IconButton>
+          </button>
           <button
             type="button"
             className="header-lang-btn"

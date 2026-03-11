@@ -42,6 +42,7 @@ import { ProfilePage } from "../pages/ProfilePage";
 import { ForumPage } from "../pages/ForumPage";
 import { RequestsHubPage } from "../pages/RequestsHubPage";
 import { AcceptInvitePage } from "../pages/AcceptInvitePage";
+import { NotificationCenter } from "../components/NotificationCenter";
 
 // Roles that can access the user portal
 const USER_ROLES = ["admin", "board_member", "co_owner", "tenant"] as const;
@@ -118,6 +119,7 @@ export const router = createBrowserRouter([
       { path: "fees/paiement-preautorise", element: <PreAuthorizedPaymentPage /> },
       { path: "fees/:feeId", element: <CondoFeeDetailPage /> },
       { path: "locataire", element: <MonLocatairePage /> },
+      { path: "notifications", element: <NotificationCenter /> },
       { path: "requests", element: <RequestsHubPage /> },
       { path: "requests/:requestId", element: <RequestDetailPage /> },
       { path: "faq", element: <FaqPage /> },
