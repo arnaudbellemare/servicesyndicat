@@ -130,6 +130,10 @@ body.theme-light {
   --p-color-text-subdued: #6b7280;
   --p-color-icon-subdued: #9ca3af;
   color-scheme: light;
+  /* Override Polaris AppProvider dynamic body injection */
+  background: #f5f5f7;
+  background-color: #f5f5f7;
+  color: #1d1d1f;
 }
 
 /* Dark mode (default) – Greptile core aesthetic */
@@ -167,6 +171,10 @@ body.theme-dark {
   --p-color-text-subdued: #a1a1aa;
   --p-color-icon-subdued: #71717a;
   color-scheme: dark;
+  /* Override Polaris AppProvider dynamic body injection */
+  background: #0c0c0e;
+  background-color: #0c0c0e;
+  color: #fafafa;
 }
 
 /* ─── Frosted + Polaris design mix ──────────────────────────────────────────── */
@@ -8875,4 +8883,158 @@ body.theme-dark [style*="opacity: 0.6"],
 body.theme-dark [style*="opacity: 0.5"],
 body.theme-dark [style*="opacity: 0.4"] {
   opacity: 1 !important;
+}
+
+/* ── Dark mode: fee row status badges ───────────────────────────────────── */
+body.theme-dark .fee-row-status--paid {
+  background: rgba(74, 222, 128, 0.12);
+  color: #4ade80;
+}
+
+body.theme-dark .fee-row-status--pending {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+body.theme-dark .fee-row-amount--paid {
+  color: #4ade80;
+}
+
+/* ── Dark mode: fee row hover ─────────────────────────────────────────────── */
+body.theme-dark .fee-row:hover {
+  background: var(--bg-elevated);
+}
+
+/* ── Dark mode: detail page status badges ────────────────────────────────── */
+body.theme-dark .detail-badge--green {
+  background: rgba(74, 222, 128, 0.12);
+  color: #4ade80;
+}
+
+body.theme-dark .detail-badge--amber {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+/* ── Dark mode: bento card title visibility ──────────────────────────────── */
+body.theme-dark .bento-card-title {
+  color: #71717a;
+}
+
+body.theme-dark .bento-card-value {
+  color: var(--ink);
+}
+
+body.theme-dark .bento-card-label {
+  color: var(--muted);
+}
+
+/* ── Dark mode: page section label visibility ────────────────────────────── */
+body.theme-dark .section-label-yucca,
+body.theme-dark .section-label,
+body.theme-dark .page-section-label {
+  color: #71717a;
+}
+
+/* ── Dark mode: page header readability ──────────────────────────────────── */
+body.theme-dark .page-header-title,
+body.theme-dark .page-section-title,
+body.theme-dark .detail-title {
+  color: #fafafa;
+}
+
+body.theme-dark .page-header-subtitle,
+body.theme-dark .page-section-subtitle {
+  color: var(--muted);
+}
+
+/* ── Critical: body background override (Polaris AppProvider injects after static CSS) ── */
+body.theme-dark {
+  background: #0c0c0e !important;
+  background-color: #0c0c0e !important;
+  color: #fafafa !important;
+}
+
+body.theme-light {
+  background: #f5f5f7 !important;
+  background-color: #f5f5f7 !important;
+  color: #1d1d1f !important;
+}
+
+/* ── Dark mode: notification center ─────────────────────────────────────────── */
+body.theme-dark .nc-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+body.theme-dark .nc-item {
+  background: var(--surface-solid);
+  color: var(--ink);
+}
+body.theme-dark .nc-tab {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--border);
+}
+body.theme-dark .nc-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+body.theme-dark .nc-mark-all {
+  color: var(--muted);
+  background: transparent;
+}
+body.theme-dark .nc-mark-all:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+body.theme-dark .nc-title {
+  color: var(--ink);
+}
+body.theme-dark .notification-dropdown {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+body.theme-dark .notification-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+body.theme-dark .notification-item strong {
+  color: var(--ink);
+}
+body.theme-dark .notification-message {
+  color: var(--muted);
+}
+body.theme-dark .notification-header {
+  color: var(--ink);
+  border-color: var(--border);
+}
+body.theme-dark .notification-view-all {
+  color: var(--accent);
+}
+body.theme-dark .notification-view-all:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ── Dark mode: page titles (Mon locataire, Pénalités, Incidents, FAQ, etc.) ── */
+body.theme-dark .page-title,
+body.theme-dark .detail-page-title,
+body.theme-dark .tenant-name,
+body.theme-dark .detail-header h1,
+body.theme-dark .detail-header h2,
+body.theme-dark .section-header h1,
+body.theme-dark .section-header h2,
+body.theme-dark .mission-card-title,
+body.theme-dark .stack > h1,
+body.theme-dark .stack > h2,
+body.theme-dark .penalty-title,
+body.theme-dark .faq-title,
+body.theme-dark .issue-title,
+body.theme-dark .wo-title,
+body.theme-dark .request-title {
+  color: var(--ink) !important;
+}
+
+/* ── Dark mode: fees summary hero amount spacing ─────────────────────────────── */
+.fees-summary-hero-label {
+  margin-bottom: 0.75rem;
+}
+.fees-summary-hero-amount {
+  margin-top: 0.25rem;
 }

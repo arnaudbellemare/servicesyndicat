@@ -41,6 +41,9 @@ export function AppLayout(): JSX.Element {
     document.documentElement.classList.remove("light", "dark");
     document.documentElement.classList.add(isDark ? "dark" : "light");
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    // Force body background via inline style to beat Polaris AppProvider dynamic CSS injection
+    document.body.style.setProperty("background", isDark ? "#0c0c0e" : "#f5f5f7", "important");
+    document.body.style.setProperty("background-color", isDark ? "#0c0c0e" : "#f5f5f7", "important");
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
