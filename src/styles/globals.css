@@ -2062,6 +2062,10 @@ body.theme-dark .notif-icon-gray { background: rgba(255, 255, 255, 0.08); color:
 
 .home-link:hover {
   color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .home-link:hover {
   background: var(--surface);
 }
 
@@ -8663,8 +8667,212 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-incident-preview {
   font-size: 0.8125rem;
-  color: var(--ink);
-  opacity: 0.65;
+  color: var(--muted);
   margin: 0.125rem 0 0 0;
   line-height: 1.4;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   POLARIS COMPONENT DARK MODE OVERRIDES
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+/* Force Polaris to use our dark mode variables */
+body.theme-dark .Polaris-Button {
+  color: var(--ink);
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+body.theme-dark .Polaris-Button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+body.theme-dark .Polaris-Button--primary {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+
+body.theme-dark .Polaris-Button--primary:hover:not(:disabled) {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+body.theme-dark .Polaris-Button--destructive {
+  background: var(--danger);
+  color: white;
+  border-color: transparent;
+}
+
+body.theme-dark .Polaris-Button--tertiary {
+  background: transparent;
+  color: var(--ink);
+  border-color: transparent;
+}
+
+body.theme-dark .Polaris-Button--tertiary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Polaris Text/Heading colors */
+body.theme-dark .Polaris-Text {
+  color: var(--ink);
+}
+
+body.theme-dark .Polaris-Text--subdued {
+  color: var(--muted);
+}
+
+body.theme-dark .Polaris-Heading {
+  color: var(--ink);
+}
+
+/* Polaris Card/LegacyCard */
+body.theme-dark .Polaris-LegacyCard,
+body.theme-dark .Polaris-Card {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+body.theme-dark .Polaris-LegacyCard__Section,
+body.theme-dark .Polaris-Card__Section {
+  border-color: var(--border);
+}
+
+/* Polaris TextField */
+body.theme-dark .Polaris-TextField {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+body.theme-dark .Polaris-TextField:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+body.theme-dark .Polaris-TextField__Input {
+  color: var(--ink);
+  background: transparent;
+}
+
+body.theme-dark .Polaris-TextField__Input::placeholder {
+  color: var(--muted);
+}
+
+/* Polaris Select */
+body.theme-dark .Polaris-Select {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+body.theme-dark .Polaris-Select__Input {
+  color: var(--ink);
+}
+
+/* Polaris Badge */
+body.theme-dark .Polaris-Badge {
+  background: var(--bg-muted);
+  color: var(--ink);
+}
+
+/* Polaris Modal/Dialog */
+body.theme-dark .Polaris-Modal-Dialog {
+  background: var(--surface-solid);
+}
+
+body.theme-dark .Polaris-Modal-Dialog__Header {
+  border-color: var(--border);
+}
+
+/* Polaris Popover */
+body.theme-dark .Polaris-Popover {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+body.theme-dark .Polaris-Popover__Pane {
+  background: var(--surface-solid);
+}
+
+/* Polaris ActionList */
+body.theme-dark .Polaris-ActionList {
+  background: var(--surface-solid);
+}
+
+body.theme-dark .Polaris-ActionList__Item {
+  color: var(--ink);
+}
+
+body.theme-dark .Polaris-ActionList__Item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Polaris Banner */
+body.theme-dark .Polaris-Banner {
+  background: var(--surface-solid);
+  border-color: var(--border);
+}
+
+/* Polaris Tabs */
+body.theme-dark .Polaris-Tabs__Tab {
+  color: var(--muted);
+}
+
+body.theme-dark .Polaris-Tabs__Tab:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.theme-dark .Polaris-Tabs__Tab--active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Polaris DataTable */
+body.theme-dark .Polaris-DataTable {
+  background: var(--surface-solid);
+}
+
+body.theme-dark .Polaris-DataTable__Cell {
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+body.theme-dark .Polaris-DataTable__Cell--header {
+  color: var(--muted);
+  border-bottom-color: var(--border);
+}
+
+/* Polaris EmptyState */
+body.theme-dark .Polaris-EmptyState {
+  color: var(--ink);
+}
+
+/* Polaris Skeleton */
+body.theme-dark .Polaris-SkeletonDisplayText,
+body.theme-dark .Polaris-SkeletonBodyText,
+body.theme-dark .Polaris-SkeletonThumbnail {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Polaris Icon colors */
+body.theme-dark .Polaris-Icon {
+  color: var(--muted);
+}
+
+/* Ensure all headings in dark mode use proper colors */
+body.theme-dark h1,
+body.theme-dark h2,
+body.theme-dark h3,
+body.theme-dark h4,
+body.theme-dark h5,
+body.theme-dark h6 {
+  color: var(--ink);
+}
+
+/* Fix any remaining opacity-based text in dark mode */
+body.theme-dark [style*="opacity: 0.6"],
+body.theme-dark [style*="opacity: 0.5"],
+body.theme-dark [style*="opacity: 0.4"] {
+  opacity: 1 !important;
 }
