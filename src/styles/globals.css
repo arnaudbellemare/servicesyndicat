@@ -7393,8 +7393,7 @@ a.bento-card {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ink);
-  opacity: 0.55;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -7423,8 +7422,7 @@ a.bento-card {
 /* Bento card label */
 .bento-card-label {
   font-size: 0.8125rem;
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
 }
 
 /* Bento card footer */
@@ -7478,8 +7476,7 @@ a.bento-card {
 
 .bento-latest-icon {
   flex-shrink: 0;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .bento-latest-title {
@@ -7500,8 +7497,7 @@ a.bento-card {
 
 .bento-latest-meta {
   font-size: 0.75rem;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 /* Bento status dot */
@@ -7528,8 +7524,7 @@ a.bento-card {
 }
 
 .bento-stat-label {
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   font-size: 0.6875rem;
 }
 
@@ -7590,8 +7585,7 @@ a.bento-card {
 
 .finance-bar-label {
   font-size: 0.625rem;
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -7611,8 +7605,7 @@ a.bento-card {
 .finance-stat-label {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .finance-stat-amount {
@@ -7622,7 +7615,7 @@ a.bento-card {
   font-variant-numeric: tabular-nums;
 }
 
-.bento-trend-icon { color: var(--ink); opacity: 0.5; }
+.bento-trend-icon { color: var(--muted); }
 .trend-warning { color: #f59e0b; }
 .trend-ok { color: #10b981; }
 
@@ -7658,7 +7651,7 @@ a.bento-card {
 .notif-dot-green { color: #10b981; }
 .notif-dot-red { color: #ef4444; }
 .notif-dot-amber { color: #f59e0b; }
-.notif-dot-gray { color: var(--ink); opacity: 0.4; }
+.notif-dot-gray { color: var(--muted); }
 
 .bento-notif-content {
   flex: 1;
@@ -7678,8 +7671,7 @@ a.bento-card {
 
 .bento-notif-time {
   font-size: 0.6875rem;
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--muted);
 }
 
 .bento-notif-urgent {
@@ -7688,8 +7680,7 @@ a.bento-card {
 }
 
 .bento-empty-text {
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--muted);
   font-size: 0.8125rem;
   margin: 0;
 }
@@ -7720,8 +7711,7 @@ a.bento-card {
 
 .tenant-lease-status {
   font-size: 0.75rem;
-  color: var(--ink);
-  opacity: 0.55;
+  color: var(--muted);
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -7771,14 +7761,12 @@ a.bento-card {
 
 .meeting-time-text {
   font-size: 0.75rem;
-  color: var(--ink);
-  opacity: 0.55;
+  color: var(--muted);
 }
 
 .meeting-countdown {
   font-size: 0.8125rem;
-  color: var(--ink);
-  opacity: 0.55;
+  color: var(--muted);
   margin-top: 0.25rem;
 }
 
@@ -7798,8 +7786,7 @@ a.bento-card {
 
 .dashboard-hero-sub {
   font-size: 0.9375rem;
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
   margin: 0 0 1rem 0;
 }
 
@@ -7823,8 +7810,7 @@ a.bento-card {
 
 .dashboard-stat-icon {
   flex-shrink: 0;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .dashboard-stat-content {
@@ -7834,8 +7820,7 @@ a.bento-card {
 }
 
 .dashboard-stat-label {
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   font-size: 0.75rem;
 }
 
@@ -8033,8 +8018,7 @@ body.theme-light .skeleton-shimmer {
 
 .nc-empty {
   text-align: center;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   padding: 2rem 0;
 }
 
@@ -8044,8 +8028,7 @@ body.theme-light .skeleton-shimmer {
   align-items: center;
   gap: 0.75rem;
   padding: 3rem 1rem;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   text-align: center;
 }
 
@@ -8060,8 +8043,7 @@ body.theme-light .skeleton-shimmer {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ink);
-  opacity: 0.55;
+  color: var(--muted);
   margin: 0 0 0.5rem 0;
 }
 
@@ -8132,8 +8114,7 @@ body.theme-light .skeleton-shimmer {
 
 .nc-item-time {
   font-size: 0.6875rem;
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--muted);
 }
 
 /* Notification dropdown view-all button */
@@ -8237,8 +8218,7 @@ body.theme-light .skeleton-shimmer {
 }
 
 .tenant-section-empty {
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--muted);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -8275,8 +8255,7 @@ body.theme-light .skeleton-shimmer {
 }
 
 .tenant-overview-empty-text {
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -8351,7 +8330,7 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-ov-detail-row svg {
   flex-shrink: 0;
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 /* ─── Tenant Form ─────────────────────────────────────────────────────────── */
@@ -8413,8 +8392,7 @@ body.theme-light .skeleton-shimmer {
 .doc-checklist-progress-label {
   font-weight: 400;
   font-size: 0.75rem;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   margin-left: 0.25rem;
 }
 
@@ -8491,8 +8469,7 @@ body.theme-light .skeleton-shimmer {
 
 .doc-checklist-item-status {
   font-size: 0.6875rem;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .doc-checklist-item-deadline {
@@ -8551,8 +8528,7 @@ body.theme-light .skeleton-shimmer {
 }
 
 .doc-checklist-empty {
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--muted);
   font-size: 0.875rem;
   margin: 0;
 }
@@ -8607,8 +8583,7 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-reg-desc {
   font-size: 0.75rem;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8658,8 +8633,7 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-incident-cat {
   font-size: 0.6875rem;
-  color: var(--ink);
-  opacity: 0.5;
+  color: var(--muted);
 }
 
 .tenant-incident-preview {
