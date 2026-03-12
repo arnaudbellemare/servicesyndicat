@@ -72,8 +72,7 @@ export function AssembliesPage(): JSX.Element {
           <h2>{t("Assemblées", "Assemblies")}</h2>
           <p>{t("Réunions et votes syndicaux", "Union meetings and votes")}</p>
         </div>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

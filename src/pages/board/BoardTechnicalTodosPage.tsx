@@ -65,8 +65,7 @@ export function BoardTechnicalTodosPage(): JSX.Element {
     <section className="page-section">
       <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
         <p className="section-label-yucca" style={{ margin: 0 }}>{t("Conseil", "Board")}</p>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

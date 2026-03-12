@@ -409,8 +409,7 @@ export function RequestsHubPage(): JSX.Element {
     <section className="stack demandes-page">
       <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
         <p className="section-label-yucca" style={{ margin: 0 }}>{t("Services", "Services")}</p>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

@@ -98,8 +98,7 @@ export function GrievancesPage(): JSX.Element {
           <p>{t("Gestion des plaintes syndicales", "Manage union grievances")}</p>
         </div>
         <div className="row align-center gap-2">
-          <Button variant="ghost" onClick={() => navigate("/")}>
-            <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
             {t("Retour", "Back")}
           </Button>
           <CreateGrievanceDialog onCreate={handleCreate} />

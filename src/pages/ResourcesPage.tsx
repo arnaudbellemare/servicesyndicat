@@ -99,8 +99,7 @@ export function ResourcesPage(): JSX.Element {
           <h2>{t("Ressources", "Resources")}</h2>
           <p>{t("Documents et outils syndicaux", "Union documents and tools")}</p>
         </div>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

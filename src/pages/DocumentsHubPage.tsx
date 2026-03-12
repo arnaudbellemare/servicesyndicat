@@ -49,8 +49,7 @@ export function DocumentsHubPage(): JSX.Element {
     <section className="stack page-centered">
       <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
         <p className="section-label-yucca" style={{ margin: 0 }}>{t("Archives", "Archives")}</p>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

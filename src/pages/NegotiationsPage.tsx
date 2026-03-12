@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Eye } from "lucide-react";
+import { Eye, ArrowLeft } from "lucide-react";
 
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -82,7 +82,7 @@ export function NegotiationsPage(): JSX.Element {
           <h2>{t("Négociations", "Negotiations")}</h2>
           <p>{t("Suivi des négociations collectives", "Track collective bargaining")}</p>
         </div>
-        <Button variant="ghost" onClick={() => window.location.href = "/"}>
+        <Button variant="ghost" onClick={() => window.location.href = "/"} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

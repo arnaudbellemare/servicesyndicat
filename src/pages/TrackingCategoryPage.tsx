@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Eye, ExternalLink } from "lucide-react";
+import { Eye, ExternalLink, ArrowLeft } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Modal } from "../components/Modal";
@@ -114,7 +114,7 @@ export function TrackingCategoryPage(): JSX.Element {
           <Link className="tracking-menu-link" to="/suivi">
             ← {t("Menu", "Menu")}
           </Link>
-          <Button variant="ghost" onClick={() => window.location.href = "/"}>
+          <Button variant="ghost" onClick={() => window.location.href = "/"} icon={<ArrowLeft size={16} />}>
             {t("Retour", "Back")}
           </Button>
         </div>

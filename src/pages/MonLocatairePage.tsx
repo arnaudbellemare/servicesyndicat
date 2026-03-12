@@ -184,8 +184,7 @@ export function MonLocatairePage(): JSX.Element {
     <section className="tenant-page">
       <div className="row spread align-center" style={{ marginBottom: "1rem", padding: "0 1rem" }}>
         <p className="section-label-yucca" style={{ margin: 0 }}>{t("Location", "Rental")}</p>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>

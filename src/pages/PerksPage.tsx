@@ -35,8 +35,7 @@ export function PerksPage(): JSX.Element {
     <section className="stack">
       <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
         <p className="section-label-yucca" style={{ margin: 0 }}>{t("Avantages", "Perks")}</p>
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>
