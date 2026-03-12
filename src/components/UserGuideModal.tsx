@@ -149,6 +149,9 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps): JSX.Elem
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog-content guide-modal">
           <Dialog.Title className="dialog-title">{title}</Dialog.Title>
+          <p className="guide-step-counter">
+            {step + 1} {t("de", "of")} {guideSteps.length}
+          </p>
           <div className="guide-content">
             <p>{content}</p>
           </div>

@@ -100,7 +100,7 @@ export function CondoFeesPage(): JSX.Element {
     language === "en" ? s.labelEn : s.labelFr;
 
   return (
-    <section className="stack">
+    <section className="stack page-centered">
       <p className="section-label-yucca">{t("Finances", "Finances")}</p>
       <header className="page-header">
         <h1 className="page-header-title">{t("Frais de condo", "Condo fees")}</h1>

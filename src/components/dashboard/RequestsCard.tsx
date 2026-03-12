@@ -59,12 +59,12 @@ export function RequestsCard(): JSX.Element {
 
       <BentoCardBody>
         <BentoCardValue>{open.length}</BentoCardValue>
-        <span className="bento-card-label" style={{ marginTop: "0.125rem" }}>
+        <span className="bento-card-label">
           {t("demandes ouvertes", "open requests")}
         </span>
 
         {latest && (
-          <div className="bento-latest-item">
+          <Link to={`/requests/${latest.id}`} className="bento-latest-item bento-latest-link">
             <Circle
               size={8}
               fill={STATUS_COLORS[latest.status] ?? "#6b7280"}
@@ -77,7 +77,7 @@ export function RequestsCard(): JSX.Element {
                 {statusLabel(latest.status, t)}
               </span>
             </div>
-          </div>
+          </Link>
         )}
       </BentoCardBody>
 

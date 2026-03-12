@@ -1,7 +1,9 @@
-import { DollarSign, ClipboardList, Calendar } from "lucide-react";
+import { DollarSign, ClipboardList, Calendar, HelpCircle } from "lucide-react";
+import { useState } from "react";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { useAuth } from "../../lib/auth";
 import { Skeleton } from "../ui/Skeleton";
+import { UserGuideModal } from "../UserGuideModal";
 
 interface DashboardStats {
   balance: number | null;
@@ -30,22 +32,34 @@ export function DashboardHero({ balance, openRequests, nextMeeting, loading }: D
     (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ??
     user?.email?.split("@")[0] ??
     "";
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(amount);
 
   return (
     <section className="dashboard-hero" aria-label={t("Tableau de bord", "Dashboard")}>
-      <div className="dashboard-hero-text">
-        <h1 className="dashboard-hero-greeting">
-          {greeting}{displayName ? `, ${displayName}` : ""}
-        </h1>
-        <p className="dashboard-hero-sub">
-          {t(
-            "Votre espace copropriété en un coup d'œil",
-            "Your condo at a glance"
-          )}
-        </p>
+      <div className="dashboard-hero-header">
+        <div className="dashboard-hero-text">
+          <h1 className="dashboard-hero-greeting">
+            {greeting}{displayName ? `, ${displayName}` : ""}
+          </h1>
+          <p className="dashboard-hero-sub">
+            {t(
+              "Votre espace copropriété en un coup d'œil",
+              "Your condo at a glance"
+            )}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="guide-btn"
+          onClick={() => setGuideOpen(true)}
+          aria-label={t("Guide d'utilisation", "User guide")}
+        >
+          <HelpCircle size={16} aria-hidden />
+          {t("Guide d'utilisation", "User guide")}
+        </button>
       </div>
 
       <div className="dashboard-stats-row">
@@ -107,6 +121,7 @@ export function DashboardHero({ balance, openRequests, nextMeeting, loading }: D
           </div>
         </div>
       </div>
+      <UserGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </section>
   );
 }

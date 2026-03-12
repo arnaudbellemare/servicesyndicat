@@ -484,119 +484,131 @@ export function RequestsHubPage(): JSX.Element {
           )}
 
           {activeTab === "paid" && (
-            <div className="demandes-content demandes-content-form">
+            <div className="demandes-content demandes-content-wide">
               <div className="demandes-content-head">
                 <h2 className="demandes-content-title">{t("Services payants", "Paid services")}</h2>
                 <Text size="2" color="gray">{t("Ajoutez des services à votre demande, puis soumettez.", "Add services to your request, then submit.")}</Text>
               </div>
 
-              <PolarisSelect
-                id="paid-add-service"
-                label={t("Ajouter un service", "Add a service")}
-                value={addServiceDropdown}
-                onChange={(value) => {
-                  if (value) {
-                    setSelectedServices((prev) => {
-                      const next = new Set(prev);
-                      next.add(value as PaidServiceType);
-                      return next;
-                    });
-                    setAddServiceDropdown("");
-                  }
-                }}
-                placeholder={t("Choisir un service...", "Choose a service...")}
-                options={PAID_SERVICES.map((s) => ({
-                  value: s.type,
-                  label: lang === "fr" ? `${s.labelFr} — ${formatAmount(s.amount, lang)}` : `${s.labelEn} — ${formatAmount(s.amount, lang)}`
-                }))}
-              />
+              <div className="paid-services-layout">
+                {/* Left column: service selector + service cards */}
+                <div className="paid-services-left">
+                  <PolarisSelect
+                    id="paid-add-service"
+                    label={t("Ajouter un service", "Add a service")}
+                    value={addServiceDropdown}
+                    onChange={(value) => {
+                      if (value) {
+                        setSelectedServices((prev) => {
+                          const next = new Set(prev);
+                          next.add(value as PaidServiceType);
+                          return next;
+                        });
+                        setAddServiceDropdown("");
+                      }
+                    }}
+                    placeholder={t("Choisir un service...", "Choose a service...")}
+                    options={PAID_SERVICES.map((s) => ({
+                      value: s.type,
+                      label: lang === "fr" ? `${s.labelFr} — ${formatAmount(s.amount, lang)}` : `${s.labelEn} — ${formatAmount(s.amount, lang)}`
+                    }))}
+                  />
 
-              {selectedServices.size > 0 && (
-                <div className="demandes-cart">
-                  <h3 className="demandes-cart-title">{t("Votre demande", "Your request")}</h3>
-                  <div className="demandes-table-wrap">
-                    <table className="demandes-table">
-                      <thead>
-                        <tr>
-                          <th>{t("Service", "Service")}</th>
-                          <th className="demandes-table-numeric">{t("Montant", "Amount")}</th>
-                          <th className="demandes-table-actions">{t("Action", "Action")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {Array.from(selectedServices).map((type) => {
-                          const svc = getPaidService(type);
-                          if (!svc) return null;
-                          const qty = type === "fob_access" ? fobQuantity : 1;
-                          return (
-                            <tr key={type}>
-                              <td>{lang === "fr" ? svc.labelFr : svc.labelEn}{qty > 1 ? ` × ${qty}` : ""}</td>
-                              <td className="demandes-table-numeric">{formatAmount(svc.amount * qty, lang)}</td>
-                              <td className="demandes-table-actions">
-                                <button type="button" className="demandes-btn-text" onClick={() => togglePaidService(type)}>{t("Retirer", "Remove")}</button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="demandes-cart-total">
-                    <span>{t("Total", "Total")}</span>
-                    <span>{formatAmount(paidServicesTotal, lang)}</span>
+                  <h3 className="demandes-section-label">{t("Services disponibles", "Available services")}</h3>
+                  <div className="demandes-service-grid">
+                    {PAID_SERVICES.map((svc) => (
+                      <div
+                        key={svc.type}
+                        className={`demandes-service-card ${selectedServices.has(svc.type) ? "is-selected" : ""}`}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => togglePaidService(svc.type)}
+                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePaidService(svc.type); } }}
+                      >
+                        {selectedServices.has(svc.type) && <span className="demandes-service-card-badge"><Check size={16} /></span>}
+                        <span className="demandes-service-card-icon">{SERVICE_ICONS[svc.type]}</span>
+                        <span className="demandes-service-card-title">{lang === "fr" ? svc.labelFr : svc.labelEn}</span>
+                        <span className="demandes-service-card-desc">{lang === "fr" ? svc.descriptionFr : svc.descriptionEn}</span>
+                        <span className="demandes-service-card-price">{formatAmount(svc.amount, lang)}</span>
+                        <details className="demandes-service-card-procedure" onClick={(e) => e.stopPropagation()}>
+                          <summary>{t("Procédure", "Procedure")}</summary>
+                          {renderProcedure(lang === "fr" ? svc.procedureFr : svc.procedureEn)}
+                        </details>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              )}
 
-              <h3 className="demandes-section-label">{t("Services disponibles", "Available services")}</h3>
-              <div className="demandes-service-grid">
-                {PAID_SERVICES.map((svc) => (
-                  <div
-                    key={svc.type}
-                    className={`demandes-service-card ${selectedServices.has(svc.type) ? "is-selected" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => togglePaidService(svc.type)}
-                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePaidService(svc.type); } }}
-                  >
-                    {selectedServices.has(svc.type) && <span className="demandes-service-card-badge"><Check size={16} /></span>}
-                    <span className="demandes-service-card-icon">{SERVICE_ICONS[svc.type]}</span>
-                    <span className="demandes-service-card-title">{lang === "fr" ? svc.labelFr : svc.labelEn}</span>
-                    <span className="demandes-service-card-desc">{lang === "fr" ? svc.descriptionFr : svc.descriptionEn}</span>
-                    <span className="demandes-service-card-price">{formatAmount(svc.amount, lang)}</span>
-                    <details className="demandes-service-card-procedure" onClick={(e) => e.stopPropagation()}>
-                      <summary>{t("Procédure", "Procedure")}</summary>
-                      {renderProcedure(lang === "fr" ? svc.procedureFr : svc.procedureEn)}
-                    </details>
-                  </div>
-                ))}
-              </div>
+                {/* Right column: cart + options + submit */}
+                <aside className="paid-services-right">
+                  {selectedServices.size > 0 ? (
+                    <>
+                      <div className="demandes-cart">
+                        <h3 className="demandes-cart-title">{t("Votre demande", "Your request")}</h3>
+                        <div className="demandes-table-wrap">
+                          <table className="demandes-table">
+                            <thead>
+                              <tr>
+                                <th>{t("Service", "Service")}</th>
+                                <th className="demandes-table-numeric">{t("Montant", "Amount")}</th>
+                                <th className="demandes-table-actions">{t("Action", "Action")}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {Array.from(selectedServices).map((type) => {
+                                const svc = getPaidService(type);
+                                if (!svc) return null;
+                                const qty = type === "fob_access" ? fobQuantity : 1;
+                                return (
+                                  <tr key={type}>
+                                    <td>{lang === "fr" ? svc.labelFr : svc.labelEn}{qty > 1 ? ` × ${qty}` : ""}</td>
+                                    <td className="demandes-table-numeric">{formatAmount(svc.amount * qty, lang)}</td>
+                                    <td className="demandes-table-actions">
+                                      <button type="button" className="demandes-btn-text" onClick={() => togglePaidService(type)}>{t("Retirer", "Remove")}</button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                        <div className="demandes-cart-total">
+                          <span>{t("Total", "Total")}</span>
+                          <span>{formatAmount(paidServicesTotal, lang)}</span>
+                        </div>
+                      </div>
 
-              {selectedServices.size > 0 && (
-                <div className="demandes-form-footer">
-                  {selectedServices.has("fob_access") && (
-                    <PolarisSelect
-                      label={t("Nombre de FOB", "Number of FOBs")}
-                      value={String(fobQuantity)}
-                      onChange={(v) => setFobQuantity(Number(v))}
-                      options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ value: String(n), label: String(n) }))}
-                    />
+                      <div className="demandes-form-footer">
+                        {selectedServices.has("fob_access") && (
+                          <PolarisSelect
+                            label={t("Nombre de FOB", "Number of FOBs")}
+                            value={String(fobQuantity)}
+                            onChange={(v) => setFobQuantity(Number(v))}
+                            options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ value: String(n), label: String(n) }))}
+                          />
+                        )}
+                        <Field.Root>
+                          <Field.Label>{t("Notes (optionnel)", "Notes (optional)")}</Field.Label>
+                          <textarea
+                            className="input"
+                            rows={3}
+                            value={paidServiceNotes}
+                            onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setPaidServiceNotes(e.target.value)}
+                            placeholder={lang === "fr" ? "Ex: notaire, type d'attestation..." : "E.g. notary, attestation type..."}
+                          />
+                        </Field.Root>
+                        <Button variant="primary" onClick={handlePaidServiceSubmit} disabled={submitting}>
+                          {submitting ? t("Envoi...", "Submitting...") : t("Soumettre la demande", "Submit request")}
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="demandes-cart-empty">
+                      <p>{t("Sélectionnez un service pour commencer.", "Select a service to get started.")}</p>
+                    </div>
                   )}
-                  <Field.Root>
-                    <Field.Label>{t("Notes (optionnel)", "Notes (optional)")}</Field.Label>
-                    <textarea
-                      className="input"
-                      rows={3}
-                      value={paidServiceNotes}
-                      onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setPaidServiceNotes(e.target.value)}
-                      placeholder={lang === "fr" ? "Ex: notaire, type d'attestation..." : "E.g. notary, attestation type..."}
-                    />
-                  </Field.Root>
-                  <Button variant="primary" onClick={handlePaidServiceSubmit} disabled={submitting}>
-                    {submitting ? t("Envoi...", "Submitting...") : t("Soumettre la demande", "Submit request")}
-                  </Button>
-                </div>
-              )}
+                </aside>
+              </div>
             </div>
           )}
 

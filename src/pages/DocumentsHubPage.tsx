@@ -43,7 +43,7 @@ export function DocumentsHubPage(): JSX.Element {
   }, [buildingId]);
 
   return (
-    <section className="stack">
+    <section className="stack page-centered">
       <p className="section-label-yucca">{t("Archives", "Archives")}</p>
       <header className="page-header">
         <h1 className="page-header-title">{t("Documents", "Documents")}</h1>

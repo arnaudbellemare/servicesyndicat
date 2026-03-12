@@ -293,23 +293,39 @@ export function HomePage(): JSX.Element {
 
     return (
       <section className="dashboard">
-        <DashboardHero
-          balance={summary?.totalBalance ?? null}
-          openRequests={openRequests.length}
-          nextMeeting={null}
-          loading={loading}
-        />
+        {/* Hero and quick actions - centered */}
+        <div className="dashboard-hero-wrapper">
+          <DashboardHero
+            balance={summary?.totalBalance ?? null}
+            openRequests={openRequests.length}
+            nextMeeting={null}
+            loading={loading}
+          />
+          <QuickActions />
+        </div>
 
-        <QuickActions />
+        {/* Full-width dashboard with sidebar */}
+        <div className="dashboard-container">
+          {/* Left sidebar - Notifications + Demandes */}
+          <aside className="dashboard-sidebar-left">
+            <div className="sidebar-card-left">
+              <NotificationsCard />
+            </div>
+            <div className="sidebar-card-left">
+              <RequestsCard />
+            </div>
+          </aside>
 
-        <BentoGrid>
-          <FinanceCard />
-          <RequestsCard />
-          <NotificationsCard />
-          <TenantCard />
-          <MeetingsCard />
-          <DocumentsCard />
-        </BentoGrid>
+          {/* Main content - centered */}
+          <div className="dashboard-content">
+            <BentoGrid>
+              <FinanceCard />
+              <TenantCard />
+              <MeetingsCard />
+              <DocumentsCard />
+            </BentoGrid>
+          </div>
+        </div>
 
         {/* Board tiles for co-owners who are also board members */}
         {isBoard && (

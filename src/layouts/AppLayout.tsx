@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { LogOut, HelpCircle, Sun, Moon } from "lucide-react";
+import { LogOut, Sun, Moon } from "lucide-react";
 
 import { useAuth } from "../lib/auth";
 import { RoleSwitcherCompact } from "../components/RoleSwitcher";
 import { NotificationBell } from "../components/NotificationBell";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
-import { UserGuideModal } from "../components/UserGuideModal";
 import { BottomNav } from "../components/BottomNav";
 import { useLocale } from "../i18n/LocaleProvider";
 
@@ -24,7 +23,6 @@ export function AppLayout(): JSX.Element {
   const { user, permissions, signOut } = useAuth();
   const { language, setLanguage, t } = useLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
-  const [guideOpen, setGuideOpen] = useState(false);
   const isDemoMode = !isSupabaseConfigured || localStorage.getItem("demo-user");
 
   const displayName =
@@ -126,23 +124,10 @@ export function AppLayout(): JSX.Element {
         </div>
       </header>
 
-      <div className="guide-row">
-        <button
-          type="button"
-          className="guide-btn"
-          onClick={() => setGuideOpen(true)}
-          aria-label={t("Guide d'utilisation", "User guide")}
-        >
-          <HelpCircle size={16} aria-hidden />
-          {t("Guide d'utilisation", "User guide")}
-        </button>
-      </div>
-
       <main className="app-main">
         <Outlet />
       </main>
 
-      <UserGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       <BottomNav />
     </div>
   );

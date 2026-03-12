@@ -19,7 +19,6 @@ const coOwnerActions: QuickAction[] = [
     labelEn: "New request",
     to: "/requests",
     icon: <Plus size={15} />,
-    accent: "primary",
   },
   {
     key: "fees",
@@ -71,7 +70,7 @@ export function QuickActions(): JSX.Element {
         <Link
           key={action.key}
           to={action.to}
-          className={`quick-action-pill ${action.accent === "primary" ? "quick-action-primary" : ""}`}
+          className="quick-action-pill"
         >
           <span className="quick-action-icon" aria-hidden>
             {action.icon}

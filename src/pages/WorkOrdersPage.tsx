@@ -67,7 +67,7 @@ export function WorkOrdersPage(): JSX.Element {
   const past = workOrders.filter((wo) => ["completed", "cancelled"].includes(wo.status));
 
   return (
-    <section className="stack">
+    <section className="stack page-centered">
       <p className="section-label-yucca">{t("Travaux", "Work")}</p>
       <header className="page-header">
         <h1 className="page-header-title">{t("Bons de travail", "Work Orders")}</h1>
