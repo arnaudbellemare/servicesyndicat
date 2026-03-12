@@ -59,59 +59,71 @@ export function MeetingDetailPage(): JSX.Element {
 
       {/* Meeting Details Card */}
       <Card variant="surface" className="meeting-detail-card">
-        <div className="meeting-detail-grid">
-          {/* Date */}
-          <div className="meeting-detail-row">
-            <span className="meeting-detail-icon"><Calendar size={18} /></span>
-            <div className="meeting-detail-content">
-              <span className="meeting-detail-label">{t("Date", "Date")}</span>
-              <span className="meeting-detail-value">
+        <table className="meeting-detail-table">
+          <tbody>
+            {/* Date */}
+            <tr>
+              <td className="meeting-detail-cell meeting-detail-cell-icon">
+                <Calendar size={18} />
+              </td>
+              <td className="meeting-detail-cell meeting-detail-cell-label">
+                {t("Date", "Date")}
+              </td>
+              <td className="meeting-detail-cell meeting-detail-cell-value">
                 {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
-              </span>
-            </div>
-          </div>
+              </td>
+            </tr>
 
-          {/* Time */}
-          {meeting.start_time && (
-            <div className="meeting-detail-row">
-              <span className="meeting-detail-icon"><Clock size={18} /></span>
-              <div className="meeting-detail-content">
-                <span className="meeting-detail-label">{t("Heure", "Time")}</span>
-                <span className="meeting-detail-value">
+            {/* Time */}
+            {meeting.start_time && (
+              <tr>
+                <td className="meeting-detail-cell meeting-detail-cell-icon">
+                  <Clock size={18} />
+                </td>
+                <td className="meeting-detail-cell meeting-detail-cell-label">
+                  {t("Heure", "Time")}
+                </td>
+                <td className="meeting-detail-cell meeting-detail-cell-value">
                   {meeting.start_time}{meeting.end_time && ` – ${meeting.end_time}`}
-                </span>
-              </div>
-            </div>
-          )}
+                </td>
+              </tr>
+            )}
 
-          {/* Location */}
-          {meeting.location && (
-            <div className="meeting-detail-row">
-              <span className="meeting-detail-icon"><MapPin size={18} /></span>
-              <div className="meeting-detail-content">
-                <span className="meeting-detail-label">{t("Lieu", "Location")}</span>
-                <span className="meeting-detail-value">{meeting.location}</span>
-              </div>
-            </div>
-          )}
+            {/* Location */}
+            {meeting.location && (
+              <tr>
+                <td className="meeting-detail-cell meeting-detail-cell-icon">
+                  <MapPin size={18} />
+                </td>
+                <td className="meeting-detail-cell meeting-detail-cell-label">
+                  {t("Lieu", "Location")}
+                </td>
+                <td className="meeting-detail-cell meeting-detail-cell-value">
+                  {meeting.location}
+                </td>
+              </tr>
+            )}
 
-          {/* Virtual Link */}
-          {meeting.is_virtual && meeting.meeting_link && (
-            <div className="meeting-detail-row">
-              <span className="meeting-detail-icon"><Video size={18} /></span>
-              <div className="meeting-detail-content">
-                <a
-                  href={meeting.meeting_link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="meeting-join-link"
-                >
-                  {t("Rejoindre en ligne", "Join online")} →
-                </a>
-              </div>
-            </div>
-          )}
-        </div>
+            {/* Virtual Link */}
+            {meeting.is_virtual && meeting.meeting_link && (
+              <tr>
+                <td className="meeting-detail-cell meeting-detail-cell-icon">
+                  <Video size={18} />
+                </td>
+                <td className="meeting-detail-cell meeting-detail-cell-label" colSpan={2}>
+                  <a
+                    href={meeting.meeting_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="meeting-join-link"
+                  >
+                    {t("Rejoindre en ligne", "Join online")} →
+                  </a>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
 
         {/* Description */}
         {meeting.description && (
