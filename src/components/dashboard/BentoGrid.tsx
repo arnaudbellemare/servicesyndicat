@@ -16,7 +16,7 @@ export function BentoGrid({ children, className = "" }: BentoGridProps): JSX.Ele
 interface BentoCardProps {
   children: ReactNode;
   span?: 1 | 2;
-  accent?: "finance" | "requests" | "alerts" | "tenant" | "meetings" | "docs";
+  accent?: "finance" | "requests" | "alerts" | "tenant" | "meetings" | "docs" | "communications";
   href?: string;
   onClick?: () => void;
   className?: string;

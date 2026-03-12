@@ -4,7 +4,13 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
-    server: { port: 5173 },
+    server: {
+        port: 5173,
+        fs: {
+            // Allow serving files from the monorepo root (where node_modules lives)
+            allow: ["/Users/cno/ServiceSyndicat"],
+        },
+    },
     resolve: {
         alias: { "@": path.resolve(__dirname, "./src") },
     },

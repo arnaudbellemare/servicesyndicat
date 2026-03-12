@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Card } from "../components/ui/Card";
+import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
 import { getMeeting, subscribeToMeetings, unsubscribeFromMeetings } from "../services/meetingsService";
 import type { Meeting } from "../types/supabase";
 
 export function MeetingDetailPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { meetingId } = useParams<{ meetingId: string }>();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
 
@@ -41,10 +43,12 @@ export function MeetingDetailPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Link to="/assemblees" className="back-link">
-        ← {t("Retour", "Back")}
-      </Link>
-      <h2>{meeting.title}</h2>
+      <div className="row spread align-center">
+        <h2>{meeting.title}</h2>
+        <Button variant="ghost" onClick={() => navigate("/assemblees")}>
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <Card>
         <div className="stack-sm">
           <div>

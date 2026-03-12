@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Card } from "../components/ui/Card";
+import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
 import { getAnnouncement, subscribeToAnnouncements, unsubscribeFromAnnouncements } from "../services/announcementsService";
 import type { Announcement } from "../types/supabase";
 
 export function AnnouncementDetailPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { announcementId } = useParams<{ announcementId: string }>();
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
 
@@ -39,10 +41,12 @@ export function AnnouncementDetailPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <Link to="/" className="back-link">
-        ← {t("Retour", "Back")}
-      </Link>
-      <h2>{announcement.title}</h2>
+      <div className="row spread align-center">
+        <h2>{announcement.title}</h2>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       {announcement.published_at && (
         <p className="muted">
           {t("Publié le", "Published on")}{" "}

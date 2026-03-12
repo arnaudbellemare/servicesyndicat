@@ -11,6 +11,7 @@ import { NotificationsCard } from "../components/dashboard/NotificationsCard";
 import { TenantCard } from "../components/dashboard/TenantCard";
 import { MeetingsCard } from "../components/dashboard/MeetingsCard";
 import { DocumentsCard } from "../components/dashboard/DocumentsCard";
+import { CommunicationsCard } from "../components/dashboard/CommunicationsCard";
 import { listCondoFees, getCondoFeeSummary } from "../services/condoFeesService";
 import { listRequests } from "../services/requestsService";
 import type { Request } from "../types/supabase";
@@ -323,6 +324,7 @@ export function HomePage(): JSX.Element {
               <TenantCard />
               <MeetingsCard />
               <DocumentsCard />
+              <CommunicationsCard />
             </BentoGrid>
           </div>
         </div>

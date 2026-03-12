@@ -7,7 +7,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import { Heading } from "../components/ui/Heading";
 import { Text } from "../components/ui/Text";
 import { Button } from "../components/ui/Button";
@@ -47,6 +47,7 @@ const DetailRow = ({
 
 export function UnitChargeDetailPage(): JSX.Element {
   const { t } = useLocale();
+  const navigate = useNavigate();
   const { chargeId } = useParams<{ chargeId: string }>();
   const [charge, setCharge] = useState<UnitCharge | null>(null);
   const [hasPpa, setHasPpa] = useState(false);
@@ -99,13 +100,14 @@ export function UnitChargeDetailPage(): JSX.Element {
 
   return (
     <section className="stack fee-detail-page">
-      <Link to="/fees" className="request-title-link fee-detail-back">
-        ← {t("Retour aux frais de condo", "Back to condo fees")}
-      </Link>
-
-      <Heading size="6" className="fee-detail-period">
-        {charge.vendor_name}
-      </Heading>
+      <div className="row spread align-center">
+        <Heading size="6" className="fee-detail-period" style={{ margin: 0 }}>
+          {charge.vendor_name}
+        </Heading>
+        <Button variant="ghost" onClick={() => navigate("/fees")}>
+          {t("Retour", "Back")}
+        </Button>
+      </div>
 
       <section className="fee-detail-section" aria-labelledby="charge-summary-heading">
         <Heading id="charge-summary-heading" size="3" className="fee-section-heading">
