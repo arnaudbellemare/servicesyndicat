@@ -9354,6 +9354,42 @@ body.theme-dark .request-title {
   white-space: pre-wrap;
 }
 
+/* Agenda List Styling */
+.meeting-agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.meeting-agenda-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.meeting-agenda-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--accent-muted);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.meeting-agenda-text {
+  color: var(--muted);
+  flex: 1;
+  padding-top: 1px;
+}
+
 /* Responsive: 2 columns on larger screens */
 @media (min-width: 640px) {
   .meeting-detail-grid {

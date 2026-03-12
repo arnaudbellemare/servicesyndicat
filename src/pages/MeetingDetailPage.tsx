@@ -125,7 +125,14 @@ export function MeetingDetailPage(): JSX.Element {
         {meeting.agenda && (
           <div className="meeting-detail-section">
             <h3 className="meeting-detail-section-title">{t("Ordre du jour", "Agenda")}</h3>
-            <div className="meeting-detail-text whitespace-pre-line">{meeting.agenda}</div>
+            <div className="meeting-agenda-list">
+              {meeting.agenda.split('\n').filter(item => item.trim()).map((item, index) => (
+                <div key={index} className="meeting-agenda-item">
+                  <span className="meeting-agenda-number">{index + 1}</span>
+                  <span className="meeting-agenda-text">{item.replace(/^\d+[.\-]\s*/, '').trim()}</span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
