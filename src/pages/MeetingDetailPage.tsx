@@ -57,93 +57,76 @@ export function MeetingDetailPage(): JSX.Element {
         <h1 className="page-header-title">{meeting.title}</h1>
       </header>
 
-      {/* Meeting Details Card */}
-      <Card variant="surface" className="meeting-detail-card">
-        <div className="meeting-info-list">
-          {/* Date */}
-          <div className="meeting-info-item">
-            <div className="meeting-info-left">
-              <Calendar size={20} />
-              <span className="meeting-info-label">{t("Date", "Date")}</span>
-            </div>
-            <span className="meeting-info-value">
-              {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
-            </span>
+      {/* Info Grid */}
+      <div className="meeting-grid">
+        <Card variant="surface" className="meeting-box">
+          <div className="meeting-box-icon"><Calendar size={22} /></div>
+          <div className="meeting-box-label">{t("Date", "Date")}</div>
+          <div className="meeting-box-value">
+            {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
           </div>
+        </Card>
 
-          {/* Time */}
-          {meeting.start_time && (
-            <div className="meeting-info-item">
-              <div className="meeting-info-left">
-                <Clock size={20} />
-                <span className="meeting-info-label">{t("Heure", "Time")}</span>
-              </div>
-              <span className="meeting-info-value">
-                {meeting.start_time}{meeting.end_time && ` – ${meeting.end_time}`}
-              </span>
+        {meeting.start_time && (
+          <Card variant="surface" className="meeting-box">
+            <div className="meeting-box-icon"><Clock size={22} /></div>
+            <div className="meeting-box-label">{t("Heure", "Time")}</div>
+            <div className="meeting-box-value">
+              {meeting.start_time}{meeting.end_time && ` – ${meeting.end_time}`}
             </div>
-          )}
-
-          {/* Location */}
-          {meeting.location && (
-            <div className="meeting-info-item">
-              <div className="meeting-info-left">
-                <MapPin size={20} />
-                <span className="meeting-info-label">{t("Lieu", "Location")}</span>
-              </div>
-              <span className="meeting-info-value">{meeting.location}</span>
-            </div>
-          )}
-
-          {/* Virtual Link */}
-          {meeting.is_virtual && meeting.meeting_link && (
-            <div className="meeting-info-item meeting-info-item-link">
-              <div className="meeting-info-left">
-                <Video size={20} />
-                <a
-                  href={meeting.meeting_link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="meeting-join-link"
-                >
-                  {t("Rejoindre en ligne", "Join online")} →
-                </a>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Description */}
-        {meeting.description && (
-          <div className="meeting-detail-section">
-            <h3 className="meeting-detail-section-title">{t("Description", "Description")}</h3>
-            <p className="meeting-detail-text">{meeting.description}</p>
-          </div>
+          </Card>
         )}
 
-        {/* Agenda */}
-        {meeting.agenda && (
-          <div className="meeting-detail-section">
-            <h3 className="meeting-detail-section-title">{t("Ordre du jour", "Agenda")}</h3>
-            <div className="meeting-agenda-list">
-              {meeting.agenda.split('\n').filter(item => item.trim()).map((item, index) => (
-                <div key={index} className="meeting-agenda-item">
-                  <span className="meeting-agenda-number">{index + 1}</span>
-                  <span className="meeting-agenda-text">{item.replace(/^\d+[.\-]\s*/, '').trim()}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {meeting.location && (
+          <Card variant="surface" className="meeting-box meeting-box-wide">
+            <div className="meeting-box-icon"><MapPin size={22} /></div>
+            <div className="meeting-box-label">{t("Lieu", "Location")}</div>
+            <div className="meeting-box-value">{meeting.location}</div>
+          </Card>
         )}
 
-        {/* Minutes */}
-        {meeting.minutes && (
-          <div className="meeting-detail-section">
-            <h3 className="meeting-detail-section-title">{t("Procès-verbal", "Minutes")}</h3>
-            <div className="meeting-detail-text whitespace-pre-line">{meeting.minutes}</div>
-          </div>
+        {meeting.is_virtual && meeting.meeting_link && (
+          <Card variant="surface" className="meeting-box meeting-box-wide meeting-box-link">
+            <div className="meeting-box-icon"><Video size={22} /></div>
+            <a
+              href={meeting.meeting_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="meeting-box-link-text"
+            >
+              {t("Rejoindre en ligne", "Join online")} →
+            </a>
+          </Card>
         )}
-      </Card>
+      </div>
+
+      {meeting.description && (
+        <Card variant="surface" className="meeting-section-box">
+          <h3 className="meeting-section-title">{t("Description", "Description")}</h3>
+          <p className="meeting-section-text">{meeting.description}</p>
+        </Card>
+      )}
+
+      {meeting.agenda && (
+        <Card variant="surface" className="meeting-section-box">
+          <h3 className="meeting-section-title">{t("Ordre du jour", "Agenda")}</h3>
+          <div className="meeting-agenda-list">
+            {meeting.agenda.split('\n').filter(item => item.trim()).map((item, index) => (
+              <div key={index} className="meeting-agenda-item">
+                <span className="meeting-agenda-number">{index + 1}</span>
+                <span className="meeting-agenda-text">{item.replace(/^\d+[.\-]\s*/, '').trim()}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {meeting.minutes && (
+        <Card variant="surface" className="meeting-section-box">
+          <h3 className="meeting-section-title">{t("Procès-verbal", "Minutes")}</h3>
+          <div className="meeting-section-text">{meeting.minutes}</div>
+        </Card>
+      )}
     </section>
   );
 }
