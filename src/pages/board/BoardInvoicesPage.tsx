@@ -4,12 +4,16 @@
  */
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { listBoardInvoices } from "../../services/boardInvoicesService";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { Button } from "../../components/ui/Button";
 
 export function BoardInvoicesPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [invoices, setInvoices] = useState<Awaited<ReturnType<typeof listBoardInvoices>>>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -49,6 +53,13 @@ export function BoardInvoicesPage(): JSX.Element {
 
   return (
     <section className="page-section">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Conseil", "Board")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <div className="page-header">
         <div>
           <h1>{t("Factures", "Invoices")}</h1>

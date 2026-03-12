@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, Inset } from "../components/ui/Card";
 import { Text } from "../components/ui/Text";
+import { Button } from "../components/ui/Button";
+import { ArrowLeft } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listDocumentsByCategory, subscribeToDocuments, unsubscribeFromDocuments } from "../services/documentsService";
@@ -10,6 +12,7 @@ import type { Document } from "../types/supabase";
 
 export function DocumentsHubPage(): JSX.Element {
   const { t } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [regulations, setRegulations] = useState<Document[]>([]);
   const [management, setManagement] = useState<Document[]>([]);
@@ -44,7 +47,13 @@ export function DocumentsHubPage(): JSX.Element {
 
   return (
     <section className="stack page-centered">
-      <p className="section-label-yucca">{t("Archives", "Archives")}</p>
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Archives", "Archives")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Documents", "Documents")}</h1>
         <p className="page-header-subtitle">

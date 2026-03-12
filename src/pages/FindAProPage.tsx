@@ -1,7 +1,9 @@
 import { useState, useMemo } from "react";
-import { Phone } from "lucide-react";
+import { Phone, ArrowLeft } from "lucide-react";
 import { Text } from "../components/ui/Text";
+import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
+import { useNavigate } from "react-router-dom";
 
 const demoPros = [
   {
@@ -30,6 +32,7 @@ const categoryKey = (catFr: string, catEn: string) => `${catFr}|${catEn}`;
 
 export function FindAProPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const isEn = language === "en";
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
@@ -53,6 +56,13 @@ export function FindAProPage(): JSX.Element {
 
   return (
     <section className="findapro-page stack">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Services", "Services")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Trouver un professionnel", "Find a pro")}</h1>
         <p className="page-header-subtitle">

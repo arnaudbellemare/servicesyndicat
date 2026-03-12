@@ -4,13 +4,16 @@
  */
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { Button } from "../../components/ui/Button";
 import { listMeetings } from "../../services/meetingsService";
 
 export function BoardMeetingsPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [meetings, setMeetings] = useState<Awaited<ReturnType<typeof listMeetings>>>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,6 +49,13 @@ export function BoardMeetingsPage(): JSX.Element {
 
   return (
     <section className="page-section">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Conseil", "Board")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <div className="page-header">
         <div>
           <h1>{t("Réunions du conseil", "Board Meetings")}</h1>

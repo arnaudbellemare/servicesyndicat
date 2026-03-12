@@ -4,9 +4,12 @@
  */
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { listBoardTechnicalTodos } from "../../services/boardTechnicalTodosService";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { Button } from "../../components/ui/Button";
 
 const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
 
@@ -21,6 +24,7 @@ const categoryLabels: Record<string, { fr: string; en: string }> = {
 
 export function BoardTechnicalTodosPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [todos, setTodos] = useState<Awaited<ReturnType<typeof listBoardTechnicalTodos>>>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,6 +63,13 @@ export function BoardTechnicalTodosPage(): JSX.Element {
 
   return (
     <section className="page-section">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Conseil", "Board")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <div className="page-header">
         <div>
           <h1>{t("Tâches techniques à venir", "Upcoming Technical Tasks")}</h1>

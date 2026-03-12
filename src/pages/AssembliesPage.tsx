@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Eye } from "lucide-react";
+import { Eye, ArrowLeft } from "lucide-react";
 import { Button } from "../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 import { Card } from "../components/ui/Card";
 import { Modal } from "../components/Modal";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -26,6 +27,7 @@ const statuses: { value: AssemblyStatus | "all"; labelFr: string; labelEn: strin
 
 export function AssembliesPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const dateLocale = language === "fr" ? "fr-CA" : "en-CA";
   const [assemblies, setAssemblies] = useState<Assembly[]>([]);
   const [typeFilter, setTypeFilter] = useState<AssemblyType | "all">("all");
@@ -70,6 +72,10 @@ export function AssembliesPage(): JSX.Element {
           <h2>{t("Assemblées", "Assemblies")}</h2>
           <p>{t("Réunions et votes syndicaux", "Union meetings and votes")}</p>
         </div>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
       </div>
 
       <Card className="filters">

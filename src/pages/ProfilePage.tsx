@@ -3,8 +3,8 @@
  * Avatar, connected accounts, primary CTA – frosted-ui inspired layout
  */
 
-import { Link } from "react-router-dom";
-import { ChevronRight, LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ChevronRight, LogOut, ArrowLeft } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Card } from "../components/ui/Card";
@@ -29,6 +29,7 @@ const defaultAccounts: ConnectedAccount[] = [
 export function ProfilePage(): JSX.Element {
   const { user, signOut } = useAuth();
   const { t, language } = useLocale();
+  const navigate = useNavigate();
 
   const displayName =
     (user?.user_metadata?.full_name as string | undefined) ??
@@ -44,6 +45,13 @@ export function ProfilePage(): JSX.Element {
 
   return (
     <section className="profile-page stack">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Profil", "Profile")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <div className="profile-header row spread align-center">
         <div className="profile-avatar-section row align-center gap-4">
           <div className="profile-avatar" aria-hidden>

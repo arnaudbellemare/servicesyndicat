@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Text } from "../components/ui/Text";
+import { Button } from "../components/ui/Button";
+import { ArrowLeft } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listWorkOrdersByUnits, subscribeToWorkOrders, unsubscribeFromWorkOrders } from "../services/workOrdersService";
@@ -36,6 +38,7 @@ function statusColor(status: string): "blue" | "amber" | "green" | "red" | "gray
 
 export function WorkOrdersPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +71,13 @@ export function WorkOrdersPage(): JSX.Element {
 
   return (
     <section className="stack page-centered">
-      <p className="section-label-yucca">{t("Travaux", "Work")}</p>
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Travaux", "Work")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Bons de travail", "Work Orders")}</h1>
         <p className="page-header-subtitle">

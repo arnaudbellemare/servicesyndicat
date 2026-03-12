@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ArrowLeft } from "lucide-react";
 import { Accordion } from "../components/ui/Accordion";
 import { Text } from "../components/ui/Text";
+import { Button } from "../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleProvider";
 import { BackToHome } from "../components/BackToHome";
 import { useAuth } from "../lib/auth";
@@ -11,6 +13,7 @@ import type { Protocol } from "../services/protocolsService";
 
 export function ProtocolsPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [protocols, setProtocols] = useState<Protocol[]>([]);
 
@@ -27,7 +30,13 @@ export function ProtocolsPage(): JSX.Element {
 
   return (
     <section className="protocols-page">
-      <p className="section-label-yucca">{t("Guides", "Guides")}</p>
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Guides", "Guides")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="protocols-header">
         <h1 className="protocols-title page-header-title">{t("Guides et protocoles", "Guides and protocols")}</h1>
         <p className="protocols-subtitle page-header-subtitle">

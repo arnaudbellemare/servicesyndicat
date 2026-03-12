@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Card, Inset } from "../components/ui/Card";
 import { Heading } from "../components/ui/Heading";
 import { Text } from "../components/ui/Text";
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, ArrowLeft } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
+import { Button } from "../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { getBudgetSummary, listBudgetUpdates, subscribeToBudget, unsubscribeFromBudget } from "../services/budgetService";
 import { getUnit } from "../services/unitsService";
@@ -11,6 +13,7 @@ import { BackToHome } from "../components/BackToHome";
 
 export function BudgetPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof getBudgetSummary>>>(null);
   const [updates, setUpdates] = useState<Awaited<ReturnType<typeof listBudgetUpdates>>>([]);
@@ -53,6 +56,13 @@ export function BudgetPage(): JSX.Element {
 
   return (
     <section className="stack budget-page">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Finances", "Finances")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Budget et finances", "Budget and finances")}</h1>
         <p className="page-header-subtitle">

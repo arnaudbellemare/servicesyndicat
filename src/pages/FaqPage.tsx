@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ArrowLeft } from "lucide-react";
 import { Accordion } from "../components/ui/Accordion";
+import { Button } from "../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleProvider";
 import { BackToHome } from "../components/BackToHome";
 import { useAuth } from "../lib/auth";
@@ -10,6 +12,7 @@ import type { FaqItem } from "../services/faqService";
 
 export function FaqPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const unitIds = [...(permissions?.ownedUnits ?? []), ...(permissions?.rentedUnits ?? [])];
@@ -43,7 +46,13 @@ export function FaqPage(): JSX.Element {
 
   return (
     <section className="faq-page">
-      <p className="section-label-yucca">{t("Support", "Support")}</p>
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Support", "Support")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="faq-header">
         <h1 className="faq-title page-header-title">{t("Questions fréquentes", "Frequently asked questions")}</h1>
         <p className="faq-subtitle page-header-subtitle">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
+import { ArrowLeft } from "lucide-react";
 import { Modal } from "../components/Modal";
 import { useLocale } from "../i18n/LocaleProvider";
 
@@ -93,9 +94,15 @@ export function ResourcesPage(): JSX.Element {
 
   return (
     <section className="stack">
-      <div className="resources-header">
-        <h2>{t("Ressources", "Resources")}</h2>
-        <p>{t("Documents et outils syndicaux", "Union documents and tools")}</p>
+      <div className="row spread align-center">
+        <div>
+          <h2>{t("Ressources", "Resources")}</h2>
+          <p>{t("Documents et outils syndicaux", "Union documents and tools")}</p>
+        </div>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
       </div>
 
       <div className="resources-grid">

@@ -1,14 +1,24 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, Inset } from "../components/ui/Card";
 import { Text } from "../components/ui/Text";
+import { Button } from "../components/ui/Button";
+import { ArrowLeft } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
 import { BackToHome } from "../components/BackToHome";
 
 export function ForumPage(): JSX.Element {
   const { t } = useLocale();
+  const navigate = useNavigate();
 
   return (
     <section className="stack">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Communauté", "Community")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Forum communautaire", "Community forum")}</h1>
         <p className="page-header-subtitle">

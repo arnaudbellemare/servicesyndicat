@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { CreditCard } from "lucide-react";
+import { CreditCard, ArrowLeft } from "lucide-react";
 import { Button } from "../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 import { Card } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/Modal";
@@ -41,6 +42,7 @@ const paymentMethods: { value: MemberDuesPaymentMethod; labelFr: string; labelEn
 
 export function DuesPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const dateLocale = language === "fr" ? "fr-CA" : "en-CA";
   const [dues, setDues] = useState<MemberDues[]>([]);
   const [statusFilter, setStatusFilter] = useState<DuesStatus | "all">("all");
@@ -85,6 +87,13 @@ export function DuesPage(): JSX.Element {
 
   return (
     <section className="stack">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Cotisations", "Dues")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Cotisations", "Dues")}</h1>
         <p className="page-header-subtitle">{t("Gestion des cotisations syndicales", "Manage union dues")}</p>

@@ -4,7 +4,9 @@ import { Badge } from "../components/ui/Badge";
 import { Card, Inset } from "../components/ui/Card";
 import { Heading } from "../components/ui/Heading";
 import { Text } from "../components/ui/Text";
-import { ChevronRight, FileDown, CreditCard } from "lucide-react";
+import { ChevronRight, FileDown, CreditCard, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "../components/ui/Button";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import {
@@ -35,6 +37,7 @@ const statuses: { value: FeeStatus | "all"; labelFr: string; labelEn: string }[]
 
 export function CondoFeesPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const [fees, setFees] = useState<CondoFee[]>([]);
   const [unitCharges, setUnitCharges] = useState<UnitCharge[]>([]);
@@ -101,7 +104,13 @@ export function CondoFeesPage(): JSX.Element {
 
   return (
     <section className="stack page-centered">
-      <p className="section-label-yucca">{t("Finances", "Finances")}</p>
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Finances", "Finances")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Frais de condo", "Condo fees")}</h1>
         <p className="page-header-subtitle">

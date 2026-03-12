@@ -82,6 +82,9 @@ export function NegotiationsPage(): JSX.Element {
           <h2>{t("Négociations", "Negotiations")}</h2>
           <p>{t("Suivi des négociations collectives", "Track collective bargaining")}</p>
         </div>
+        <Button variant="ghost" onClick={() => window.location.href = "/"}>
+          {t("Retour", "Back")}
+        </Button>
       </div>
 
       <Card className="filters">

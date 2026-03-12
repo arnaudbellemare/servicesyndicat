@@ -4,9 +4,12 @@
  */
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { Modal } from "../../components/Modal";
+import { Button } from "../../components/ui/Button";
 import {
   listPendingQuotations,
   approveQuotation,
@@ -16,6 +19,7 @@ import {
 
 export function BoardDamageApprovalsPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions, user } = useAuth();
   const [items, setItems] = useState<PendingQuotation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -76,6 +80,13 @@ export function BoardDamageApprovalsPage(): JSX.Element {
 
   return (
     <section className="page-section">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Conseil", "Board")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <div className="page-header">
         <div>
           <h1>{t("Approbations sinistres", "Damage Approvals")}</h1>

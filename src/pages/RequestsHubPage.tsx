@@ -6,7 +6,8 @@ import { Text } from "../components/ui/Text";
 import { Field } from "../components/ui/Field";
 import { Button } from "../components/ui/Button";
 import { PolarisSelect } from "../components/PolarisSelect";
-import { Wrench, Building2, CreditCard, FileText, ShieldCheck, Key, Check, Inbox, CheckCircle2, AlertCircle, X } from "lucide-react";
+import { Wrench, Building2, CreditCard, FileText, ShieldCheck, Key, Check, Inbox, CheckCircle2, AlertCircle, X, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useLocale } from "../i18n/LocaleProvider";
 import { useAuth } from "../lib/auth";
 import { listRequests, createRequest, subscribeToRequests, unsubscribeFromRequests } from "../services/requestsService";
@@ -79,6 +80,7 @@ function renderProcedure(text: string): JSX.Element {
 
 export function RequestsHubPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { user, permissions } = useAuth();
   const [requests, setRequests] = useState<Request[]>([]);
   const [activeTab, setActiveTab] = useState<string>("list");
@@ -405,7 +407,13 @@ export function RequestsHubPage(): JSX.Element {
 
   return (
     <section className="stack demandes-page">
-      <p className="section-label-yucca">{t("Services", "Services")}</p>
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Services", "Services")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header demandes-header">
         <h1 className="page-header-title">{t("Demandes et services", "Requests & services")}</h1>
         <p className="page-header-subtitle">{t("Mes demandes, services payants, travaux ou parties communes.", "My requests, paid services, unit work or common areas.")}</p>

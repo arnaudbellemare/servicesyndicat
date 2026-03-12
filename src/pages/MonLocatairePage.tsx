@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { User, FileText, Scale, AlertTriangle, ChevronRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { User, FileText, Scale, AlertTriangle, ChevronRight, ArrowLeft } from "lucide-react";
+import { Button } from "../components/ui/Button";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Badge } from "../components/ui/Badge";
@@ -28,6 +29,7 @@ import type { Tenant, TenantDocument } from "../types/supabase";
 
 export function MonLocatairePage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const { permissions } = useAuth();
   const lang = language === "en" ? "en" : "fr";
   const ownedUnitIds = permissions?.ownedUnits ?? [];
@@ -180,6 +182,13 @@ export function MonLocatairePage(): JSX.Element {
 
   return (
     <section className="tenant-page">
+      <div className="row spread align-center" style={{ marginBottom: "1rem", padding: "0 1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Location", "Rental")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="tenant-page-header">
         <h1 className="tenant-page-title">
           {t("Mon locataire", "My tenant")}

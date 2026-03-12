@@ -54,7 +54,6 @@ function isTrackingCategory(value: string): value is TrackingCategoryId {
 
 export function TrackingCategoryPage(): JSX.Element {
   const { t, language } = useLocale();
-
   const dateLocale = language === "fr" ? "fr-CA" : "en-CA";
   const { categoryId: rawCategoryId } = useParams<TrackingParams>();
   const [grievances, setGrievances] = useState<Grievance[]>([]);
@@ -111,9 +110,14 @@ export function TrackingCategoryPage(): JSX.Element {
   return (
     <section className="tracking-category stack">
       <div className="tracking-category-header">
-        <Link className="tracking-menu-link" to="/suivi">
-          ← {t("Menu", "Menu")}
-        </Link>
+        <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+          <Link className="tracking-menu-link" to="/suivi">
+            ← {t("Menu", "Menu")}
+          </Link>
+          <Button variant="ghost" onClick={() => window.location.href = "/"}>
+            {t("Retour", "Back")}
+          </Button>
+        </div>
         <h2>{t(meta.titleFr, meta.titleEn)}</h2>
         <p>{t(meta.subtitleFr, meta.subtitleEn)}</p>
       </div>

@@ -1,8 +1,10 @@
 import { Card, Inset } from "../components/ui/Card";
 import { Heading } from "../components/ui/Heading";
 import { Text } from "../components/ui/Text";
-import { Gift, Info } from "lucide-react";
+import { Gift, Info, ArrowLeft } from "lucide-react";
 import { useLocale } from "../i18n/LocaleProvider";
+import { Button } from "../components/ui/Button";
+import { useNavigate } from "react-router-dom";
 import { BackToHome } from "../components/BackToHome";
 
 const demoPerks = [
@@ -26,10 +28,18 @@ const demoPerks = [
 
 export function PerksPage(): JSX.Element {
   const { t, language } = useLocale();
+  const navigate = useNavigate();
   const isEn = language === "en";
 
   return (
     <section className="stack">
+      <div className="row spread align-center" style={{ marginBottom: "1rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Avantages", "Perks")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")}>
+          <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+          {t("Retour", "Back")}
+        </Button>
+      </div>
       <header className="page-header">
         <h1 className="page-header-title">{t("Avantages exclusifs", "Exclusive perks")}</h1>
         <p className="page-header-subtitle">

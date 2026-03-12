@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, ArrowLeft } from "lucide-react";
 import { CreateGrievanceDialog } from "../components/CreateGrievanceDialog";
 import { GrievanceStatusBadge } from "../components/GrievanceStatusBadge";
 import { Button } from "../components/ui/Button";
@@ -97,7 +97,13 @@ export function GrievancesPage(): JSX.Element {
           <h2>{t("Plaintes", "Grievances")}</h2>
           <p>{t("Gestion des plaintes syndicales", "Manage union grievances")}</p>
         </div>
-        <CreateGrievanceDialog onCreate={handleCreate} />
+        <div className="row align-center gap-2">
+          <Button variant="ghost" onClick={() => navigate("/")}>
+            <ArrowLeft size={16} style={{ marginRight: "0.5rem" }} />
+            {t("Retour", "Back")}
+          </Button>
+          <CreateGrievanceDialog onCreate={handleCreate} />
+        </div>
       </div>
 
       <Card className="filters">
