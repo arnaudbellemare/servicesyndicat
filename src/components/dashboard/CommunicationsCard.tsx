@@ -56,10 +56,10 @@ export function CommunicationsCard(): JSX.Element {
 
   if (loading) return <SkeletonCard className="bento-accent-communications" />;
 
-  const recent = comms.slice(0, 3);
+  const recent = comms.slice(0, 5);
 
   return (
-    <BentoCard accent="communications" delay={360}>
+    <BentoCard accent="communications" delay={360} span={2}>
       <BentoCardHeader>
         <BentoCardTitle>{t("Communications", "Communications")}</BentoCardTitle>
         {comms.length > 0 && (
@@ -79,9 +79,9 @@ export function CommunicationsCard(): JSX.Element {
           <>
             <BentoCardValue>{comms.length}</BentoCardValue>
             <span className="bento-card-label">
-              {t("communications", "communications")}
+              {t("nouvelles communications", "new communications")}
             </span>
-            <ul className="bento-notif-list" style={{ marginTop: "0.5rem" }}>
+            <ul className="bento-notif-list bento-notif-list-wide" style={{ marginTop: "0.75rem" }}>
               {recent.map((n) => {
                 const href = n.actionUrl || "/notifications";
                 return (
@@ -92,8 +92,9 @@ export function CommunicationsCard(): JSX.Element {
                       </span>
                       <div className="bento-notif-content">
                         <span className="bento-notif-title">{n.title}</span>
-                        <span className="bento-notif-time">{relativeTime(n.createdAt, t)}</span>
+                        <span className="bento-notif-meta">{n.message}</span>
                       </div>
+                      <span className="bento-notif-time">{relativeTime(n.createdAt, t)}</span>
                     </Link>
                   </li>
                 );
@@ -105,7 +106,7 @@ export function CommunicationsCard(): JSX.Element {
 
       <BentoCardFooter>
         <Link to="/notifications" className="bento-link">
-          {t("Voir tout", "View all")}
+          {t("Voir toutes les communications", "View all communications")}
           <ArrowRight size={13} />
         </Link>
       </BentoCardFooter>

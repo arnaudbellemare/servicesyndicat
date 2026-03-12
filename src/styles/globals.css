@@ -7916,6 +7916,39 @@ a.bento-notif-link:hover {
 .bento-notif-time {
   font-size: 0.6875rem;
   color: var(--muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.bento-notif-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wide notification list for span-2 cards */
+.bento-notif-list-wide .bento-notif-item {
+  gap: 0.75rem;
+  padding: 0.5rem;
+  margin: -0.5rem;
+}
+
+.bento-notif-list-wide .bento-notif-content {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bento-notif-list-wide .bento-notif-title {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bento-notif-list-wide .bento-notif-meta {
+  flex: 1;
+  min-width: 0;
 }
 
 .bento-notif-urgent {
