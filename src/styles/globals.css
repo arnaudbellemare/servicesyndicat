@@ -9275,7 +9275,7 @@ body.theme-dark .request-title {
 /* ─── Meeting Detail Page Styles ─────────────────────────────────────────── */
 
 .meeting-detail-card {
-  padding: 2rem;
+  padding: 3rem 4rem;
 }
 
 .meeting-info-list {
