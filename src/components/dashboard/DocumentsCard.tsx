@@ -29,7 +29,7 @@ export function DocumentsCard(): JSX.Element {
 
   if (loading) return <SkeletonCard className="bento-accent-docs" />;
 
-  const latest = docs[0];
+  const preview = docs.slice(0, 3);
 
   return (
     <BentoCard accent="docs" delay={300}>
@@ -43,10 +43,18 @@ export function DocumentsCard(): JSX.Element {
           {t("documents disponibles", "documents available")}
         </span>
 
-        {latest && (
-          <div className="bento-latest-item" style={{ marginTop: "0.5rem" }}>
-            <FolderOpen size={13} className="bento-latest-icon" aria-hidden />
-            <span className="bento-latest-title">{latest.title}</span>
+        {preview.length > 0 && (
+          <div className="bento-doc-preview-list">
+            {preview.map((doc) => (
+              <Link
+                key={doc.id}
+                to={`/documents/${doc.id}`}
+                className="bento-latest-item bento-latest-link"
+              >
+                <FolderOpen size={13} className="bento-latest-icon" aria-hidden />
+                <span className="bento-latest-title">{doc.title}</span>
+              </Link>
+            ))}
           </div>
         )}
       </BentoCardBody>

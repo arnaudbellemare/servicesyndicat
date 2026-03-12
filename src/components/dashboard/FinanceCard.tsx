@@ -9,7 +9,7 @@ import { BentoCard, BentoCardHeader, BentoCardTitle, BentoCardValue, BentoCardBo
 import { SkeletonCard } from "../ui/Skeleton";
 
 export function FinanceCard(): JSX.Element {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
   const { permissions } = useAuth();
   const [summary, setSummary] = useState<CondoFeeSummary | null>(null);
   const [fees, setFees] = useState<CondoFee[]>([]);
@@ -78,7 +78,7 @@ export function FinanceCard(): JSX.Element {
                       style={{ height: `${Math.max(pct, 8)}%` }}
                     />
                     <span className="finance-bar-label">
-                      {String(fee.period_month).padStart(2, "0")}
+                      {new Date(fee.period_year, fee.period_month - 1).toLocaleDateString(language === "en" ? "en-CA" : "fr-CA", { month: "narrow" })}
                     </span>
                   </div>
                 );

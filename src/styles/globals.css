@@ -7694,6 +7694,13 @@ a.bento-latest-link:hover {
   background: var(--hover, rgba(0, 0, 0, 0.04));
 }
 
+.bento-doc-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.5rem;
+}
+
 .bento-latest-icon {
   flex-shrink: 0;
   color: var(--muted);
