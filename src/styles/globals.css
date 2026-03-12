@@ -9275,23 +9275,23 @@ body.theme-dark .request-title {
 /* ─── Meeting Detail Page Styles ─────────────────────────────────────────── */
 
 .meeting-detail-card {
-  padding: 3rem;
+  padding: 2rem;
 }
 
 .meeting-info-list {
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .meeting-info-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem 0;
+  padding: 1rem 0;
   border-bottom: 1px solid var(--border);
-  gap: 2rem;
+  gap: 1rem;
 }
 
 .meeting-info-item:first-child {
@@ -9306,16 +9306,18 @@ body.theme-dark .request-title {
 .meeting-info-left {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
   color: var(--muted);
 }
 
 .meeting-info-left svg {
   color: var(--muted);
+  width: 18px;
+  height: 18px;
 }
 
 .meeting-info-label {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -9323,19 +9325,19 @@ body.theme-dark .request-title {
 }
 
 .meeting-info-value {
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   color: var(--ink);
   text-align: right;
   flex: 1;
 }
 
 .meeting-info-item-link .meeting-info-left {
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .meeting-join-link {
   color: var(--link-blue);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
   display: inline-flex;
@@ -9350,52 +9352,51 @@ body.theme-dark .request-title {
 }
 
 .meeting-detail-section {
-  padding: 2.5rem 0 0 0;
-  margin: 2.5rem 0 0 0;
+  padding: 1.5rem 0 0 0;
+  margin: 1.5rem 0 0 0;
   border-top: 1px solid var(--border);
 }
 
 .meeting-detail-section-title {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  margin: 0 0 1.25rem 0;
+  margin: 0 0 1rem 0;
   color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .meeting-detail-text {
-  font-size: 1rem;
-  line-height: 1.8;
+  font-size: 0.875rem;
+  line-height: 1.7;
   color: var(--muted);
   white-space: pre-wrap;
-  padding-left: 0.5rem;
 }
 
 /* Agenda List Styling */
 .meeting-agenda-list {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: 0.625rem;
   list-style: none;
-  padding: 0 0 0 0.5rem;
+  padding: 0;
   margin: 0;
 }
 
 .meeting-agenda-item {
   display: flex;
   align-items: baseline;
-  gap: 1.25rem;
-  font-size: 1rem;
-  line-height: 1.5;
+  gap: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
   padding: 0;
 }
 
 .meeting-agenda-number {
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--muted);
-  min-width: 2rem;
+  min-width: 1.5rem;
   text-align: right;
   flex-shrink: 0;
 }
