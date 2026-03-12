@@ -58,7 +58,7 @@ export function MeetingDetailPage(): JSX.Element {
       </header>
 
       {/* Info List */}
-      <div style={{ marginBottom: "1.5rem" }}>
+      <div style={{ marginBottom: "0.75rem" }}>
         <LegacyCard>
           <div style={{ padding: "2.5rem" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
@@ -120,13 +120,13 @@ export function MeetingDetailPage(): JSX.Element {
 
       {/* Description */}
       {meeting.description && (
-        <div style={{ marginBottom: "1.5rem" }}>
+        <div style={{ marginBottom: "0.75rem" }}>
           <LegacyCard>
-            <div style={{ padding: "2.5rem" }}>
-              <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1.25rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            <div style={{ padding: "2rem" }}>
+              <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 {t("Description", "Description")}
               </h3>
-              <p style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--muted)", margin: 0 }}>
+              <p style={{ fontSize: "1rem", lineHeight: 1.6, color: "var(--muted)", margin: 0 }}>
                 {meeting.description}
               </p>
             </div>
@@ -136,13 +136,13 @@ export function MeetingDetailPage(): JSX.Element {
 
       {/* Agenda */}
       {meeting.agenda && (
-        <div style={{ marginBottom: "1.5rem" }}>
+        <div style={{ marginBottom: "0.75rem" }}>
           <LegacyCard>
-            <div style={{ padding: "2.5rem" }}>
-              <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1.5rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            <div style={{ padding: "2rem" }}>
+              <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 {t("Ordre du jour", "Agenda")}
               </h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 {meeting.agenda.split('\n').filter(item => item.trim()).map((item, index) => (
                   <div key={index} style={{ display: "flex", alignItems: "baseline", gap: "1.25rem" }}>
                     <span style={{ fontSize: "1rem", fontWeight: 500, color: "var(--muted)", minWidth: "1.5rem", textAlign: "right" }}>
@@ -162,11 +162,11 @@ export function MeetingDetailPage(): JSX.Element {
       {/* Minutes */}
       {meeting.minutes && (
         <LegacyCard>
-          <div style={{ padding: "2.5rem" }}>
-            <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1.25rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <div style={{ padding: "2rem" }}>
+            <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
               {t("Procès-verbal", "Minutes")}
             </h3>
-            <div style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--muted)", whiteSpace: "pre-wrap" }}>
+            <div style={{ fontSize: "1rem", lineHeight: 1.6, color: "var(--muted)", whiteSpace: "pre-wrap" }}>
               {meeting.minutes}
             </div>
           </div>
