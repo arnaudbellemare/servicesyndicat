@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Calendar, Clock, MapPin, Video } from "lucide-react";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
@@ -42,62 +43,99 @@ export function MeetingDetailPage(): JSX.Element {
   const dateLocale = language === "fr" ? "fr-CA" : "en-CA";
 
   return (
-    <section className="stack">
-      <div className="row spread align-center">
-        <h2>{meeting.title}</h2>
-        <Button variant="ghost" onClick={() => navigate("/assemblees")}>
+    <section className="stack page-centered">
+      {/* Header with back button */}
+      <div className="row spread align-center" style={{ marginBottom: "0.5rem" }}>
+        <p className="section-label-yucca" style={{ margin: 0 }}>{t("Assemblées", "Assemblies")}</p>
+        <Button variant="ghost" onClick={() => navigate("/")} icon={<ArrowLeft size={16} />}>
           {t("Retour", "Back")}
         </Button>
       </div>
-      <Card>
-        <div className="stack-sm">
-          <div>
-            <strong>{t("Date:", "Date:")}</strong>{" "}
-            {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
+
+      {/* Meeting Title */}
+      <header className="page-header" style={{ marginBottom: "1.5rem" }}>
+        <h1 className="page-header-title">{meeting.title}</h1>
+      </header>
+
+      {/* Meeting Details Card */}
+      <Card variant="surface" className="meeting-detail-card">
+        <div className="meeting-detail-grid">
+          {/* Date */}
+          <div className="meeting-detail-row">
+            <span className="meeting-detail-icon"><Calendar size={18} /></span>
+            <div className="meeting-detail-content">
+              <span className="meeting-detail-label">{t("Date", "Date")}</span>
+              <span className="meeting-detail-value">
+                {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
+              </span>
+            </div>
           </div>
+
+          {/* Time */}
           {meeting.start_time && (
-            <div>
-              <strong>{t("Heure:", "Time:")}</strong>{" "}
-              {meeting.start_time}
-              {meeting.end_time && ` – ${meeting.end_time}`}
+            <div className="meeting-detail-row">
+              <span className="meeting-detail-icon"><Clock size={18} /></span>
+              <div className="meeting-detail-content">
+                <span className="meeting-detail-label">{t("Heure", "Time")}</span>
+                <span className="meeting-detail-value">
+                  {meeting.start_time}{meeting.end_time && ` – ${meeting.end_time}`}
+                </span>
+              </div>
             </div>
           )}
+
+          {/* Location */}
           {meeting.location && (
-            <div>
-              <strong>{t("Lieu:", "Location:")}</strong> {meeting.location}
+            <div className="meeting-detail-row">
+              <span className="meeting-detail-icon"><MapPin size={18} /></span>
+              <div className="meeting-detail-content">
+                <span className="meeting-detail-label">{t("Lieu", "Location")}</span>
+                <span className="meeting-detail-value">{meeting.location}</span>
+              </div>
             </div>
           )}
+
+          {/* Virtual Link */}
           {meeting.is_virtual && meeting.meeting_link && (
-            <div>
-              <a
-                href={meeting.meeting_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-link"
-              >
-                {t("Rejoindre en ligne", "Join online")} →
-              </a>
-            </div>
-          )}
-          {meeting.description && (
-            <div className="field">
-              <strong>{t("Description:", "Description:")}</strong>
-              <p className="whitespace-pre">{meeting.description}</p>
-            </div>
-          )}
-          {meeting.agenda && (
-            <div className="field">
-              <strong>{t("Ordre du jour:", "Agenda:")}</strong>
-              <p className="whitespace-pre">{meeting.agenda}</p>
-            </div>
-          )}
-          {meeting.minutes && (
-            <div className="field">
-              <strong>{t("Procès-verbal:", "Minutes:")}</strong>
-              <p className="whitespace-pre">{meeting.minutes}</p>
+            <div className="meeting-detail-row">
+              <span className="meeting-detail-icon"><Video size={18} /></span>
+              <div className="meeting-detail-content">
+                <a
+                  href={meeting.meeting_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="meeting-join-link"
+                >
+                  {t("Rejoindre en ligne", "Join online")} →
+                </a>
+              </div>
             </div>
           )}
         </div>
+
+        {/* Description */}
+        {meeting.description && (
+          <div className="meeting-detail-section">
+            <h3 className="meeting-detail-section-title">{t("Description", "Description")}</h3>
+            <p className="meeting-detail-text">{meeting.description}</p>
+          </div>
+        )}
+
+        {/* Agenda */}
+        {meeting.agenda && (
+          <div className="meeting-detail-section">
+            <h3 className="meeting-detail-section-title">{t("Ordre du jour", "Agenda")}</h3>
+            <div className="meeting-detail-text whitespace-pre-line">{meeting.agenda}</div>
+          </div>
+        )}
+
+        {/* Minutes */}
+        {meeting.minutes && (
+          <div className="meeting-detail-section">
+            <h3 className="meeting-detail-section-title">{t("Procès-verbal", "Minutes")}</h3>
+            <div className="meeting-detail-text whitespace-pre-line">{meeting.minutes}</div>
+          </div>
+        )}
       </Card>
     </section>
   );

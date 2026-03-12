@@ -9271,3 +9271,92 @@ body.theme-dark .request-title {
 .fees-summary-hero-amount {
   margin-top: 0.25rem;
 }
+
+/* ─── Meeting Detail Page Styles ─────────────────────────────────────────── */
+
+.meeting-detail-card {
+  padding: 1.5rem;
+}
+
+.meeting-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.meeting-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.meeting-detail-icon {
+  color: var(--muted);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.meeting-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.meeting-detail-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--muted);
+}
+
+.meeting-detail-value {
+  font-size: 0.9375rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.meeting-join-link {
+  color: var(--link-blue);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.meeting-join-link:hover {
+  text-decoration: underline;
+}
+
+.meeting-detail-section {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.meeting-detail-section + .meeting-detail-section {
+  margin-top: 1.5rem;
+}
+
+.meeting-detail-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem 0;
+  color: var(--ink);
+}
+
+.meeting-detail-text {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+/* Responsive: 2 columns on larger screens */
+@media (min-width: 640px) {
+  .meeting-detail-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
