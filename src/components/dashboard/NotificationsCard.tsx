@@ -95,15 +95,18 @@ export function NotificationsCard(): JSX.Element {
           <ul className="bento-notif-list">
             {recent.map((n) => {
               const meta = getNotifIcon(n.type);
+              const href = n.actionUrl || "/notifications";
               return (
-                <li key={n.id} className={`bento-notif-item ${n.priority === "urgent" || n.priority === "high" ? "bento-notif-urgent" : ""}`}>
-                  <span className={`bento-notif-dot ${meta.colorClass}`} aria-hidden>
-                    {meta.icon}
-                  </span>
-                  <div className="bento-notif-content">
-                    <span className="bento-notif-title">{n.title}</span>
-                    <span className="bento-notif-time">{relativeTime(n.createdAt, t)}</span>
-                  </div>
+                <li key={n.id} className={n.priority === "urgent" || n.priority === "high" ? "bento-notif-urgent" : ""}>
+                  <Link to={href} className="bento-notif-item bento-notif-link">
+                    <span className={`bento-notif-dot ${meta.colorClass}`} aria-hidden>
+                      {meta.icon}
+                    </span>
+                    <div className="bento-notif-content">
+                      <span className="bento-notif-title">{n.title}</span>
+                      <span className="bento-notif-time">{relativeTime(n.createdAt, t)}</span>
+                    </div>
+                  </Link>
                 </li>
               );
             })}
