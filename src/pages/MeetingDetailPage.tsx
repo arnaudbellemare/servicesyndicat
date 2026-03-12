@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, Clock, MapPin, Video } from "lucide-react";
-import { Card } from "../components/ui/Card";
+import { LegacyCard } from "@shopify/polaris";
 import { Button } from "../components/ui/Button";
 import { useLocale } from "../i18n/LocaleProvider";
 import { getMeeting, subscribeToMeetings, unsubscribeFromMeetings } from "../services/meetingsService";
@@ -57,75 +57,120 @@ export function MeetingDetailPage(): JSX.Element {
         <h1 className="page-header-title">{meeting.title}</h1>
       </header>
 
-      {/* Info Grid */}
-      <div className="meeting-grid">
-        <Card variant="surface" className="meeting-box">
-          <div className="meeting-box-icon"><Calendar size={22} /></div>
-          <div className="meeting-box-label">{t("Date", "Date")}</div>
-          <div className="meeting-box-value">
-            {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
-          </div>
-        </Card>
+      {/* Info List */}
+      <div style={{ marginBottom: "1.5rem" }}>
+        <LegacyCard>
+          <div style={{ padding: "2.5rem" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+              {/* Date */}
+              <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                <Calendar size={20} style={{ color: "var(--muted)", flexShrink: 0 }} />
+                <span style={{ fontSize: "0.75rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", width: "60px" }}>
+                  {t("Date", "Date")}
+                </span>
+                <span style={{ fontSize: "1rem", color: "var(--ink)" }}>
+                  {new Date(meeting.scheduled_date).toLocaleDateString(dateLocale, { dateStyle: "full" })}
+                </span>
+              </div>
 
-        {meeting.start_time && (
-          <Card variant="surface" className="meeting-box">
-            <div className="meeting-box-icon"><Clock size={22} /></div>
-            <div className="meeting-box-label">{t("Heure", "Time")}</div>
-            <div className="meeting-box-value">
-              {meeting.start_time}{meeting.end_time && ` – ${meeting.end_time}`}
+              {/* Time */}
+              {meeting.start_time && (
+                <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                  <Clock size={20} style={{ color: "var(--muted)", flexShrink: 0 }} />
+                  <span style={{ fontSize: "0.75rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", width: "60px" }}>
+                    {t("Heure", "Time")}
+                  </span>
+                  <span style={{ fontSize: "1rem", color: "var(--ink)" }}>
+                    {meeting.start_time}{meeting.end_time && ` – ${meeting.end_time}`}
+                  </span>
+                </div>
+              )}
+
+              {/* Location */}
+              {meeting.location && (
+                <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                  <MapPin size={20} style={{ color: "var(--muted)", flexShrink: 0 }} />
+                  <span style={{ fontSize: "0.75rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--muted)", width: "60px" }}>
+                    {t("Lieu", "Location")}
+                  </span>
+                  <span style={{ fontSize: "1rem", color: "var(--ink)" }}>
+                    {meeting.location}
+                  </span>
+                </div>
+              )}
+
+              {/* Virtual Link */}
+              {meeting.is_virtual && meeting.meeting_link && (
+                <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                  <Video size={20} style={{ color: "var(--muted)", flexShrink: 0 }} />
+                  <a
+                    href={meeting.meeting_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "var(--link-blue)", fontSize: "1rem", fontWeight: 500, textDecoration: "none" }}
+                  >
+                    {t("Rejoindre en ligne", "Join online")} →
+                  </a>
+                </div>
+              )}
             </div>
-          </Card>
-        )}
-
-        {meeting.location && (
-          <Card variant="surface" className="meeting-box meeting-box-wide">
-            <div className="meeting-box-icon"><MapPin size={22} /></div>
-            <div className="meeting-box-label">{t("Lieu", "Location")}</div>
-            <div className="meeting-box-value">{meeting.location}</div>
-          </Card>
-        )}
-
-        {meeting.is_virtual && meeting.meeting_link && (
-          <Card variant="surface" className="meeting-box meeting-box-wide meeting-box-link">
-            <div className="meeting-box-icon"><Video size={22} /></div>
-            <a
-              href={meeting.meeting_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="meeting-box-link-text"
-            >
-              {t("Rejoindre en ligne", "Join online")} →
-            </a>
-          </Card>
-        )}
+          </div>
+        </LegacyCard>
       </div>
 
+      {/* Description */}
       {meeting.description && (
-        <Card variant="surface" className="meeting-section-box">
-          <h3 className="meeting-section-title">{t("Description", "Description")}</h3>
-          <p className="meeting-section-text">{meeting.description}</p>
-        </Card>
+        <div style={{ marginBottom: "1.5rem" }}>
+          <LegacyCard>
+            <div style={{ padding: "2.5rem" }}>
+              <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1.25rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                {t("Description", "Description")}
+              </h3>
+              <p style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--muted)", margin: 0 }}>
+                {meeting.description}
+              </p>
+            </div>
+          </LegacyCard>
+        </div>
       )}
 
+      {/* Agenda */}
       {meeting.agenda && (
-        <Card variant="surface" className="meeting-section-box">
-          <h3 className="meeting-section-title">{t("Ordre du jour", "Agenda")}</h3>
-          <div className="meeting-agenda-list">
-            {meeting.agenda.split('\n').filter(item => item.trim()).map((item, index) => (
-              <div key={index} className="meeting-agenda-item">
-                <span className="meeting-agenda-number">{index + 1}</span>
-                <span className="meeting-agenda-text">{item.replace(/^\d+[.\-]\s*/, '').trim()}</span>
+        <div style={{ marginBottom: "1.5rem" }}>
+          <LegacyCard>
+            <div style={{ padding: "2.5rem" }}>
+              <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1.5rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                {t("Ordre du jour", "Agenda")}
+              </h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                {meeting.agenda.split('\n').filter(item => item.trim()).map((item, index) => (
+                  <div key={index} style={{ display: "flex", alignItems: "baseline", gap: "1.25rem" }}>
+                    <span style={{ fontSize: "1rem", fontWeight: 500, color: "var(--muted)", minWidth: "1.5rem", textAlign: "right" }}>
+                      {index + 1}
+                    </span>
+                    <span style={{ fontSize: "1rem", color: "var(--ink)" }}>
+                      {item.replace(/^\d+[.\-]\s*/, '').trim()}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </Card>
+            </div>
+          </LegacyCard>
+        </div>
       )}
 
+      {/* Minutes */}
       {meeting.minutes && (
-        <Card variant="surface" className="meeting-section-box">
-          <h3 className="meeting-section-title">{t("Procès-verbal", "Minutes")}</h3>
-          <div className="meeting-section-text">{meeting.minutes}</div>
-        </Card>
+        <LegacyCard>
+          <div style={{ padding: "2.5rem" }}>
+            <h3 style={{ fontSize: "0.75rem", fontWeight: 600, margin: "0 0 1.25rem 0", color: "var(--ink)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              {t("Procès-verbal", "Minutes")}
+            </h3>
+            <div style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--muted)", whiteSpace: "pre-wrap" }}>
+              {meeting.minutes}
+            </div>
+          </div>
+        </LegacyCard>
       )}
     </section>
   );
