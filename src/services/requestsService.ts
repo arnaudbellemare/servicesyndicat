@@ -130,31 +130,31 @@ const demoRequests: Request[] = [
 
 export async function listRequests(filters: RequestFilters = {}): Promise<Request[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoRequests];
+    let filteredRequests = [...demoRequests];
     if (filters.status) {
-      result = result.filter((r) => r.status === filters.status);
+      filteredRequests = filteredRequests.filter((r) => r.status === filters.status);
     }
     if (filters.category) {
-      result = result.filter((r) => r.category === filters.category);
+      filteredRequests = filteredRequests.filter((r) => r.category === filters.category);
     }
     if (filters.priority) {
-      result = result.filter((r) => r.priority === filters.priority);
+      filteredRequests = filteredRequests.filter((r) => r.priority === filters.priority);
     }
     if (filters.buildingId) {
-      result = result.filter((r) => r.building_id === filters.buildingId);
+      filteredRequests = filteredRequests.filter((r) => r.building_id === filters.buildingId);
     }
     if (filters.unitId) {
-      result = result.filter((r) => r.unit_id === filters.unitId);
+      filteredRequests = filteredRequests.filter((r) => r.unit_id === filters.unitId);
     }
     if (filters.search) {
       const needle = filters.search.toLowerCase();
-      result = result.filter(
+      filteredRequests = filteredRequests.filter(
         (r) =>
           r.subject.toLowerCase().includes(needle) ||
           r.description.toLowerCase().includes(needle)
       );
     }
-    return result;
+    return filteredRequests;
   }
 
   let query = supabase.from("requests").select("*").order("created_at", {

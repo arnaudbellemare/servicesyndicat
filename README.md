@@ -1,153 +1,148 @@
-# Gestion Syndicat
+# ServiceSyndicat
 
-Plateforme de gestion syndicale - Union management platform
+A bilingual (FR/EN) co-owner and tenant portal for Quebec condo syndicates.
+Built with React, Supabase, and Shopify Polaris.
 
-## Overview
+## What This App Does
 
-Gestion Syndicat is a comprehensive union/syndicat management platform built with React, TypeScript, and Supabase. It enables union members and delegates to manage grievances, track collective bargaining, organize assemblies, and handle member dues.
+ServiceSyndicat is the **resident-facing portal** of a two-portal system
+(the other being ManagerSyndicat for property managers). It provides:
 
-## Features
+- **Condo Fees** -- View monthly fees, payment history, and set up pre-authorized bank debits (PAD)
+- **Requests & Services** -- Submit maintenance requests, order paid services (notary docs, FOBs), and request unit work requiring board approval
+- **Grievances** (union members) -- File workplace complaints with task tracking
+- **Documents** -- Access building documents, bylaws, and tenant document checklists
+- **Meetings & Assemblies** -- View upcoming meetings, RSVPs, and assembly agendas
+- **Board Tools** -- Technical todos, damage approvals, contingency studies, invoices (board members only)
+- **Notifications** -- Real-time cross-portal notifications from managers
+- **Budget** -- Building budget overview and account statements (PDF export)
 
-- **Grievances (Plaintes)**: File and track union grievances with categorization and priority levels
-- **Consultations**: Request union help and advice
-- **Negotiations**: Track collective bargaining status and proposals
-- **Assemblies**: Manage union meetings, votes, and attendance
-- **Dues (Cotisations)**: Track member contributions and payment status
-- **Resources**: Access union documents and tools
-- **Bilingual**: Full French/English support
-- **Real-time**: Live updates via Supabase subscriptions
-- **PWA**: Progressive Web App support for mobile
+## Prerequisites
 
-## Tech Stack
+- Node.js 18+
+- pnpm 9+ (`corepack enable && corepack prepare pnpm@latest`)
+- A Supabase project (or use demo mode without one)
 
-- **Frontend**: React 18, TypeScript 5, Vite 6
-- **Backend**: Supabase (Auth, Database, Realtime, Edge Functions)
-- **Styling**: Custom CSS with design system
-- **UI Components**: Radix UI primitives
-- **Testing**: Vitest, Testing Library
-- **Video**: Remotion for promotional videos
+## Getting Started
 
-## Quick Start
+1. **Clone and install**
+   ```bash
+   git clone <repo-url>
+   cd ServiceSyndicat
+   pnpm install
+   ```
 
-```bash
-# Install dependencies
-npm install
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` with your Supabase credentials (see Environment Variables below).
 
-# Start development server
-npm run dev
+3. **Run database migrations**
+   ```bash
+   supabase db push
+   ```
 
-# Build for production
-npm run build
-
-# Run tests
-npm test
-```
+4. **Start development server**
+   ```bash
+   pnpm dev
+   ```
+   App runs at `http://localhost:5173`.
 
 ## Environment Variables
 
-Create a `.env` file (see `.env.example` for full reference):
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `VITE_SUPABASE_URL` | Yes | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Yes | Supabase anonymous key |
+| `VITE_USER_PORTAL_URL` | No | This portal's URL (default: `localhost:5173`) |
+| `VITE_MANAGER_PORTAL_URL` | No | Manager portal URL for role switching |
+| `VITE_TINYBIRD_TOKEN` | No | Tinybird analytics token |
+| `VITE_SENTRY_DSN` | No | Sentry error tracking DSN |
+| `VITE_PAYMENT_API_URL` | No | Square/Stripe payment link API |
+| `VITE_PAD_API_URL` | No | Pre-authorized debit setup endpoint |
+| `VITE_PAD_COLLECTION_API_URL` | No | PAD collection initiation endpoint |
+| `VITE_EMAIL_API_URL` | No | Fallback email API URL |
 
-```
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-VITE_USER_PORTAL_URL=https://your-domain.com
-VITE_MANAGER_PORTAL_URL=https://manager.your-domain.com
-VITE_TINYBIRD_TOKEN=optional-analytics-token
-VITE_EMAIL_API_URL=optional-email-api
-VITE_SENTRY_DSN=optional-error-tracking
-```
+Without Supabase credentials, the app runs in **demo mode** with mock data.
 
-## Production Deployment
+## Scripts
 
-### Checklist
+| Script | Description |
+|--------|-------------|
+| `pnpm dev` | Start Vite dev server |
+| `pnpm build` | TypeScript check + Vite production build |
+| `pnpm preview` | Preview production build locally |
+| `pnpm typecheck` | Run TypeScript compiler checks only |
+| `pnpm test` | Run Vitest in watch mode |
+| `pnpm test:run` | Run tests once |
+| `pnpm test:coverage` | Run tests with coverage report |
 
-1. **Environment**
-   - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (required for real data)
-   - Set `VITE_USER_PORTAL_URL` and `VITE_MANAGER_PORTAL_URL` to production URLs
-   - Do not commit `.env` to version control
-
-2. **Supabase**
-   - Run migrations on the production Supabase project
-   - Configure Row Level Security (RLS) policies for all tables
-   - Set up storage buckets and policies if using file uploads
-
-3. **Build**
-   - Run `npm run build` — output is in `dist/`
-   - Serve `dist/` with a static host (Vercel, Netlify, nginx, etc.)
-   - Ensure the SPA fallback routes to `index.html` for client-side routing
-
-4. **Optional**
-   - Configure email provider (SendGrid, SES, etc.) for Edge Functions
-   - Add Sentry or similar for error tracking
-   - Enable PWA updates (Service Worker registers automatically in production)
-
-### Optional Integrations
-
-| Env Var | Purpose |
-|---------|---------|
-| `VITE_SENTRY_DSN` | Error tracking (Sentry) – auto-reports when set |
-| `VITE_EMAIL_API_URL` | Client-side email – POSTs to this URL when set |
-| `VITE_PAYMENT_API_URL` | Online condo fee payment – creates Square/Stripe link when set |
-
-### Supabase Migration
-
-Run the migration on your Supabase project:
-
-```bash
-supabase db push
-# or apply supabase/migrations/20260101000000_service_syndicat_setup.sql manually
-```
-
-The migration creates: `cross_portal_notifications`, penalty columns, RLS policies, storage buckets.
-
-### Demo Mode
-
-When Supabase env vars are unset, the app runs in **demo mode** with in-memory data and a "DEMO" badge. For production, always configure Supabase so real authentication and data are used.
-
-## Specification
-
-See `docs/SPEC.md` for:
-
-- Given/When/Then scenarios (co-owner fees, requests, RLS)
-- Failure-handling specifications
-- User–unit mapping and auth contract
-- Requirement IDs and acceptance criteria
-- Test strategy
-
-## Project Structure
+## Folder Structure
 
 ```
 src/
-├── analytics/       # Analytics (Tinybird, Web Vitals)
-├── auth/            # Authentication (AuthProvider, hooks, services)
-├── components/      # UI components
-│   └── ui/          # Primitive components (Button, Card, Input)
-├── i18n/            # Internationalization
-├── layouts/         # AppLayout
-├── lib/             # Utilities (supabaseClient, cn)
-├── pages/           # Route components
-├── reports/         # PDF report generation
-├── router/          # React Router configuration
-├── services/        # Business logic services
-├── styles/          # Global CSS
-├── test/            # Test setup
-└── types/           # TypeScript types (Supabase schema)
+├── analytics/      Web vitals + Tinybird page tracking
+├── auth/           Auth provider, hooks, role detection
+├── components/
+│   ├── dashboard/  Dashboard bento grid cards
+│   ├── tenant/     Tenant-specific components
+│   └── ui/         Design system primitives (Badge, Button, Card, etc.)
+├── i18n/           Locale provider (FR/EN)
+├── layouts/        App shell layout
+├── lib/            Supabase client, constants, utilities
+├── pages/
+│   └── board/      Board-member-only pages
+├── reports/        PDF report generators (jsPDF)
+├── router/         React Router configuration
+├── services/       Supabase data access layer (one file per domain)
+├── styles/         Global CSS (Tailwind v4)
+├── test/           Test setup
+└── types/          Supabase TypeScript types
 ```
 
-## Database Schema
+## Tech Stack
 
-### Core Tables
+- **Framework**: React 18 + TypeScript
+- **Build**: Vite 6 with SWC
+- **Styling**: Tailwind CSS v4 + Shopify Polaris components
+- **Backend**: Supabase (Postgres, Auth, Realtime, Storage, Edge Functions)
+- **Analytics**: Tinybird + web-vitals
+- **Error Tracking**: Sentry
+- **Reports**: jsPDF for PDF generation
+- **PWA**: vite-plugin-pwa + Workbox
 
-- `profiles`: User profiles with union roles
-- `members`: Extended member information
-- `grievances`: Union grievances with status tracking
-- `grievance_comments`: Comments on grievances
-- `negotiations`: Collective bargaining sessions
-- `negotiation_proposals`: Individual proposals
-- `assemblies`: Union meetings
-- `assembly_attendance`: Meeting attendance records
-- `member_dues`: Dues payment tracking
+## Deployment
 
-## License
+Configured for Vercel. The `vercel.json` rewrites all routes to `index.html`
+for client-side routing:
 
-MIT
+```json
+{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+```
+
+## Demo Mode
+
+When Supabase env vars are unset, the app runs in **demo mode** with in-memory
+data and a "DEMO" badge. For production, always configure Supabase so real
+authentication and data are used.
+
+## Database Migrations
+
+```bash
+supabase db push
+# or apply manually: supabase/migrations/20260101000000_service_syndicat_setup.sql
+```
+
+The migrations create: tables, RLS policies, storage buckets, and cross-portal
+notification infrastructure.
+
+## Specification
+
+See `docs/SPEC.md` for Given/When/Then scenarios, RLS policies, auth contracts,
+and acceptance criteria.
+
+## Related
+
+- **ManagerSyndicat** -- Admin portal for property managers
+  (runs on `VITE_MANAGER_PORTAL_URL`)

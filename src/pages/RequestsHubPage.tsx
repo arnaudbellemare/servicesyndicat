@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "../components/ui/Badge";
 import { Text } from "../components/ui/Text";
@@ -23,6 +23,7 @@ import {
 } from "../services/paidServicesService";
 import type { Request } from "../types/supabase";
 import type { RequestCategory } from "../types/supabase";
+import { TIMEOUTS, type RequestTab } from "../lib/constants";
 
 function statusToBadgeColor(status: Request["status"]): "blue" | "amber" | "green" | "red" | "gray" {
   switch (status) {
@@ -83,7 +84,7 @@ export function RequestsHubPage(): JSX.Element {
   const navigate = useNavigate();
   const { user, permissions } = useAuth();
   const [requests, setRequests] = useState<Request[]>([]);
-  const [activeTab, setActiveTab] = useState<string>("list");
+  const [activeTab, setActiveTab] = useState<RequestTab>("list");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -91,14 +92,14 @@ export function RequestsHubPage(): JSX.Element {
   // Auto-dismiss success banner after 6 seconds
   useEffect(() => {
     if (!success) return;
-    const timer = setTimeout(() => setSuccess(null), 6000);
+    const timer = setTimeout(() => setSuccess(null), TIMEOUTS.SUCCESS_DISMISS);
     return () => clearTimeout(timer);
   }, [success]);
 
   // Auto-dismiss error banner after 8 seconds
   useEffect(() => {
     if (!error) return;
-    const timer = setTimeout(() => setError(null), 8000);
+    const timer = setTimeout(() => setError(null), TIMEOUTS.ERROR_DISMISS);
     return () => clearTimeout(timer);
   }, [error]);
 
@@ -127,10 +128,10 @@ export function RequestsHubPage(): JSX.Element {
     listRequests({}).then((all) => {
       // Mes demandes = requests initiated by co-owner or tenant (maintenance, admin, etc.) – exclude incidents
       const forUnits = all.filter((r) => r.unit_id && unitIds.includes(r.unit_id));
-      const incidents = (r: (typeof all)[0]) =>
-        r.category === "rule_violation" ||
-        (r.category === "complaint" && !r.submitted_by_co_owner_id && !r.submitted_by_tenant_id);
-      setRequests(forUnits.filter((r) => !incidents(r)));
+      const isIncidentReport = (request: (typeof all)[0]) =>
+        request.category === "rule_violation" ||
+        (request.category === "complaint" && !request.submitted_by_co_owner_id && !request.submitted_by_tenant_id);
+      setRequests(forUnits.filter((request) => !isIncidentReport(request)));
     });
   };
 
@@ -167,16 +168,16 @@ export function RequestsHubPage(): JSX.Element {
     setError(null);
   };
 
-  const paidServicesTotal = (() => {
+  const paidServicesTotal = useMemo(() => {
     let total = 0;
-    selectedServices.forEach((type) => {
-      const svc = getPaidService(type);
-      if (svc) {
-        total += type === "fob_access" ? svc.amount * fobQuantity : svc.amount;
+    selectedServices.forEach((serviceType) => {
+      const service = getPaidService(serviceType);
+      if (service) {
+        total += serviceType === "fob_access" ? service.amount * fobQuantity : service.amount;
       }
     });
     return total;
-  })();
+  }, [selectedServices, fobQuantity]);
 
   const togglePaidService = (type: PaidServiceType) => {
     setSelectedServices((prev) => {

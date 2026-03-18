@@ -71,18 +71,18 @@ const demoAttendance: AssemblyAttendance[] = [
 
 export async function listAssemblies(filters: AssemblyFilters = {}): Promise<Assembly[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoAssemblies];
+    let filteredAssemblies = [...demoAssemblies];
     if (filters.type) {
-      result = result.filter((a) => a.type === filters.type);
+      filteredAssemblies = filteredAssemblies.filter((assembly) => assembly.type === filters.type);
     }
     if (filters.status) {
-      result = result.filter((a) => a.status === filters.status);
+      filteredAssemblies = filteredAssemblies.filter((assembly) => assembly.status === filters.status);
     }
     if (filters.upcoming) {
       const now = new Date().toISOString();
-      result = result.filter((a) => a.scheduled_date >= now);
+      filteredAssemblies = filteredAssemblies.filter((assembly) => assembly.scheduled_date >= now);
     }
-    return result;
+    return filteredAssemblies;
   }
 
   let query = supabase.from("assemblies").select("*").order("scheduled_date", {

@@ -1,5 +1,6 @@
+import { TINYBIRD_HOST } from "../lib/constants";
+
 const TINYBIRD_TOKEN = import.meta.env.VITE_TINYBIRD_TOKEN;
-const TINYBIRD_HOST = "https://api.us-east.tinybird.co";
 
 interface EventPayload {
   event: string;

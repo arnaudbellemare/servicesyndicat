@@ -83,20 +83,20 @@ const demoProposals: NegotiationProposal[] = [
 
 export async function listNegotiations(filters: NegotiationFilters = {}): Promise<Negotiation[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoNegotiations];
+    let filteredNegotiations = [...demoNegotiations];
     if (filters.status) {
-      result = result.filter((n) => n.status === filters.status);
+      filteredNegotiations = filteredNegotiations.filter((n) => n.status === filters.status);
     }
     if (filters.search) {
       const needle = filters.search.toLowerCase();
-      result = result.filter(
+      filteredNegotiations = filteredNegotiations.filter(
         (n) =>
           n.title.toLowerCase().includes(needle) ||
           n.employer_name.toLowerCase().includes(needle) ||
           n.sector?.toLowerCase().includes(needle)
       );
     }
-    return result;
+    return filteredNegotiations;
   }
 
   let query = supabase.from("negotiations").select("*").order("created_at", {

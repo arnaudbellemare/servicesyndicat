@@ -4,13 +4,8 @@ import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { Building2, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { PORTAL_URLS, USER_PORTAL_ROLES } from "../lib/constants";
 import "./LoginPage.css";
-
-const MANAGER_PORTAL_URL =
-  import.meta.env.VITE_MANAGER_PORTAL_URL ||
-  (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175");
-/** Roles that can use the client portal (ServiceSyndicat). */
-const CLIENT_PORTAL_ROLES = ["admin", "board_member", "co_owner", "tenant"] as const;
 
 export function LoginPage(): JSX.Element | null {
   const { t } = useLocale();
@@ -31,7 +26,7 @@ export function LoginPage(): JSX.Element | null {
   // to admin from here — they may have clicked "Accéder au portail utilisateur" to see this page.
   if (user) {
     const redirectTo = searchParams.get("redirect") || (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/";
-    if (permissions?.roles?.length && hasAnyRole([...CLIENT_PORTAL_ROLES])) {
+    if (permissions?.roles?.length && hasAnyRole([...USER_PORTAL_ROLES])) {
       return <Navigate to={redirectTo} replace />;
     }
     // Manager-only or no roles: stay on login page so they can log in with another account or leave
@@ -182,7 +177,7 @@ export function LoginPage(): JSX.Element | null {
           
           <p className="portal-switch">
             {t("Vous êtes gestionnaire? ", "Are you a manager? ")}
-            <a href={`${MANAGER_PORTAL_URL}/login`}>{t("Accéder au portail gestion", "Access manager portal")}</a>
+            <a href={`${PORTAL_URLS.MANAGER}/login`}>{t("Accéder au portail gestion", "Access manager portal")}</a>
           </p>
         </div>
       </div>

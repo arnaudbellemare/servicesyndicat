@@ -43,9 +43,7 @@ import { ForumPage } from "../pages/ForumPage";
 import { RequestsHubPage } from "../pages/RequestsHubPage";
 import { AcceptInvitePage } from "../pages/AcceptInvitePage";
 import { NotificationCenter } from "../components/NotificationCenter";
-
-// Roles that can access the user portal
-const USER_ROLES = ["admin", "board_member", "co_owner", "tenant"] as const;
+import { USER_PORTAL_ROLES } from "../lib/constants";
 
 export const router = createBrowserRouter([
   {
@@ -59,7 +57,7 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: (
-      <ProtectedRoute requiredRoles={[...USER_ROLES]}>
+      <ProtectedRoute requiredRoles={[...USER_PORTAL_ROLES]}>
         <AppLayout />
       </ProtectedRoute>
     ),

@@ -1,12 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth, type UserRole } from "../lib/auth";
-
-const MANAGER_PORTAL_URL =
-  import.meta.env.VITE_MANAGER_PORTAL_URL ||
-  (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175");
-
-/** Roles that belong to the manager portal only (no access to client portal). */
-const MANAGER_ONLY_ROLES: UserRole[] = ["manager", "accountant", "maintenance"];
+import { PORTAL_URLS, MANAGER_ONLY_ROLES } from "../lib/constants";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -45,8 +39,8 @@ export function ProtectedRoute({
 
     if (!hasRequiredRole) {
       // User has roles but not for this portal → if they're manager-side only, send to admin app
-      if (hasAnyRole(MANAGER_ONLY_ROLES)) {
-        window.location.href = MANAGER_PORTAL_URL;
+      if (hasAnyRole([...MANAGER_ONLY_ROLES])) {
+        window.location.href = PORTAL_URLS.MANAGER;
         return (
           <div className="loading-screen">
             <p>Redirection vers le portail gestion…</p>

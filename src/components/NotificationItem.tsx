@@ -1,3 +1,4 @@
+import { TIME } from "../lib/constants";
 import {
   Bell,
   DollarSign,
@@ -74,7 +75,7 @@ function groupDate(iso: string, labels: { today: string; yesterday: string; this
   const d = new Date(iso);
   const now = new Date();
   const diff = now.getTime() - d.getTime();
-  const dayMs = 86400000;
+  const dayMs = TIME.MS_PER_DAY;
 
   if (diff < dayMs && d.getDate() === now.getDate()) return labels.today;
   if (diff < 2 * dayMs) return labels.yesterday;

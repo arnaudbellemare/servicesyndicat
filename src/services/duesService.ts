@@ -78,20 +78,20 @@ export function formatCurrency(amount: number): string {
 
 export async function listDues(filters: DuesFilters = {}): Promise<MemberDues[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoDues];
+    let filteredDues = [...demoDues];
     if (filters.status) {
-      result = result.filter((d) => d.status === filters.status);
+      filteredDues = filteredDues.filter((due) => due.status === filters.status);
     }
     if (filters.memberId) {
-      result = result.filter((d) => d.member_id === filters.memberId);
+      filteredDues = filteredDues.filter((due) => due.member_id === filters.memberId);
     }
     if (filters.periodYear) {
-      result = result.filter((d) => d.period_year === filters.periodYear);
+      filteredDues = filteredDues.filter((due) => due.period_year === filters.periodYear);
     }
     if (filters.overdue) {
-      result = result.filter((d) => d.status === "overdue");
+      filteredDues = filteredDues.filter((due) => due.status === "overdue");
     }
-    return result;
+    return filteredDues;
   }
 
   let query = supabase
@@ -138,11 +138,11 @@ export async function getDuesById(duesId: string): Promise<MemberDues | null> {
 
 export async function getMemberDues(memberId: string, year?: number): Promise<MemberDues[]> {
   if (!isSupabaseConfigured) {
-    let result = demoDues.filter((d) => d.member_id === memberId);
+    let filteredMemberDues = demoDues.filter((due) => due.member_id === memberId);
     if (year) {
-      result = result.filter((d) => d.period_year === year);
+      filteredMemberDues = filteredMemberDues.filter((due) => due.period_year === year);
     }
-    return result.sort((a, b) => {
+    return filteredMemberDues.sort((a, b) => {
       if (a.period_year !== b.period_year) {
         return b.period_year - a.period_year;
       }

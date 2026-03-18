@@ -137,21 +137,21 @@ export async function listMeetings(
   filters: MeetingFilters = {}
 ): Promise<Meeting[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoMeetings];
+    let filteredMeetings = [...demoMeetings];
     if (buildingId) {
-      result = result.filter((m) => m.building_id === buildingId);
+      filteredMeetings = filteredMeetings.filter((meeting) => meeting.building_id === buildingId);
     }
     if (filters.status) {
-      result = result.filter((m) => m.status === filters.status);
+      filteredMeetings = filteredMeetings.filter((meeting) => meeting.status === filters.status);
     }
     if (filters.meetingType) {
-      result = result.filter((m) => m.meeting_type === filters.meetingType);
+      filteredMeetings = filteredMeetings.filter((meeting) => meeting.meeting_type === filters.meetingType);
     }
     if (filters.upcoming) {
       const today = new Date().toISOString().slice(0, 10);
-      result = result.filter((m) => m.scheduled_date >= today);
+      filteredMeetings = filteredMeetings.filter((meeting) => meeting.scheduled_date >= today);
     }
-    return result;
+    return filteredMeetings;
   }
 
   let query = supabase.from("meetings").select("*").order("scheduled_date", {

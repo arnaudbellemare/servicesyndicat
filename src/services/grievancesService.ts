@@ -139,23 +139,23 @@ const demoComments: GrievanceComment[] = [
 
 export async function listGrievances(filters: GrievanceFilters = {}): Promise<Grievance[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoGrievances];
+    let filteredGrievances = [...demoGrievances];
     if (filters.status) {
-      result = result.filter((g) => g.status === filters.status);
+      filteredGrievances = filteredGrievances.filter((g) => g.status === filters.status);
     }
     if (filters.category) {
-      result = result.filter((g) => g.category === filters.category);
+      filteredGrievances = filteredGrievances.filter((g) => g.category === filters.category);
     }
     if (filters.search) {
       const needle = filters.search.toLowerCase();
-      result = result.filter(
+      filteredGrievances = filteredGrievances.filter(
         (g) =>
           g.title.toLowerCase().includes(needle) ||
           g.member_name.toLowerCase().includes(needle) ||
           g.employer_name?.toLowerCase().includes(needle)
       );
     }
-    return result;
+    return filteredGrievances;
   }
 
   let query = supabase.from("grievances").select("*").order("created_at", {

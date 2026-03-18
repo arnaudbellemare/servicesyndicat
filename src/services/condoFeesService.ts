@@ -150,17 +150,17 @@ export async function listCondoFees(
   filters: CondoFeeFilters = {}
 ): Promise<CondoFee[]> {
   if (!isSupabaseConfigured) {
-    let result = [...demoCondoFees];
+    let filteredFees = [...demoCondoFees];
     if (unitId) {
-      result = result.filter((f) => f.unit_id === unitId);
+      filteredFees = filteredFees.filter((f) => f.unit_id === unitId);
     }
     if (filters.status) {
-      result = result.filter((f) => f.status === filters.status);
+      filteredFees = filteredFees.filter((f) => f.status === filters.status);
     }
     if (filters.periodYear) {
-      result = result.filter((f) => f.period_year === filters.periodYear);
+      filteredFees = filteredFees.filter((f) => f.period_year === filters.periodYear);
     }
-    return result;
+    return filteredFees;
   }
 
   let query = supabase.from("condo_fees").select("*").order("period_year", {

@@ -1,7 +1,9 @@
 /**
- * Environment utilities for production readiness.
- * Use these to gate demo-only features or adjust behavior by environment.
+ * Environment utilities.
+ *
+ * Prefer using `import.meta.env.PROD` / `import.meta.env.DEV` directly,
+ * or import from `../lib/constants.ts` for app-level configuration.
+ *
+ * This file is kept as a central place for any future environment-gating logic
+ * that needs to be shared across the app.
  */
-
-export const isProduction = import.meta.env.PROD;
-export const isDevelopment = import.meta.env.DEV;

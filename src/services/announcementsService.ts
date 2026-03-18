@@ -109,15 +109,15 @@ export async function listAnnouncements(
 ): Promise<Announcement[]> {
   if (!isSupabaseConfigured) {
     const now = new Date().toISOString();
-    let result = demoAnnouncements.filter(
+    let filteredAnnouncements = demoAnnouncements.filter(
       (a) =>
         a.is_published &&
         (a.expires_at === null || a.expires_at > now)
     );
     if (buildingId) {
-      result = result.filter((a) => a.building_id === buildingId);
+      filteredAnnouncements = filteredAnnouncements.filter((announcement) => announcement.building_id === buildingId);
     }
-    return result;
+    return filteredAnnouncements;
   }
 
   let query = supabase
