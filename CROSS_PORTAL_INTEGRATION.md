@@ -25,7 +25,7 @@ Both share the same **Supabase** backend (same project, same anon key).
 
 ### 2. Shared Supabase
 - Same `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in both `.env`
-- Both support demo mode when env vars are unset
+- ServiceSyndicat **guest mode** (no Supabase): set `VITE_DEMO_GUEST_EMAIL` (see `.env.example`). ManagerSyndicat may use its own guest/demo rules.
 
 ### 3. Shared schema (partial)
 - Core condo tables: `buildings`, `units`, `co_owners`, `tenants`, `condo_fees`, `payments`, `requests`, `work_orders`, `announcements`, `meetings`, `documents`

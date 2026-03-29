@@ -1,7 +1,7 @@
 import { useAuth, type UserRole } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
 import { User, Building2, Home, Wrench, Shield } from "lucide-react";
-import { PORTAL_URLS } from "../lib/constants";
+import { getManagerPortalUrl, getUserPortalUrl } from "../lib/constants";
 
 const roleConfig: Record<UserRole, { icon: typeof User; labelFr: string; labelEn: string; portal: "manager" | "user" | "both" }> = {
   admin: { icon: Shield, labelFr: "Administrateur", labelEn: "Administrator", portal: "both" },
@@ -25,14 +25,17 @@ export function RoleSwitcher({ currentPortal }: RoleSwitcherProps): JSX.Element 
     return null;
   }
 
-  const availableRoles = permissions.roles.filter(role => {
+  const managerPortal = getManagerPortalUrl();
+  const userPortal = getUserPortalUrl();
+
+  const availableRoles = permissions.roles.filter((role) => {
     const config = roleConfig[role];
-    // Show roles that can access the other portal or both
     if (currentPortal === "manager") {
-      return config.portal === "user" || config.portal === "both";
-    } else {
-      return config.portal === "manager" || config.portal === "both";
+      const wantUser = config.portal === "user" || config.portal === "both";
+      return wantUser && Boolean(userPortal);
     }
+    const wantManager = config.portal === "manager" || config.portal === "both";
+    return wantManager && Boolean(managerPortal);
   });
 
   if (availableRoles.length === 0) {
@@ -42,11 +45,11 @@ export function RoleSwitcher({ currentPortal }: RoleSwitcherProps): JSX.Element 
   const handleSwitch = (role: UserRole) => {
     const config = roleConfig[role];
     if (config.portal === "manager" || (config.portal === "both" && currentPortal === "user")) {
-      // Switch to manager portal
-      window.location.href = PORTAL_URLS.MANAGER;
+      const url = getManagerPortalUrl();
+      if (url) window.location.href = url;
     } else {
-      // Switch to user portal
-      window.location.href = PORTAL_URLS.USER;
+      const url = getUserPortalUrl();
+      if (url) window.location.href = url;
     }
   };
 
@@ -88,14 +91,19 @@ export function RoleSwitcherCompact({ currentPortal }: RoleSwitcherProps): JSX.E
   if (currentPortal === "manager" && !canAccessUser) return null;
   if (currentPortal === "user" && !canAccessManager) return null;
 
+  const userPortal = getUserPortalUrl();
+  const managerPortal = getManagerPortalUrl();
+  if (currentPortal === "manager" && !userPortal) return null;
+  if (currentPortal === "user" && !managerPortal) return null;
+
   return (
     <button
       className="portal-switch-btn"
       onClick={() => {
         if (currentPortal === "manager") {
-          window.location.href = PORTAL_URLS.USER;
+          window.location.href = userPortal;
         } else {
-          window.location.href = PORTAL_URLS.MANAGER;
+          window.location.href = managerPortal;
         }
       }}
     >

@@ -7,6 +7,7 @@ import {
 } from "react";
 import { supabase, isSupabaseConfigured, setRememberMe } from "./supabaseClient";
 import { getAuthSiteUrl } from "./authRedirect";
+import { getDemoGuestConfig } from "./demoGuest";
 import type { User, Session } from "@supabase/supabase-js";
 
 export type UserRole = "admin" | "manager" | "accountant" | "maintenance" | "board_member" | "co_owner" | "tenant";
@@ -53,16 +54,20 @@ const DEMO_USER_KEY = "demo-user";
 function getDemoUser(): { user: User; permissions: UserPermissions } | null {
   const demoData = localStorage.getItem(DEMO_USER_KEY);
   if (!demoData) return null;
-  
+
+  const guest = getDemoGuestConfig();
+
   try {
     const parsed = JSON.parse(demoData);
     const roles = parsed.roles || ["co_owner"];
-    
+
     const mockUser = {
       id: "demo-user-id",
       aud: "authenticated",
-      email: parsed.email || "demo@user.com",
-      user_metadata: { full_name: parsed.name || "Demo User" },
+      email: parsed.email || (guest.ok ? guest.email : ""),
+      user_metadata: {
+        full_name: parsed.name || (guest.ok ? guest.displayName : "Guest"),
+      },
       app_metadata: {
         roles: roles,
         managed_buildings: [],
@@ -146,12 +151,15 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
   const signIn = async (email: string, password: string, rememberMe = true) => {
     setRememberMe(rememberMe);
     if (!isSupabaseConfigured) {
-      // Demo mode - just set localStorage
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify({
-        email: email || "demo@user.com",
-        roles: ["co_owner"],
-        name: "Demo User"
-      }));
+      const guest = getDemoGuestConfig();
+      localStorage.setItem(
+        DEMO_USER_KEY,
+        JSON.stringify({
+          email: email || (guest.ok ? guest.email : ""),
+          roles: ["co_owner"],
+          name: guest.ok ? guest.displayName : "Guest",
+        })
+      );
       window.location.reload();
       return { error: null };
     }

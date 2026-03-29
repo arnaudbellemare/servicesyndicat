@@ -5,6 +5,7 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { Building2, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { PORTAL_URLS, USER_PORTAL_ROLES } from "../lib/constants";
+import { getDemoGuestConfig } from "../lib/demoGuest";
 import "./LoginPage.css";
 
 export function LoginPage(): JSX.Element | null {
@@ -50,9 +51,18 @@ export function LoginPage(): JSX.Element | null {
   };
 
   const handleDemoConnect = async () => {
+    const guest = getDemoGuestConfig();
+    if (!guest.ok) {
+      setError(
+        t(
+          "Configurez VITE_DEMO_GUEST_EMAIL (et optionnellement VITE_DEMO_GUEST_PASSWORD) dans .env pour le mode invité.",
+          "Set VITE_DEMO_GUEST_EMAIL (and optionally VITE_DEMO_GUEST_PASSWORD) in .env for guest mode."
+        )
+      );
+      return;
+    }
     setIsSubmitting(true);
-    await signIn("demo@user.com", "password");
-    // signIn will handle the demo login and page will redirect via the user check above
+    await signIn(guest.email, guest.password);
   };
 
   const openForgot = () => {
@@ -111,18 +121,25 @@ export function LoginPage(): JSX.Element | null {
           {isDemoMode ? (
             <div className="demo-login">
               <p className="demo-text">
-                {t("Mode développement actif. Cliquez ci-dessous pour continuer.", 
-                   "Development mode active. Click below to continue.")}
+                {getDemoGuestConfig().ok
+                  ? t(
+                      "Supabase non configuré — mode invité local. Cliquez pour continuer.",
+                      "Supabase not configured — local guest mode. Click to continue."
+                    )
+                  : t(
+                      "Supabase non configuré. Ajoutez VITE_DEMO_GUEST_EMAIL dans .env pour tester sans backend.",
+                      "Supabase not configured. Add VITE_DEMO_GUEST_EMAIL to .env to test without a backend."
+                    )}
               </p>
-              <button 
+              <button
                 className="btn btn-primary btn-lg demo-connect-btn"
-                onClick={handleDemoConnect}
-                disabled={isSubmitting}
+                onClick={() => void handleDemoConnect()}
+                disabled={isSubmitting || !getDemoGuestConfig().ok}
               >
                 {t("Continuer", "Continue")}
               </button>
               <div className="demo-accounts-hint">
-                <span>{t("Rôles disponibles:", "Available roles:")}</span>
+                <span>{t("Rôles simulés:", "Simulated roles:")}</span>
                 <code>co_owner, tenant, board_member</code>
               </div>
             </div>
@@ -320,10 +337,21 @@ export function LoginPage(): JSX.Element | null {
             </>
           )}
           
-          <p className="portal-switch">
-            {t("Vous êtes gestionnaire? ", "Are you a manager? ")}
-            <a href={`${PORTAL_URLS.MANAGER}/login`}>{t("Accéder au portail gestion", "Access manager portal")}</a>
-          </p>
+          {PORTAL_URLS.MANAGER ? (
+            <p className="portal-switch">
+              {t("Vous êtes gestionnaire? ", "Are you a manager? ")}
+              <a href={`${PORTAL_URLS.MANAGER}/login`}>
+                {t("Accéder au portail gestion", "Access manager portal")}
+              </a>
+            </p>
+          ) : (
+            <p className="access-note" style={{ fontSize: "0.8125rem" }}>
+              {t(
+                "Portail gestion: définissez VITE_MANAGER_PORTAL_URL pour afficher le lien.",
+                "Manager portal: set VITE_MANAGER_PORTAL_URL to show the link."
+              )}
+            </p>
+          )}
         </div>
       </div>
     </div>

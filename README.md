@@ -34,9 +34,9 @@ ServiceSyndicat is the **resident-facing portal** of a two-portal system
 
 2. **Configure environment**
    ```bash
-   cp .env.example .env
+   cp .env.example .env.local
    ```
-   Edit `.env` with your Supabase credentials (see Environment Variables below).
+   Edit `.env.local` with your Supabase URL and anon key (never commit real keys). For cross-portal links, set `VITE_MANAGER_PORTAL_URL` to your ManagerSyndicat dev URL. For **guest mode** without Supabase, set `VITE_DEMO_GUEST_EMAIL` (and optionally `VITE_DEMO_GUEST_PASSWORD`).
 
 3. **Run database migrations**
    ```bash
@@ -53,10 +53,13 @@ ServiceSyndicat is the **resident-facing portal** of a two-portal system
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `VITE_SUPABASE_URL` | Yes | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Yes | Supabase anonymous key |
-| `VITE_USER_PORTAL_URL` | No | This portal's URL (default: `localhost:5173`) |
-| `VITE_MANAGER_PORTAL_URL` | No | Manager portal URL for role switching |
+| `VITE_SUPABASE_URL` | Yes* | Supabase project URL (`NEXT_PUBLIC_SUPABASE_URL` also accepted) |
+| `VITE_SUPABASE_ANON_KEY` | Yes* | Supabase anonymous key (`NEXT_PUBLIC_SUPABASE_ANON_KEY` also accepted) |
+| `VITE_PUBLIC_SITE_URL` | Prod | Origin for auth email links (must match Supabase redirect allow list) |
+| `VITE_USER_PORTAL_URL` / `VITE_SERVICE_PORTAL_URL` | No | This portal’s public URL; defaults to current browser origin |
+| `VITE_MANAGER_PORTAL_URL` | No† | Manager portal base URL for links and role switcher |
+| `VITE_DEMO_GUEST_EMAIL` | Guest mode | Required if Supabase is unset (local guest login) |
+| `VITE_DEMO_GUEST_PASSWORD` | No | Password for guest mode (optional; can be empty) |
 | `VITE_TINYBIRD_TOKEN` | No | Tinybird analytics token |
 | `VITE_SENTRY_DSN` | No | Sentry error tracking DSN |
 | `VITE_PAYMENT_API_URL` | No | Square/Stripe payment link API |
@@ -64,7 +67,10 @@ ServiceSyndicat is the **resident-facing portal** of a two-portal system
 | `VITE_PAD_COLLECTION_API_URL` | No | PAD collection initiation endpoint |
 | `VITE_EMAIL_API_URL` | No | Fallback email API URL |
 
-Without Supabase credentials, the app runs in **demo mode** with mock data.
+\*For production users and managers, both are required.  
+†Required for “manager portal” links and switching when those features are used.
+
+Without Supabase credentials, the app runs in **guest mode** with mock data only if `VITE_DEMO_GUEST_EMAIL` is set (see `.env.example`).
 
 ## Scripts
 

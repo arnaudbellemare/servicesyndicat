@@ -34,16 +34,8 @@ export const MANAGER_ONLY_ROLES = [
 /** Roles that can access board-level features. */
 export const BOARD_ROLES = [ROLES.ADMIN, ROLES.BOARD_MEMBER] as const;
 
-// ── Portal URLs ────────────────────────────────
-export const PORTAL_URLS = {
-  USER:
-    import.meta.env.VITE_SERVICE_PORTAL_URL ||
-    import.meta.env.VITE_USER_PORTAL_URL ||
-    (import.meta.env.PROD ? "https://client.nestreva.com" : "http://localhost:5173"),
-  MANAGER:
-    import.meta.env.VITE_MANAGER_PORTAL_URL ||
-    (import.meta.env.PROD ? "https://admin.nestreva.com" : "http://localhost:5175"),
-} as const;
+// ── Portal URLs (env + current origin only; see .env.example) ───────────────
+export { PORTAL_URLS, getManagerPortalUrl, getUserPortalUrl } from "./portalUrls";
 
 // ── Timeouts (ms) ──────────────────────────────
 export const TIMEOUTS = {

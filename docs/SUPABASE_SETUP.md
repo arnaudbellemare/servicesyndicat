@@ -7,12 +7,14 @@
 
 ## 2. Environment Variables
 
-Add to your `.env`:
+Add to your `.env` or `.env.local` (see root `.env.example`):
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
+
+`vite.config.ts` also reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` if you already use those names (e.g. from another template) and maps them to the same client config.
 
 ## 3. Run the Migration
 

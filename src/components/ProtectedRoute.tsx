@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth, type UserRole } from "../lib/auth";
-import { PORTAL_URLS, MANAGER_ONLY_ROLES } from "../lib/constants";
+import { MANAGER_ONLY_ROLES, getManagerPortalUrl } from "../lib/constants";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -40,10 +40,24 @@ export function ProtectedRoute({
     if (!hasRequiredRole) {
       // User has roles but not for this portal → if they're manager-side only, send to admin app
       if (hasAnyRole([...MANAGER_ONLY_ROLES])) {
-        window.location.href = PORTAL_URLS.MANAGER;
+        const managerUrl = getManagerPortalUrl();
+        if (managerUrl) {
+          window.location.href = managerUrl;
+          return (
+            <div className="loading-screen">
+              <p>Redirection vers le portail gestion…</p>
+            </div>
+          );
+        }
         return (
-          <div className="loading-screen">
-            <p>Redirection vers le portail gestion…</p>
+          <div className="unauthorized-screen">
+            <h1>Configuration requise</h1>
+            <p>
+              Définissez <code>VITE_MANAGER_PORTAL_URL</code> pour la redirection vers le portail gestionnaire.
+            </p>
+            <a href="/login" className="btn btn-primary">
+              Retour à la connexion
+            </a>
           </div>
         );
       }
