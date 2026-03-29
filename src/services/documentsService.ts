@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_DOCUMENTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { Document } from "../types/supabase";
 
@@ -53,7 +54,7 @@ export async function getDocument(id: string): Promise<Document | null> {
 
   const { data, error } = await supabase
     .from("documents")
-    .select("*")
+    .select(COL_DOCUMENTS)
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -72,7 +73,7 @@ export async function listDocumentsByCategory(
 
   const { data, error } = await supabase
     .from("documents")
-    .select("*")
+    .select(COL_DOCUMENTS)
     .eq("building_id", buildingId)
     .eq("category", category)
     .eq("is_board_only", false)

@@ -6,6 +6,7 @@ import {
   type ReactNode
 } from "react";
 import { supabase, isSupabaseConfigured, setRememberMe } from "./supabaseClient";
+import { getAuthSiteUrl } from "./authRedirect";
 import type { User, Session } from "@supabase/supabase-js";
 
 export type UserRole = "admin" | "manager" | "accountant" | "maintenance" | "board_member" | "co_owner" | "tenant";
@@ -31,6 +32,18 @@ interface AuthContextValue {
   hasAnyRole: (roles: UserRole[]) => boolean;
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<{ error: Error | null }>;
+  signInWithOAuth: (provider: "google" | "azure") => Promise<{ error: Error | null }>;
+  signUpWithPassword: (
+    email: string,
+    password: string,
+    options?: { fullName?: string }
+  ) => Promise<{
+    data: { user: User | null; session: Session | null };
+    error: Error | null;
+  }>;
+  resendSignupConfirmation: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -161,6 +174,75 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
     }
   };
 
+  const requestPasswordReset = async (email: string) => {
+    if (!isSupabaseConfigured) {
+      return { error: new Error("Password reset requires Supabase configuration.") };
+    }
+    const redirectTo = `${getAuthSiteUrl()}/reset-password`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo,
+    });
+    return { error: error ? new Error(error.message) : null };
+  };
+
+  const signInWithOAuth = async (provider: "google" | "azure") => {
+    if (!isSupabaseConfigured) {
+      return { error: new Error("OAuth requires Supabase configuration.") };
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${getAuthSiteUrl()}/login`,
+      },
+    });
+    return { error: error ? new Error(error.message) : null };
+  };
+
+  const signUpWithPassword = async (
+    email: string,
+    password: string,
+    options?: { fullName?: string }
+  ) => {
+    if (!isSupabaseConfigured) {
+      return {
+        data: { user: null, session: null },
+        error: new Error("Sign-up requires Supabase configuration."),
+      };
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: `${getAuthSiteUrl()}/login`,
+        data: options?.fullName ? { full_name: options.fullName } : undefined,
+      },
+    });
+    return {
+      data: { user: data.user ?? null, session: data.session ?? null },
+      error: error ? new Error(error.message) : null,
+    };
+  };
+
+  const resendSignupConfirmation = async (email: string) => {
+    if (!isSupabaseConfigured) {
+      return { error: new Error("Resend requires Supabase configuration.") };
+    }
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${getAuthSiteUrl()}/login` },
+    });
+    return { error: error ? new Error(error.message) : null };
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    if (!isSupabaseConfigured) {
+      return { error: new Error("Password update requires Supabase configuration.") };
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    return { error: error ? new Error(error.message) : null };
+  };
+
   const value: AuthContextValue = {
     user,
     session,
@@ -175,6 +257,11 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
     hasAnyRole,
     signIn,
     signOut,
+    requestPasswordReset,
+    signInWithOAuth,
+    signUpWithPassword,
+    resendSignupConfirmation,
+    updatePassword,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

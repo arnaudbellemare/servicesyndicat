@@ -4,6 +4,7 @@
  * Co-owners provide void cheque info in ServiceSyndicat; managers trigger collections here.
  */
 
+import { COL_CONDO_FEES } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { CondoFee } from "../types/supabase";
 
@@ -101,7 +102,7 @@ export async function listDueFeesForUnits(unitIds: string[]): Promise<CondoFee[]
 
   const { data, error } = await supabase
     .from("condo_fees")
-    .select("*")
+    .select(COL_CONDO_FEES)
     .in("unit_id", unitIds)
     .in("status", ["pending", "partial", "overdue"])
     .gt("balance", 0)

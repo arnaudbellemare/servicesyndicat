@@ -1,3 +1,4 @@
+import { COL_TENANTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { Tenant, Inserts, Updates } from "../types/supabase";
 
@@ -26,7 +27,7 @@ export async function listTenantsByUnits(unitIds: string[]): Promise<Tenant[]> {
 
   const { data, error } = await supabase
     .from("tenants")
-    .select("*")
+    .select(COL_TENANTS)
     .in("unit_id", unitIds)
     .order("last_name", { ascending: true });
 
@@ -41,7 +42,7 @@ export async function getTenant(id: string): Promise<Tenant | null> {
 
   const { data, error } = await supabase
     .from("tenants")
-    .select("*")
+    .select(COL_TENANTS)
     .eq("id", id)
     .maybeSingle();
 
@@ -73,7 +74,7 @@ export async function updateTenant(
       updated_at: new Date().toISOString()
     })
     .eq("id", id)
-    .select("*")
+    .select(COL_TENANTS)
     .single();
 
   if (error) throw error;
@@ -101,7 +102,7 @@ export async function createTenant(
   const { data, error } = await (supabase as any)
     .from("tenants")
     .insert(payload)
-    .select("*")
+    .select(COL_TENANTS)
     .single();
 
   if (error) throw error;

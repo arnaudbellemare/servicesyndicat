@@ -3,6 +3,7 @@
  * Fetches technical todos for board members (entered by manager in ManagerSyndicat).
  */
 
+import { COL_TECHNICAL_TODOS } from "../lib/postgrestColumns";
 import { supabase, isSupabaseConfigured } from "../lib/supabaseClient";
 
 export interface TechnicalTodo {
@@ -64,7 +65,7 @@ export async function listBoardTechnicalTodos(
 
   const { data, error } = await supabase
     .from("technical_todos")
-    .select("*")
+    .select(COL_TECHNICAL_TODOS)
     .in("building_id", buildingIds)
     .eq("target_year", year)
     .order("target_month")

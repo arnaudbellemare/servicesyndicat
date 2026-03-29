@@ -100,7 +100,6 @@ export function GrievanceDetailPage(): JSX.Element {
   const [stewardName, setStewardName] = useState("");
   const [scheduledAt, setScheduledAt] = useState("");
   const [scheduledTime, setScheduledTime] = useState("09:00");
-  const [memberEmail, setMemberEmail] = useState("");
   const [notifyStatus, setNotifyStatus] = useState<NotifyStatus>("idle");
 
   // Loading lock
@@ -136,12 +135,6 @@ export function GrievanceDetailPage(): JSX.Element {
     };
   }, [grievanceId]);
 
-  useEffect(() => {
-    if (ownerPanelOpen && grievance?.member_email && !memberEmail) {
-      setMemberEmail(grievance.member_email);
-    }
-  }, [ownerPanelOpen, grievance, memberEmail]);
-
   const handleAddComment = async () => {
     if (!grievance || !commentInput.trim()) return;
     setIsSending(true);
@@ -176,7 +169,7 @@ export function GrievanceDetailPage(): JSX.Element {
 
   const handleNotifyMember = async () => {
     if (isProcessingRef.current) return;
-    if (!grievance || !memberEmail.trim() || !stewardName.trim() || !scheduledAt) return;
+    if (!grievance || !grievance.member_email?.trim() || !stewardName.trim() || !scheduledAt) return;
 
     const isoScheduled = `${scheduledAt}T${scheduledTime}:00`;
     const selectedDate = new Date(isoScheduled);
@@ -193,10 +186,7 @@ export function GrievanceDetailPage(): JSX.Element {
       const result: NotificationResult = await sendGrievanceNotificationAndUpdate({
         grievanceId: grievance.id,
         stewardName: stewardName.trim(),
-        scheduledAt: isoScheduled,
-        memberEmail: memberEmail.trim(),
-        memberName: grievance.member_name,
-        grievanceType: grievance.title
+        scheduledAt: isoScheduled
       });
 
       if (result.grievance) {
@@ -489,13 +479,14 @@ export function GrievanceDetailPage(): JSX.Element {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="member-email">{t("Courriel du membre", "Member email")} *</label>
+                  <label htmlFor="member-email">{t("Courriel du membre (dossier)", "Member email (on file)")}</label>
                   <Input
                     id="member-email"
                     type="email"
-                    placeholder="membre@exemple.com"
-                    value={memberEmail}
-                    onChange={(e) => setMemberEmail(e.target.value)}
+                    readOnly
+                    aria-readonly="true"
+                    value={grievance.member_email ?? ""}
+                    placeholder={t("Non renseigné", "Not on file")}
                   />
                 </div>
                 <div className="field">
@@ -535,7 +526,7 @@ export function GrievanceDetailPage(): JSX.Element {
                     notifyStatus === "sending" ||
                     isProcessingRef.current ||
                     !stewardName.trim() ||
-                    !memberEmail.trim() ||
+                    !grievance.member_email?.trim() ||
                     !scheduledAt
                   }
                 >

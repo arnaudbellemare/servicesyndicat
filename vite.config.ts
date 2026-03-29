@@ -8,8 +8,7 @@ export default defineConfig({
   server: {
     port: 5173,
     fs: {
-      // Allow serving files from the monorepo root (where node_modules lives)
-      allow: ["/Users/cno/ServiceSyndicat"],
+      allow: [path.resolve(__dirname, "."), path.resolve(__dirname, "..")],
     },
   },
   resolve: {

@@ -3,6 +3,7 @@
  */
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_FAQS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export interface FaqItem {
@@ -79,7 +80,7 @@ export async function listFaqs(buildingId: string): Promise<FaqItem[]> {
 
   const { data, error } = await supabase
     .from("faqs")
-    .select("*")
+    .select(COL_FAQS)
     .eq("building_id", buildingId)
     .order("order", { ascending: true });
 

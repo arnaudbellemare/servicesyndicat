@@ -1,4 +1,8 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import {
+  COL_ASSEMBLIES,
+  COL_ASSEMBLY_ATTENDANCE
+} from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type {
   Assembly,
@@ -85,7 +89,7 @@ export async function listAssemblies(filters: AssemblyFilters = {}): Promise<Ass
     return filteredAssemblies;
   }
 
-  let query = supabase.from("assemblies").select("*").order("scheduled_date", {
+  let query = supabase.from("assemblies").select(COL_ASSEMBLIES).order("scheduled_date", {
     ascending: true
   });
 
@@ -113,7 +117,7 @@ export async function getAssemblyById(assemblyId: string): Promise<Assembly | nu
 
   const { data, error } = await supabase
     .from("assemblies")
-    .select("*")
+    .select(COL_ASSEMBLIES)
     .eq("id", assemblyId)
     .maybeSingle();
   if (error) {
@@ -157,7 +161,7 @@ export async function createAssembly(payload: CreateAssemblyPayload): Promise<As
       quorum_achieved: false,
       status: "scheduled"
     } as never)
-    .select("*")
+    .select(COL_ASSEMBLIES)
     .single();
   if (error) {
     throw error;
@@ -190,7 +194,7 @@ export async function updateAssembly(
       updated_at: new Date().toISOString()
     } as never)
     .eq("id", assemblyId)
-    .select("*")
+    .select(COL_ASSEMBLIES)
     .single();
   if (error) {
     throw error;
@@ -205,7 +209,7 @@ export async function listAssemblyAttendance(assemblyId: string): Promise<Assemb
 
   const { data, error } = await supabase
     .from("assembly_attendance")
-    .select("*")
+    .select(COL_ASSEMBLY_ATTENDANCE)
     .eq("assembly_id", assemblyId)
     .order("created_at", { ascending: true });
   if (error) {
@@ -244,7 +248,7 @@ export async function registerAttendance(
       proxy_for: proxyFor ?? null,
       voted
     } as never)
-    .select("*")
+    .select(COL_ASSEMBLY_ATTENDANCE)
     .single();
   if (error) {
     throw error;

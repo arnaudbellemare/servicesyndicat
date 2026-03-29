@@ -1,3 +1,4 @@
+import { COL_DOCUMENT_REQUIREMENTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { DocumentRequirement, Inserts } from "../types/supabase";
 
@@ -31,7 +32,7 @@ export async function listDocumentRequirementsByUnits(
 
   const { data, error } = await supabase
     .from("document_requirements")
-    .select("*")
+    .select(COL_DOCUMENT_REQUIREMENTS)
     .in("unit_id", unitIds)
     .order("required_at", { ascending: true });
 
@@ -59,7 +60,7 @@ export async function createDocumentRequirement(
   const { data, error } = await (supabase as any)
     .from("document_requirements")
     .insert(payload)
-    .select("*")
+    .select(COL_DOCUMENT_REQUIREMENTS)
     .single();
 
   if (error) throw error;

@@ -3,6 +3,7 @@ import {
   Upload, CheckCircle2, Clock, XCircle, FileText, ExternalLink,
 } from "lucide-react";
 import { useLocale } from "../../i18n/LocaleProvider";
+import { useSignedStorageUrl } from "../../lib/useSignedStorageUrl";
 
 import {
   getTenantDocumentTypeLabel,
@@ -23,6 +24,23 @@ const DOC_TYPES: TenantDocumentType[] = [
   "insurance_proof",
   "rules_ack",
 ];
+
+function TenantDocViewLink({ fileUrl }: { fileUrl: string }): JSX.Element | null {
+  const { t } = useLocale();
+  const href = useSignedStorageUrl("tenant-documents", fileUrl);
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="doc-checklist-view-link"
+      title={t("Voir le document", "View document")}
+    >
+      <ExternalLink size={14} />
+    </a>
+  );
+}
 
 function statusIcon(status: string): JSX.Element {
   switch (status) {
@@ -151,17 +169,7 @@ export function TenantDocumentChecklist({
               </div>
 
               <div className="doc-checklist-item-actions">
-                {isUploaded && doc.file_url && (
-                  <a
-                    href={doc.file_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="doc-checklist-view-link"
-                    title={t("Voir le document", "View document")}
-                  >
-                    <ExternalLink size={14} />
-                  </a>
-                )}
+                {isUploaded && doc.file_url && <TenantDocViewLink fileUrl={doc.file_url} />}
                 <button
                   type="button"
                   className="doc-checklist-upload-btn"

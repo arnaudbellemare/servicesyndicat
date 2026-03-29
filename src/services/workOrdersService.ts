@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_WORK_ORDERS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { WorkOrder } from "../types/supabase";
 
@@ -33,7 +34,7 @@ export async function getWorkOrder(id: string): Promise<WorkOrder | null> {
 
   const { data, error } = await supabase
     .from("work_orders")
-    .select("*")
+    .select(COL_WORK_ORDERS)
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
@@ -47,7 +48,7 @@ export async function listWorkOrdersByUnit(unitId: string): Promise<WorkOrder[]>
 
   const { data, error } = await supabase
     .from("work_orders")
-    .select("*")
+    .select(COL_WORK_ORDERS)
     .eq("unit_id", unitId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -65,7 +66,7 @@ export async function listWorkOrdersByUnits(unitIds: string[]): Promise<WorkOrde
 
   const { data, error } = await supabase
     .from("work_orders")
-    .select("*")
+    .select(COL_WORK_ORDERS)
     .in("unit_id", unitIds)
     .order("created_at", { ascending: false });
   if (error) throw error;

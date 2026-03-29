@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_GRIEVANCES, COL_GRIEVANCE_COMMENTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type {
   Grievance,
@@ -158,7 +159,7 @@ export async function listGrievances(filters: GrievanceFilters = {}): Promise<Gr
     return filteredGrievances;
   }
 
-  let query = supabase.from("grievances").select("*").order("created_at", {
+  let query = supabase.from("grievances").select(COL_GRIEVANCES).order("created_at", {
     ascending: false
   });
 
@@ -191,7 +192,7 @@ export async function getGrievanceById(grievanceId: string): Promise<Grievance |
 
   const { data, error } = await supabase
     .from("grievances")
-    .select("*")
+    .select(COL_GRIEVANCES)
     .eq("id", grievanceId)
     .maybeSingle();
   if (error) {
@@ -224,6 +225,7 @@ export async function createGrievance(payload: CreateGrievancePayload): Promise<
     return demoGrievance;
   }
 
+  const { data: authUser } = await supabase.auth.getUser();
   const insertPayload = {
     title: payload.title,
     member_name: payload.member_name,
@@ -236,13 +238,14 @@ export async function createGrievance(payload: CreateGrievancePayload): Promise<
     workplace_location: payload.workplace_location ?? null,
     resolution_date: null,
     status: "submitted",
-    assigned_to: payload.assigned_to ?? null
+    assigned_to: payload.assigned_to ?? null,
+    created_by: authUser.user?.id ?? null
   };
 
   const { data, error } = await supabase
     .from("grievances")
     .insert(insertPayload as never)
-    .select("*")
+    .select(COL_GRIEVANCES)
     .single();
   if (error) {
     throw error;
@@ -272,7 +275,7 @@ export async function updateGrievance(
     .from("grievances")
     .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq("id", grievanceId)
-    .select("*")
+    .select(COL_GRIEVANCES)
     .single();
   if (error) {
     throw error;
@@ -287,7 +290,7 @@ export async function listGrievanceComments(grievanceId: string): Promise<Grieva
 
   const { data, error } = await supabase
     .from("grievance_comments")
-    .select("*")
+    .select(COL_GRIEVANCE_COMMENTS)
     .eq("grievance_id", grievanceId)
     .order("created_at", { ascending: true });
   if (error) {
@@ -320,7 +323,7 @@ export async function addGrievanceComment(
       body,
       author_id: authData.user?.id ?? null
     } as never)
-    .select("*")
+    .select(COL_GRIEVANCE_COMMENTS)
     .single();
   if (error) {
     throw error;

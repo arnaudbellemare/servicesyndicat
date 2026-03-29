@@ -3,6 +3,7 @@
  * File attachments for grievances (e.g. from Consultation form).
  */
 
+import { COL_GRIEVANCE_ATTACHMENTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { uploadFile } from "./storageService";
 
@@ -20,7 +21,7 @@ export async function listGrievanceAttachments(grievanceId: string): Promise<Gri
   if (!isSupabaseConfigured) return [];
   const { data, error } = await supabase
     .from("grievance_attachments")
-    .select("*")
+    .select(COL_GRIEVANCE_ATTACHMENTS)
     .eq("grievance_id", grievanceId)
     .order("created_at", { ascending: false });
   if (error) throw error;
@@ -32,7 +33,7 @@ export async function addGrievanceAttachment(
   file: File
 ): Promise<GrievanceAttachment> {
   const path = `${grievanceId}/${crypto.randomUUID()}-${file.name}`;
-  const { url } = await uploadFile("grievance-attachments", path, file);
+  const { url, path: storagePath } = await uploadFile("grievance-attachments", path, file);
 
   if (!isSupabaseConfigured) {
     // Demo mode: attachment URLs not persisted; file names are in grievance description
@@ -52,11 +53,11 @@ export async function addGrievanceAttachment(
     .insert({
       grievance_id: grievanceId,
       file_name: file.name,
-      file_url: url,
+      file_url: storagePath,
       file_size: file.size,
       mime_type: file.type || null
     } as never)
-    .select("*")
+    .select(COL_GRIEVANCE_ATTACHMENTS)
     .single();
   if (error) throw error;
   return data as GrievanceAttachment;

@@ -1,3 +1,4 @@
+import { COL_BUILDINGS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { Building } from "../types/supabase";
 
@@ -43,7 +44,7 @@ export async function getBuilding(id: string): Promise<Building | null> {
 
   const { data, error } = await supabase
     .from("buildings")
-    .select("*")
+    .select(COL_BUILDINGS)
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -59,7 +60,7 @@ export async function listBuildings(): Promise<Building[]> {
 
   const { data, error } = await supabase
     .from("buildings")
-    .select("*")
+    .select(COL_BUILDINGS)
     .order("name", { ascending: true });
   if (error) {
     throw error;

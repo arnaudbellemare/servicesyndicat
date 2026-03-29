@@ -4,6 +4,10 @@
  */
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import {
+  COL_BUDGET_SUMMARIES,
+  COL_BUDGET_UPDATES
+} from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export interface BudgetSummary {
@@ -71,7 +75,7 @@ export async function getBudgetSummary(buildingId: string): Promise<BudgetSummar
 
   const { data, error } = await supabase
     .from("budget_summaries")
-    .select("*")
+    .select(COL_BUDGET_SUMMARIES)
     .eq("building_id", buildingId)
     .order("fiscal_year", { ascending: false })
     .limit(1)
@@ -88,7 +92,7 @@ export async function listBudgetUpdates(buildingId: string): Promise<BudgetUpdat
 
   const { data, error } = await supabase
     .from("budget_updates")
-    .select("*")
+    .select(COL_BUDGET_UPDATES)
     .eq("building_id", buildingId)
     .order("year", { ascending: false })
     .order("month", { ascending: false })

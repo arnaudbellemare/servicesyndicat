@@ -3,6 +3,7 @@
  * Fetches contingency fund studies for board members.
  */
 
+import { COL_CONTINGENCY_STUDIES } from "../lib/postgrestColumns";
 import { supabase, isSupabaseConfigured } from "../lib/supabaseClient";
 
 export interface ContingencyStudy {
@@ -44,7 +45,7 @@ export async function listBoardContingencyStudies(
 
   const { data, error } = await supabase
     .from("contingency_studies")
-    .select("*")
+    .select(COL_CONTINGENCY_STUDIES)
     .in("building_id", buildingIds)
     .order("study_date", { ascending: false });
 

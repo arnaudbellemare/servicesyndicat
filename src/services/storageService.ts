@@ -7,8 +7,16 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export type StorageBucket = "tenant-documents" | "grievance-attachments";
 
+/** Short-lived links reduce exposure if a URL is leaked (refresh on each view). */
+export const STORAGE_SIGNED_URL_VIEW_TTL_SECONDS = 60 * 60;
+
+/** Slightly longer TTL right after upload so the uploader can preview. */
+const STORAGE_SIGNED_URL_UPLOAD_TTL_SECONDS = 60 * 90;
+
 export interface UploadResult {
+  /** Time-limited URL for immediate preview */
   url: string;
+  /** Persist this in the database — not the full URL */
   path: string;
 }
 
@@ -18,7 +26,6 @@ export async function uploadFile(
   file: File
 ): Promise<UploadResult> {
   if (!isSupabaseConfigured) {
-    // Demo: return blob URL for local preview
     return { url: URL.createObjectURL(file), path: `demo/${path}` };
   }
 
@@ -29,12 +36,28 @@ export async function uploadFile(
 
   if (error) throw error;
 
-  const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(data.path);
-  return { url: urlData.publicUrl, path: data.path };
+  const { data: signed, error: signError } = await supabase.storage
+    .from(bucket)
+    .createSignedUrl(data.path, STORAGE_SIGNED_URL_UPLOAD_TTL_SECONDS);
+
+  if (signError) throw signError;
+
+  return { url: signed.signedUrl, path: data.path };
 }
 
-export function getPublicUrl(bucket: StorageBucket, path: string): string {
-  if (!isSupabaseConfigured) return path;
-  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-  return data.publicUrl;
+/**
+ * Stored value may be a bucket-relative path (preferred) or a legacy public URL.
+ */
+export async function getSignedUrlForStoredPath(
+  bucket: StorageBucket,
+  stored: string,
+  expiresIn = STORAGE_SIGNED_URL_VIEW_TTL_SECONDS
+): Promise<string> {
+  if (!isSupabaseConfigured) return stored;
+  if (stored.startsWith("http://") || stored.startsWith("https://")) {
+    return stored;
+  }
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(stored, expiresIn);
+  if (error) throw error;
+  return data.signedUrl;
 }

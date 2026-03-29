@@ -4,6 +4,7 @@
  * Bank details are sent to VITE_PAD_API_URL for tokenization - we never store raw account numbers.
  */
 
+import { COL_PRE_AUTHORIZED_PAYMENT_METHODS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 const PAD_API_URL = import.meta.env.VITE_PAD_API_URL as string | undefined;
@@ -48,7 +49,7 @@ export async function getPPAForUnit(unitId: string): Promise<PreAuthorizedPaymen
 
   const { data, error } = await supabase
     .from("pre_authorized_payment_methods")
-    .select("*")
+    .select(COL_PRE_AUTHORIZED_PAYMENT_METHODS)
     .eq("unit_id", unitId)
     .maybeSingle();
 
@@ -124,7 +125,7 @@ export async function setupPPA(params: SetupPPAParams): Promise<PreAuthorizedPay
   const { data, error } = await (supabase as any)
     .from("pre_authorized_payment_methods")
     .upsert(row, { onConflict: "unit_id" })
-    .select()
+    .select(COL_PRE_AUTHORIZED_PAYMENT_METHODS)
     .single();
 
   if (error) throw error;

@@ -136,7 +136,7 @@ export function MonLocatairePage(): JSX.Element {
     if (file) {
       const path = `${selectedTenant.id}/${docType}-${Date.now()}-${file.name}`;
       const result = await uploadFile("tenant-documents", path, file);
-      fileUrl = result.url;
+      fileUrl = result.path;
       fileName = file.name;
       fileSize = file.size;
     } else {

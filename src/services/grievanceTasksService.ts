@@ -3,6 +3,7 @@
  * Persisted to-do items per grievance.
  */
 
+import { COL_GRIEVANCE_TASKS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export interface GrievanceTask {
@@ -23,7 +24,7 @@ export async function listGrievanceTasks(grievanceId: string): Promise<Grievance
   }
   const { data, error } = await supabase
     .from("grievance_tasks")
-    .select("*")
+    .select(COL_GRIEVANCE_TASKS)
     .eq("grievance_id", grievanceId)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
@@ -51,7 +52,7 @@ export async function createGrievanceTask(
   const { data, error } = await supabase
     .from("grievance_tasks")
     .insert({ grievance_id: grievanceId, label, done: false, sort_order: 0 } as never)
-    .select("*")
+    .select(COL_GRIEVANCE_TASKS)
     .single();
   if (error) throw error;
   return data as GrievanceTask;
@@ -71,7 +72,7 @@ export async function updateGrievanceTask(
     .from("grievance_tasks")
     .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq("id", taskId)
-    .select("*")
+    .select(COL_GRIEVANCE_TASKS)
     .single();
   if (error) throw error;
   return data as GrievanceTask;

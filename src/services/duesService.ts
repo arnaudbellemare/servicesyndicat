@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_MEMBER_DUES } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { DuesStatus, MemberDues, MemberDuesPaymentMethod } from "../types/supabase";
 
@@ -96,7 +97,7 @@ export async function listDues(filters: DuesFilters = {}): Promise<MemberDues[]>
 
   let query = supabase
     .from("member_dues")
-    .select("*")
+    .select(COL_MEMBER_DUES)
     .order("period_year", { ascending: false })
     .order("period_month", { ascending: false });
 
@@ -127,7 +128,7 @@ export async function getDuesById(duesId: string): Promise<MemberDues | null> {
 
   const { data, error } = await supabase
     .from("member_dues")
-    .select("*")
+    .select(COL_MEMBER_DUES)
     .eq("id", duesId)
     .maybeSingle();
   if (error) {
@@ -152,7 +153,7 @@ export async function getMemberDues(memberId: string, year?: number): Promise<Me
 
   let query = supabase
     .from("member_dues")
-    .select("*")
+    .select(COL_MEMBER_DUES)
     .eq("member_id", memberId)
     .order("period_year", { ascending: false })
     .order("period_month", { ascending: false });
@@ -199,7 +200,7 @@ export async function createDuesRecord(payload: CreateDuesPayload): Promise<Memb
       status:
         payload.amount_paid && payload.amount_paid >= payload.amount_due ? "paid" : "pending"
     } as never)
-    .select("*")
+    .select(COL_MEMBER_DUES)
     .single();
   if (error) {
     throw error;
@@ -238,7 +239,7 @@ export async function recordPayment(
 
   const { data: current } = await supabase
     .from("member_dues")
-    .select("*")
+    .select(COL_MEMBER_DUES)
     .eq("id", duesId)
     .single();
 
@@ -263,7 +264,7 @@ export async function recordPayment(
       updated_at: new Date().toISOString()
     } as never)
     .eq("id", duesId)
-    .select("*")
+    .select(COL_MEMBER_DUES)
     .single();
   if (error) {
     throw error;

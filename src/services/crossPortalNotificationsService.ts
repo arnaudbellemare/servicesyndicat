@@ -5,6 +5,7 @@
  * announcements, request updates, etc.)
  */
 
+import { COL_CROSS_PORTAL_NOTIFICATIONS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export type CrossPortalNotification = {
@@ -303,7 +304,7 @@ export async function getUnreadNotifications(
 
   let query = supabase
     .from("cross_portal_notifications")
-    .select("*")
+    .select(COL_CROSS_PORTAL_NOTIFICATIONS)
     .is("read_at", null)
     .order("created_at", { ascending: false });
 

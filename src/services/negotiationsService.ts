@@ -1,4 +1,8 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import {
+  COL_NEGOTIATIONS,
+  COL_NEGOTIATION_PROPOSALS
+} from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type {
   Negotiation,
@@ -99,7 +103,7 @@ export async function listNegotiations(filters: NegotiationFilters = {}): Promis
     return filteredNegotiations;
   }
 
-  let query = supabase.from("negotiations").select("*").order("created_at", {
+  let query = supabase.from("negotiations").select(COL_NEGOTIATIONS).order("created_at", {
     ascending: false
   });
 
@@ -126,7 +130,7 @@ export async function getNegotiationById(negotiationId: string): Promise<Negotia
 
   const { data, error } = await supabase
     .from("negotiations")
-    .select("*")
+    .select(COL_NEGOTIATIONS)
     .eq("id", negotiationId)
     .maybeSingle();
   if (error) {
@@ -169,7 +173,7 @@ export async function createNegotiation(payload: CreateNegotiationPayload): Prom
       negotiation_team: payload.negotiation_team ?? null,
       status: "preparation"
     } as never)
-    .select("*")
+    .select(COL_NEGOTIATIONS)
     .single();
   if (error) {
     throw error;
@@ -199,7 +203,7 @@ export async function updateNegotiation(
     .from("negotiations")
     .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq("id", negotiationId)
-    .select("*")
+    .select(COL_NEGOTIATIONS)
     .single();
   if (error) {
     throw error;
@@ -214,7 +218,7 @@ export async function listNegotiationProposals(negotiationId: string): Promise<N
 
   const { data, error } = await supabase
     .from("negotiation_proposals")
-    .select("*")
+    .select(COL_NEGOTIATION_PROPOSALS)
     .eq("negotiation_id", negotiationId)
     .order("created_at", { ascending: true });
   if (error) {
@@ -253,7 +257,7 @@ export async function createNegotiationProposal(
       employer_response: payload.employer_response ?? null,
       status: payload.status ?? "proposed"
     } as never)
-    .select("*")
+    .select(COL_NEGOTIATION_PROPOSALS)
     .single();
   if (error) {
     throw error;
@@ -283,7 +287,7 @@ export async function updateProposalStatus(
     .from("negotiation_proposals")
     .update({ status, updated_at: new Date().toISOString() } as never)
     .eq("id", proposalId)
-    .select("*")
+    .select(COL_NEGOTIATION_PROPOSALS)
     .single();
   if (error) {
     throw error;

@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_CONDO_FEES } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { CondoFee, FeeStatus } from "../types/supabase";
 
@@ -163,7 +164,7 @@ export async function listCondoFees(
     return filteredFees;
   }
 
-  let query = supabase.from("condo_fees").select("*").order("period_year", {
+  let query = supabase.from("condo_fees").select(COL_CONDO_FEES).order("period_year", {
     ascending: false
   }).order("period_month", { ascending: false });
 
@@ -191,7 +192,7 @@ export async function getCondoFee(id: string): Promise<CondoFee | null> {
 
   const { data, error } = await supabase
     .from("condo_fees")
-    .select("*")
+    .select(COL_CONDO_FEES)
     .eq("id", id)
     .maybeSingle();
   if (error) {

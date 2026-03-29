@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_ANNOUNCEMENTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { Announcement } from "../types/supabase";
 
@@ -122,7 +123,7 @@ export async function listAnnouncements(
 
   let query = supabase
     .from("announcements")
-    .select("*")
+    .select(COL_ANNOUNCEMENTS)
     .eq("is_published", true)
     .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
     .order("is_pinned", { ascending: false })
@@ -146,7 +147,7 @@ export async function getAnnouncement(id: string): Promise<Announcement | null> 
 
   const { data, error } = await supabase
     .from("announcements")
-    .select("*")
+    .select(COL_ANNOUNCEMENTS)
     .eq("id", id)
     .maybeSingle();
   if (error) {

@@ -5,6 +5,7 @@
  */
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_UNIT_CHARGES } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { UnitCharge } from "../types/supabase";
 
@@ -15,7 +16,7 @@ export async function listUnitChargesByUnit(unitId: string): Promise<UnitCharge[
 
   const { data, error } = await supabase
     .from("unit_charges")
-    .select("*")
+    .select(COL_UNIT_CHARGES)
     .eq("unit_id", unitId)
     .in("status", ["pending", "paid"])
     .order("created_at", { ascending: false });
@@ -29,7 +30,7 @@ export async function listUnitChargesByUnits(unitIds: string[]): Promise<UnitCha
 
   const { data, error } = await supabase
     .from("unit_charges")
-    .select("*")
+    .select(COL_UNIT_CHARGES)
     .in("unit_id", unitIds)
     .in("status", ["pending", "paid"])
     .order("created_at", { ascending: false });
@@ -43,7 +44,7 @@ export async function getUnitCharge(id: string): Promise<UnitCharge | null> {
 
   const { data, error } = await supabase
     .from("unit_charges")
-    .select("*")
+    .select(COL_UNIT_CHARGES)
     .eq("id", id)
     .maybeSingle();
 

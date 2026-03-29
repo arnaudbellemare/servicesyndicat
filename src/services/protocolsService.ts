@@ -3,6 +3,7 @@
  * Manager enters protocols; co-owners follow step-by-step guides
  */
 
+import { COL_PROTOCOLS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export interface ProtocolStep {
@@ -101,7 +102,7 @@ export async function listProtocols(buildingId: string): Promise<Protocol[]> {
 
   const { data, error } = await supabase
     .from("protocols")
-    .select("*")
+    .select(COL_PROTOCOLS)
     .eq("building_id", buildingId)
     .order("title_fr", { ascending: true });
 

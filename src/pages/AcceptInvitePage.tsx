@@ -5,6 +5,8 @@ import { acceptInvitation } from "../services/acceptInvitationService";
 import { useLocale } from "../i18n/LocaleProvider";
 import { Building2, CheckCircle, XCircle } from "lucide-react";
 
+const inviteLinkingLive = import.meta.env.VITE_INVITE_LINKING_LIVE !== "false";
+
 export function AcceptInvitePage(): JSX.Element {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -14,7 +16,7 @@ export function AcceptInvitePage(): JSX.Element {
   const email = searchParams.get("email") ?? "";
 
   const [status, setStatus] = useState<
-    "idle" | "loading" | "success" | "error" | "need_login"
+    "idle" | "loading" | "success" | "error" | "need_login" | "coming_soon"
   >("idle");
   const [errorCode, setErrorCode] = useState<string | null>(null);
 
@@ -27,6 +29,11 @@ export function AcceptInvitePage(): JSX.Element {
 
     if (!user) {
       setStatus("need_login");
+      return;
+    }
+
+    if (!inviteLinkingLive) {
+      setStatus("coming_soon");
       return;
     }
 
@@ -93,6 +100,26 @@ export function AcceptInvitePage(): JSX.Element {
               className="block w-full py-3 rounded-lg bg-white text-black font-medium text-center hover:opacity-90 transition-opacity"
             >
               {t("Se connecter", "Log in")}
+            </Link>
+          </div>
+        )}
+
+        {status === "coming_soon" && (
+          <div className="space-y-4">
+            <p className="text-amber-200/90 text-center text-sm font-medium tracking-wide uppercase">
+              Bientôt
+            </p>
+            <p className="text-white/80 text-center text-sm">
+              {t(
+                "La liaison automatique au portail n'est pas encore activée. Votre gestionnaire pourra finaliser l'accès.",
+                "Automatic portal linking is not active yet. Your manager can finalize access."
+              )}
+            </p>
+            <Link
+              to="/login"
+              className="block w-full py-3 rounded-lg bg-white/10 text-white font-medium text-center border border-white/20 hover:bg-white/15 transition-colors"
+            >
+              {t("Retour à la connexion", "Back to sign in")}
             </Link>
           </div>
         )}

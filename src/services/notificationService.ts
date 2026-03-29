@@ -1,3 +1,4 @@
+import { COL_GRIEVANCES, COL_REQUESTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type { Database, Grievance } from "../types/supabase";
 
@@ -17,9 +18,6 @@ interface NotifyPayload {
   requestId: string;
   assignedTo: string;
   scheduledAt: string;
-  ownerEmail: string;
-  ownerName: string;
-  requestCategory: string;
 }
 
 export async function sendRequestNotificationAndUpdate(
@@ -40,7 +38,7 @@ export async function sendRequestNotificationAndUpdate(
         unit_id: "unit-001",
         submitted_by_co_owner_id: null,
         submitted_by_tenant_id: null,
-        subject: payload.requestCategory,
+        subject: "Maintenance request",
         description: "",
         internal_notes: null,
         category: "maintenance",
@@ -61,15 +59,13 @@ export async function sendRequestNotificationAndUpdate(
     const { data, error } = await supabase.functions.invoke<{
       request: Request;
       emailSent: boolean;
+      warning?: string;
     }>("send-notification", {
       body: {
         type: "request_assigned",
         requestId: payload.requestId,
         assignedTo: payload.assignedTo,
-        scheduledAt: payload.scheduledAt,
-        ownerEmail: payload.ownerEmail,
-        ownerName: payload.ownerName,
-        requestCategory: payload.requestCategory
+        scheduledAt: payload.scheduledAt
       }
     });
 
@@ -80,7 +76,7 @@ export async function sendRequestNotificationAndUpdate(
     if (!data?.emailSent) {
       return {
         request: data?.request ?? null,
-        warning: "Request updated but email notification failed"
+        warning: data?.warning ?? "Request updated but email notification failed"
       };
     }
 
@@ -92,7 +88,7 @@ export async function sendRequestNotificationAndUpdate(
       .from("requests")
       .update(updatePayload)
       .eq("id", payload.requestId)
-      .select("*")
+      .select(COL_REQUESTS)
       .single();
 
     if (updateError) {
@@ -110,9 +106,6 @@ interface GrievanceNotifyPayload {
   grievanceId: string;
   stewardName: string;
   scheduledAt: string;
-  memberEmail: string;
-  memberName: string;
-  grievanceType: string;
 }
 
 export async function sendGrievanceNotificationAndUpdate(
@@ -128,13 +121,13 @@ export async function sendGrievanceNotificationAndUpdate(
     return {
       grievance: {
         id: payload.grievanceId,
-        title: payload.grievanceType,
+        title: "Demo grievance",
         description: null,
         status: "under_review",
         priority: "medium",
         category: "other",
-        member_name: payload.memberName,
-        member_email: payload.memberEmail,
+        member_name: "Demo member",
+        member_email: "demo@example.com",
         member_phone: null,
         employer_name: null,
         workplace_location: null,
@@ -151,15 +144,13 @@ export async function sendGrievanceNotificationAndUpdate(
     const { data, error } = await supabase.functions.invoke<{
       grievance: Grievance;
       emailSent: boolean;
+      warning?: string;
     }>("send-notification", {
       body: {
         type: "grievance_assigned",
         grievanceId: payload.grievanceId,
         stewardName: payload.stewardName,
-        scheduledAt: payload.scheduledAt,
-        memberEmail: payload.memberEmail,
-        memberName: payload.memberName,
-        grievanceType: payload.grievanceType
+        scheduledAt: payload.scheduledAt
       }
     });
 
@@ -168,7 +159,7 @@ export async function sendGrievanceNotificationAndUpdate(
     if (!data?.emailSent) {
       return {
         grievance: data?.grievance ?? null,
-        warning: "Grievance updated but email notification failed"
+        warning: data?.warning ?? "Grievance updated but email notification failed"
       };
     }
     return { grievance: data.grievance };
@@ -177,7 +168,7 @@ export async function sendGrievanceNotificationAndUpdate(
       .from("grievances")
       .update(updatePayload as never)
       .eq("id", payload.grievanceId)
-      .select("*")
+      .select(COL_GRIEVANCES)
       .single();
 
     if (updateError) throw updateError;

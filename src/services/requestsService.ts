@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { COL_REQUESTS } from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { sanitizeForPostgrest } from "../lib/sanitize";
 import type {
@@ -157,7 +158,7 @@ export async function listRequests(filters: RequestFilters = {}): Promise<Reques
     return filteredRequests;
   }
 
-  let query = supabase.from("requests").select("*").order("created_at", {
+  let query = supabase.from("requests").select(COL_REQUESTS).order("created_at", {
     ascending: false
   });
 
@@ -197,7 +198,7 @@ export async function getRequest(id: string): Promise<Request | null> {
 
   const { data, error } = await supabase
     .from("requests")
-    .select("*")
+    .select(COL_REQUESTS)
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -247,7 +248,7 @@ export async function createRequest(payload: CreateRequestPayload): Promise<Requ
   const { data, error } = await (supabase as any)
     .from("requests")
     .insert(insertPayload)
-    .select("*")
+    .select(COL_REQUESTS)
     .single();
   if (error) {
     throw error;
@@ -281,7 +282,7 @@ export async function updateRequest(
       updated_at: new Date().toISOString()
     })
     .eq("id", id)
-    .select("*")
+    .select(COL_REQUESTS)
     .single();
   if (error) {
     throw error;

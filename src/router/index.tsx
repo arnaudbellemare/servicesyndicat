@@ -42,6 +42,8 @@ import { ProfilePage } from "../pages/ProfilePage";
 import { ForumPage } from "../pages/ForumPage";
 import { RequestsHubPage } from "../pages/RequestsHubPage";
 import { AcceptInvitePage } from "../pages/AcceptInvitePage";
+import { ResetPasswordPage } from "../pages/ResetPasswordPage";
+import { StartPage } from "../pages/StartPage";
 import { NotificationCenter } from "../components/NotificationCenter";
 import { USER_PORTAL_ROLES } from "../lib/constants";
 
@@ -49,6 +51,14 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />,
+  },
+  {
+    path: "/start",
+    element: <StartPage />,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPasswordPage />,
   },
   {
     path: "/accept-invite",

@@ -1,4 +1,8 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import {
+  COL_MEETINGS,
+  COL_MEETING_ATTENDEES
+} from "../lib/postgrestColumns";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import type {
   Meeting,
@@ -154,7 +158,7 @@ export async function listMeetings(
     return filteredMeetings;
   }
 
-  let query = supabase.from("meetings").select("*").order("scheduled_date", {
+  let query = supabase.from("meetings").select(COL_MEETINGS).order("scheduled_date", {
     ascending: false
   });
 
@@ -187,7 +191,7 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
 
   const { data, error } = await supabase
     .from("meetings")
-    .select("*")
+    .select(COL_MEETINGS)
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -205,7 +209,7 @@ export async function listMeetingAttendees(
 
   const { data, error } = await supabase
     .from("meeting_attendees")
-    .select("*")
+    .select(COL_MEETING_ATTENDEES)
     .eq("meeting_id", meetingId)
     .order("attendee_name", { ascending: true });
   if (error) {
@@ -247,7 +251,7 @@ export async function registerAttendance(
       is_present: false,
       proxy_for: payload.proxy_for ?? null
     })
-    .select("*")
+    .select(COL_MEETING_ATTENDEES)
     .single();
   if (error) {
     throw error;
