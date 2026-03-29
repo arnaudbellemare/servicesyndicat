@@ -246,6 +246,7 @@ Deno.serve(async (req) => {
       if (!isSafeId(payload.requestId)) {
         return json({ error: "Invalid request id" }, 400, req);
       }
+      assertUnionNotificationStaff(user);
 
       const { data: requestRow, error: reqFetchErr } = await userSb
         .from("requests")

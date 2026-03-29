@@ -8,7 +8,6 @@ import { App } from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { initializePageTracking } from "./analytics/pageTracking";
 import { startWebVitalsTracking } from "./analytics/webVitals";
-import { AuthProvider } from "./auth/AuthProvider";
 import { LocaleProvider } from "./i18n/LocaleProvider";
 import "@shopify/polaris/build/esm/styles.css";
 import "./styles/globals.css";
@@ -36,9 +35,7 @@ function PolarisApp() {
       linkComponent={linkComponent}
     >
       <LocaleProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
+        <App />
       </LocaleProvider>
     </AppProvider>
   );
