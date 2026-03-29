@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
-import { useCurrentUser } from "./hooks";
+import { useAuth } from "../lib/auth";
 import type { UserRole } from "../types/supabase";
 
 interface UserRoleState {
@@ -11,7 +11,7 @@ interface UserRoleState {
 const defaultRole: UserRole = "member";
 
 export function useUserRole(): UserRoleState {
-  const user = useCurrentUser();
+  const { user } = useAuth();
   const [state, setState] = useState<UserRoleState>({
     role: null,
     isLoading: true

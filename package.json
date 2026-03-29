@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "validate-env": "node scripts/validate-env.mjs",
+    "validate-env:strict": "node scripts/validate-env.mjs --strict",
+    "health-check": "node scripts/health-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.2.7",

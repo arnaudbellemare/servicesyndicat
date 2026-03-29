@@ -352,6 +352,13 @@ export function LoginPage(): JSX.Element | null {
               )}
             </p>
           )}
+          <p className="access-note" style={{ fontSize: "0.75rem", marginTop: "0.75rem" }}>
+            <Link to="/legal/confidentialite">{t("Confidentialité", "Privacy")}</Link>
+            {" · "}
+            <Link to="/legal/conditions">{t("Conditions", "Terms")}</Link>
+            {" · "}
+            <Link to="/support">{t("Aide", "Help")}</Link>
+          </p>
         </div>
       </div>
     </div>

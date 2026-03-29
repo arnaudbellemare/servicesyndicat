@@ -7,6 +7,14 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string;
   /** Production site origin for Supabase redirect URLs (must match dashboard allow list). */
   readonly VITE_PUBLIC_SITE_URL?: string;
+  /** Alias for VITE_PUBLIC_SITE_URL (some deploy templates use VITE_SITE_URL). */
+  readonly VITE_SITE_URL?: string;
+  /** External URL for privacy policy (optional). */
+  readonly VITE_LEGAL_PRIVACY_URL?: string;
+  /** External URL for terms of use (optional). */
+  readonly VITE_LEGAL_TERMS_URL?: string;
+  /** mailto: or https support page (optional). */
+  readonly VITE_SUPPORT_URL?: string;
   /** Set to "false" to show invite linking as coming soon instead of calling accept_invitation. */
   readonly VITE_INVITE_LINKING_LIVE?: string;
   /** This app (co-owner portal) public URL — optional if users open this app directly. */

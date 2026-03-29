@@ -83,6 +83,11 @@ Without Supabase credentials, the app runs in **guest mode** with mock data only
 | `pnpm test` | Run Vitest in watch mode |
 | `pnpm test:run` | Run tests once |
 | `pnpm test:coverage` | Run tests with coverage report |
+| `pnpm validate-env` | Check required `VITE_*` / `NEXT_PUBLIC_*` vars (also `npm run validate-env`) |
+| `pnpm validate-env:strict` | Same + require site URL for production-style deploys |
+| `pnpm health-check` | `GET` Supabase Auth `/health` using env URL + anon key |
+
+Production security and launch checklists: **`docs/PRODUCTION_RLS_RPC_STORAGE_LOCKDOWN.md`**, **`docs/PRODUCTION_GO_LIVE_CHECKLIST.md`**, **`docs/RUNBOOK_PRODUCTION.md`**.
 
 ## Folder Structure
 

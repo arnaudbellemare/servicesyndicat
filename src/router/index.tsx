@@ -44,6 +44,11 @@ import { RequestsHubPage } from "../pages/RequestsHubPage";
 import { AcceptInvitePage } from "../pages/AcceptInvitePage";
 import { ResetPasswordPage } from "../pages/ResetPasswordPage";
 import { StartPage } from "../pages/StartPage";
+import {
+  LegalPrivacyPage,
+  LegalTermsPage,
+  SupportPage,
+} from "../pages/LegalTrustPages";
 import { NotificationCenter } from "../components/NotificationCenter";
 import { USER_PORTAL_ROLES } from "../lib/constants";
 
@@ -63,6 +68,18 @@ export const router = createBrowserRouter([
   {
     path: "/accept-invite",
     element: <AcceptInvitePage />,
+  },
+  {
+    path: "/legal/confidentialite",
+    element: <LegalPrivacyPage />,
+  },
+  {
+    path: "/legal/conditions",
+    element: <LegalTermsPage />,
+  },
+  {
+    path: "/support",
+    element: <SupportPage />,
   },
   {
     path: "/",
