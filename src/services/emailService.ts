@@ -1,7 +1,4 @@
-// Note: This service runs in browser context where hooks can't be used directly
-// For React components, use the useLocale() hook
-
-const EMAIL_API_URL = import.meta.env.VITE_EMAIL_API_URL;
+import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export interface SendResult {
   success: boolean;
@@ -140,18 +137,19 @@ export async function sendRequestAssignedEmail(
     isEn
   );
 
-  if (EMAIL_API_URL) {
+  if (isSupabaseConfigured) {
     try {
-      const response = await fetch(EMAIL_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: params.ownerEmail,
-          subject,
-          text: body
-        })
+      const { error } = await supabase.functions.invoke("portal-secure-proxy", {
+        body: {
+          action: "send_email",
+          payload: {
+            to: params.ownerEmail,
+            subject,
+            text: body
+          }
+        }
       });
-      if (response.ok) {
+      if (!error) {
         return { success: true, method: "api" };
       }
     } catch {
@@ -183,18 +181,19 @@ export async function sendFeeReminderEmail(
     isEn
   );
 
-  if (EMAIL_API_URL) {
+  if (isSupabaseConfigured) {
     try {
-      const response = await fetch(EMAIL_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: params.ownerEmail,
-          subject,
-          text: body
-        })
+      const { error } = await supabase.functions.invoke("portal-secure-proxy", {
+        body: {
+          action: "send_email",
+          payload: {
+            to: params.ownerEmail,
+            subject,
+            text: body
+          }
+        }
       });
-      if (response.ok) {
+      if (!error) {
         return { success: true, method: "api" };
       }
     } catch {
@@ -224,18 +223,19 @@ export async function sendTenantChargebackEmail(
     isEn
   );
 
-  if (EMAIL_API_URL) {
+  if (isSupabaseConfigured) {
     try {
-      const response = await fetch(EMAIL_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          to: params.tenantEmail,
-          subject,
-          text: body
-        })
+      const { error } = await supabase.functions.invoke("portal-secure-proxy", {
+        body: {
+          action: "send_email",
+          payload: {
+            to: params.tenantEmail,
+            subject,
+            text: body
+          }
+        }
       });
-      if (response.ok) {
+      if (!error) {
         return { success: true, method: "api" };
       }
     } catch {

@@ -9,7 +9,12 @@
 CREATE POLICY "Managers read PPA for collection"
   ON pre_authorized_payment_methods FOR SELECT
   USING (
-    (auth.jwt() -> 'app_metadata' -> 'roles')::jsonb ? 'admin'
-    OR (auth.jwt() -> 'app_metadata' -> 'roles')::jsonb ? 'manager'
-    OR (auth.jwt() -> 'app_metadata' -> 'roles')::jsonb ? 'accountant'
+    EXISTS (
+      SELECT 1
+      FROM units u
+      JOIN user_building_roles ubr ON ubr.building_id = u.building_id
+      WHERE u.id = pre_authorized_payment_methods.unit_id
+      AND ubr.user_id = auth.uid()
+      AND ubr.role IN ('admin', 'manager', 'accountant')
+    )
   );

@@ -1,57 +1,10 @@
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 import type { Unit } from "../types/supabase";
-
-const demoUnits: Unit[] = [
-  {
-    id: "unit-001",
-    building_id: "building-001",
-    unit_number: "101",
-    floor: 1,
-    unit_type: "studio",
-    square_feet: 450,
-    share_percentage: 3.2,
-    parking_spots: 0,
-    locker_count: 1,
-    current_status: "occupied_owner",
-    monthly_condo_fee: 285.0,
-    created_at: "2024-06-15T10:00:00-04:00",
-    updated_at: "2026-01-05T09:00:00-05:00"
-  },
-  {
-    id: "unit-002",
-    building_id: "building-001",
-    unit_number: "302",
-    floor: 3,
-    unit_type: "2_bedroom",
-    square_feet: 950,
-    share_percentage: 6.8,
-    parking_spots: 1,
-    locker_count: 1,
-    current_status: "occupied_tenant",
-    monthly_condo_fee: 475.0,
-    created_at: "2024-06-15T10:00:00-04:00",
-    updated_at: "2026-02-01T14:00:00-05:00"
-  },
-  {
-    id: "unit-003",
-    building_id: "building-001",
-    unit_number: "501",
-    floor: 5,
-    unit_type: "penthouse",
-    square_feet: 1800,
-    share_percentage: 12.5,
-    parking_spots: 2,
-    locker_count: 2,
-    current_status: "occupied_owner",
-    monthly_condo_fee: 890.0,
-    created_at: "2024-06-15T10:00:00-04:00",
-    updated_at: "2026-01-15T11:00:00-05:00"
-  }
-];
 
 export async function getUnit(id: string): Promise<Unit | null> {
   if (!isSupabaseConfigured) {
-    return demoUnits.find((u) => u.id === id) ?? null;
+    requireLiveData("Unit lookup");
   }
 
   const { data, error } = await supabase
@@ -67,7 +20,7 @@ export async function getUnit(id: string): Promise<Unit | null> {
 
 export async function listUnitsByBuilding(buildingId: string): Promise<Unit[]> {
   if (!isSupabaseConfigured) {
-    return demoUnits.filter((u) => u.building_id === buildingId);
+    requireLiveData("Unit listing");
   }
 
   const { data, error } = await supabase

@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 import type {
   Meeting,
   MeetingAttendee,
@@ -20,138 +21,12 @@ export interface RegisterAttendancePayload
   proxy_for?: string | null;
 }
 
-const demoMeetings: Meeting[] = [
-  {
-    id: "meeting-001",
-    building_id: "building-001",
-    title: "Assemblée générale annuelle 2026",
-    meeting_type: "annual_general",
-    description: [
-      "Assemblée générale annuelle des copropriétaires de la Résidence du Parc.",
-      "Ordre du jour: Bilan financier 2025, budget 2026, travaux majeurs,",
-      "élection des administrateurs."
-    ].join("\n"),
-    scheduled_date: "2026-04-15",
-    start_time: "19:00",
-    end_time: "21:30",
-    location: "Salle communautaire, rez-de-chaussée",
-    is_virtual: true,
-    meeting_link: "https://zoom.us/j/123456789",
-    status: "scheduled",
-    agenda: [
-      "1. Ouverture de l'assemblée et constatation du quorum",
-      "2. Adoption de l'ordre du jour",
-      "3. Lecture et adoption du procès-verbal de l'AGA 2025",
-      "4. Rapport du conseil d'administration",
-      "5. Rapport financier de l'exercice 2025",
-      "6. Adoption du budget 2026",
-      "7. Cotisation spéciale - Remplacement de la toiture",
-      "8. Élection des administrateurs",
-      "9. Questions diverses",
-      "10. Levée de l'assemblée"
-    ].join("\n"),
-    minutes: null,
-    minutes_approved: false,
-    created_by: null,
-    created_at: "2026-02-01T10:00:00-05:00",
-    updated_at: "2026-02-20T14:00:00-05:00"
-  },
-  {
-    id: "meeting-002",
-    building_id: "building-001",
-    title: "Réunion du conseil d'administration - Février 2026",
-    meeting_type: "board",
-    description: "Réunion mensuelle du conseil d'administration.",
-    scheduled_date: "2026-02-18",
-    start_time: "18:30",
-    end_time: "20:00",
-    location: "Bureau du gestionnaire, local B-01",
-    is_virtual: false,
-    meeting_link: null,
-    status: "completed",
-    agenda: [
-      "1. Adoption de l'ordre du jour",
-      "2. Suivi des travaux de plomberie",
-      "3. État des comptes à recevoir",
-      "4. Préparation de l'AGA 2026",
-      "5. Prochaine réunion"
-    ].join("\n"),
-    minutes: [
-      "Procès-verbal de la réunion du CA du 18 février 2026.",
-      "Présents: M. Dupont (président), Mme Tremblay (secrétaire), M. Roy (trésorier).",
-      "",
-      "1. L'ordre du jour est adopté à l'unanimité.",
-      "2. Les travaux de plomberie au 3e étage sont terminés.",
-      "3. Deux unités ont des frais en retard, des avis seront envoyés.",
-      "4. L'AGA est prévue pour le 15 avril 2026.",
-      "5. La prochaine réunion est fixée au 18 mars 2026."
-    ].join("\n"),
-    minutes_approved: true,
-    created_by: null,
-    created_at: "2026-02-05T09:00:00-05:00",
-    updated_at: "2026-02-22T16:00:00-05:00"
-  }
-];
-
-const demoAttendees: MeetingAttendee[] = [
-  {
-    id: "att-001",
-    meeting_id: "meeting-002",
-    user_id: null,
-    attendee_name: "Marc Dupont",
-    attendee_email: "marc.dupont@email.com",
-    attendee_type: "board_member",
-    attendance_status: "confirmed",
-    is_present: true,
-    proxy_for: null,
-    created_at: "2026-02-10T10:00:00-05:00"
-  },
-  {
-    id: "att-002",
-    meeting_id: "meeting-002",
-    user_id: null,
-    attendee_name: "Sophie Tremblay",
-    attendee_email: "sophie.tremblay@email.com",
-    attendee_type: "board_member",
-    attendance_status: "confirmed",
-    is_present: true,
-    proxy_for: null,
-    created_at: "2026-02-10T10:30:00-05:00"
-  },
-  {
-    id: "att-003",
-    meeting_id: "meeting-002",
-    user_id: null,
-    attendee_name: "Pierre Roy",
-    attendee_email: "pierre.roy@email.com",
-    attendee_type: "board_member",
-    attendance_status: "confirmed",
-    is_present: true,
-    proxy_for: null,
-    created_at: "2026-02-11T08:00:00-05:00"
-  }
-];
-
 export async function listMeetings(
   buildingId?: string,
   filters: MeetingFilters = {}
 ): Promise<Meeting[]> {
   if (!isSupabaseConfigured) {
-    let filteredMeetings = [...demoMeetings];
-    if (buildingId) {
-      filteredMeetings = filteredMeetings.filter((meeting) => meeting.building_id === buildingId);
-    }
-    if (filters.status) {
-      filteredMeetings = filteredMeetings.filter((meeting) => meeting.status === filters.status);
-    }
-    if (filters.meetingType) {
-      filteredMeetings = filteredMeetings.filter((meeting) => meeting.meeting_type === filters.meetingType);
-    }
-    if (filters.upcoming) {
-      const today = new Date().toISOString().slice(0, 10);
-      filteredMeetings = filteredMeetings.filter((meeting) => meeting.scheduled_date >= today);
-    }
-    return filteredMeetings;
+    requireLiveData("Listing meetings");
   }
 
   let query = supabase.from("meetings").select("*").order("scheduled_date", {
@@ -182,7 +57,7 @@ export async function listMeetings(
 
 export async function getMeeting(id: string): Promise<Meeting | null> {
   if (!isSupabaseConfigured) {
-    return demoMeetings.find((m) => m.id === id) ?? null;
+    requireLiveData("Fetching a meeting");
   }
 
   const { data, error } = await supabase
@@ -200,7 +75,7 @@ export async function listMeetingAttendees(
   meetingId: string
 ): Promise<MeetingAttendee[]> {
   if (!isSupabaseConfigured) {
-    return demoAttendees.filter((a) => a.meeting_id === meetingId);
+    requireLiveData("Listing meeting attendees");
   }
 
   const { data, error } = await supabase
@@ -219,20 +94,7 @@ export async function registerAttendance(
   payload: RegisterAttendancePayload
 ): Promise<MeetingAttendee> {
   if (!isSupabaseConfigured) {
-    const attendee: MeetingAttendee = {
-      id: `att-demo-${crypto.randomUUID().slice(0, 8)}`,
-      meeting_id: meetingId,
-      user_id: null,
-      attendee_name: payload.attendee_name,
-      attendee_email: payload.attendee_email ?? null,
-      attendee_type: payload.attendee_type ?? "co_owner",
-      attendance_status: payload.attendance_status ?? "confirmed",
-      is_present: false,
-      proxy_for: payload.proxy_for ?? null,
-      created_at: new Date().toISOString()
-    };
-    demoAttendees.push(attendee);
-    return attendee;
+    requireLiveData("Registering meeting attendance");
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -4,7 +4,7 @@
  */
 
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
-import { uploadFile } from "./storageService";
+import { createSignedUrl, uploadFile } from "./storageService";
 
 export interface GrievanceAttachment {
   id: string;
@@ -16,15 +16,38 @@ export interface GrievanceAttachment {
   created_at: string;
 }
 
+const GRIEVANCE_ATTACHMENT_COLUMNS = [
+  "id",
+  "grievance_id",
+  "file_name",
+  "file_url",
+  "file_size",
+  "mime_type",
+  "created_at"
+].join(", ");
+
+async function hydrateGrievanceAttachment(
+  attachment: GrievanceAttachment
+): Promise<GrievanceAttachment> {
+  if (!isSupabaseConfigured || !attachment.file_url || /^https?:\/\//.test(attachment.file_url)) {
+    return attachment;
+  }
+
+  return {
+    ...attachment,
+    file_url: await createSignedUrl("grievance-attachments", attachment.file_url)
+  };
+}
+
 export async function listGrievanceAttachments(grievanceId: string): Promise<GrievanceAttachment[]> {
   if (!isSupabaseConfigured) return [];
   const { data, error } = await supabase
     .from("grievance_attachments")
-    .select("*")
+    .select(GRIEVANCE_ATTACHMENT_COLUMNS)
     .eq("grievance_id", grievanceId)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as GrievanceAttachment[];
+  return Promise.all(((data ?? []) as GrievanceAttachment[]).map(hydrateGrievanceAttachment));
 }
 
 export async function addGrievanceAttachment(
@@ -32,7 +55,7 @@ export async function addGrievanceAttachment(
   file: File
 ): Promise<GrievanceAttachment> {
   const path = `${grievanceId}/${crypto.randomUUID()}-${file.name}`;
-  const { url } = await uploadFile("grievance-attachments", path, file);
+  const { path: storedPath, signedUrl } = await uploadFile("grievance-attachments", path, file);
 
   if (!isSupabaseConfigured) {
     // Demo mode: attachment URLs not persisted; file names are in grievance description
@@ -40,7 +63,7 @@ export async function addGrievanceAttachment(
       id: `att-${crypto.randomUUID()}`,
       grievance_id: grievanceId,
       file_name: file.name,
-      file_url: url,
+      file_url: signedUrl,
       file_size: file.size,
       mime_type: file.type,
       created_at: new Date().toISOString()
@@ -52,12 +75,12 @@ export async function addGrievanceAttachment(
     .insert({
       grievance_id: grievanceId,
       file_name: file.name,
-      file_url: url,
+      file_url: storedPath,
       file_size: file.size,
       mime_type: file.type || null
     } as never)
-    .select("*")
+    .select(GRIEVANCE_ATTACHMENT_COLUMNS)
     .single();
   if (error) throw error;
-  return data as GrievanceAttachment;
+  return hydrateGrievanceAttachment(data as GrievanceAttachment);
 }

@@ -1,34 +1,11 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 import type { WorkOrder } from "../types/supabase";
-
-const demoWorkOrders: WorkOrder[] = [
-  {
-    id: "wo-001",
-    building_id: "building-001",
-    unit_id: "unit-001",
-    related_request_id: "REQ-2026-001",
-    type: "repair",
-    category: "plumbing",
-    priority: "high",
-    status: "in_progress",
-    title: "Réparation fuite - Unité 302",
-    description: "Réparation de la fuite sous le lavabo.",
-    estimated_cost: 350,
-    actual_cost: null,
-    vendor_id: null,
-    scheduled_date: "2026-03-05",
-    completed_date: null,
-    warranty_expiry: null,
-    created_by: "manager-001",
-    created_at: "2026-02-26T10:00:00-05:00",
-    updated_at: "2026-02-26T10:00:00-05:00"
-  }
-];
 
 export async function getWorkOrder(id: string): Promise<WorkOrder | null> {
   if (!isSupabaseConfigured) {
-    return demoWorkOrders.find((w) => w.id === id) ?? null;
+    requireLiveData("Fetching a work order");
   }
 
   const { data, error } = await supabase
@@ -42,7 +19,7 @@ export async function getWorkOrder(id: string): Promise<WorkOrder | null> {
 
 export async function listWorkOrdersByUnit(unitId: string): Promise<WorkOrder[]> {
   if (!isSupabaseConfigured) {
-    return demoWorkOrders.filter((w) => w.unit_id === unitId);
+    requireLiveData("Listing work orders by unit");
   }
 
   const { data, error } = await supabase
@@ -60,7 +37,7 @@ export async function listWorkOrdersByUnit(unitId: string): Promise<WorkOrder[]>
 export async function listWorkOrdersByUnits(unitIds: string[]): Promise<WorkOrder[]> {
   if (!unitIds.length) return [];
   if (!isSupabaseConfigured) {
-    return demoWorkOrders.filter((w) => w.unit_id && unitIds.includes(w.unit_id));
+    requireLiveData("Listing work orders by units");
   }
 
   const { data, error } = await supabase

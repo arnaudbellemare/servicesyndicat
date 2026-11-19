@@ -4,6 +4,7 @@
  */
 
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 
 export interface GrievanceTask {
   id: string;
@@ -15,11 +16,9 @@ export interface GrievanceTask {
   updated_at: string;
 }
 
-const demoTasks: GrievanceTask[] = [];
-
 export async function listGrievanceTasks(grievanceId: string): Promise<GrievanceTask[]> {
   if (!isSupabaseConfigured) {
-    return demoTasks.filter((t) => t.grievance_id === grievanceId);
+    requireLiveData("Listing grievance tasks");
   }
   const { data, error } = await supabase
     .from("grievance_tasks")
@@ -36,17 +35,7 @@ export async function createGrievanceTask(
   label: string
 ): Promise<GrievanceTask> {
   if (!isSupabaseConfigured) {
-    const task: GrievanceTask = {
-      id: `task-${crypto.randomUUID()}`,
-      grievance_id: grievanceId,
-      label,
-      done: false,
-      sort_order: 0,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    demoTasks.push(task);
-    return task;
+    requireLiveData("Creating a grievance task");
   }
   const { data, error } = await supabase
     .from("grievance_tasks")
@@ -62,10 +51,7 @@ export async function updateGrievanceTask(
   patch: { done?: boolean; label?: string }
 ): Promise<GrievanceTask> {
   if (!isSupabaseConfigured) {
-    const idx = demoTasks.findIndex((t) => t.id === taskId);
-    if (idx === -1) throw new Error("Task not found");
-    demoTasks[idx] = { ...demoTasks[idx], ...patch, updated_at: new Date().toISOString() };
-    return demoTasks[idx];
+    requireLiveData("Updating a grievance task");
   }
   const { data, error } = await supabase
     .from("grievance_tasks")
@@ -79,9 +65,7 @@ export async function updateGrievanceTask(
 
 export async function deleteGrievanceTask(taskId: string): Promise<void> {
   if (!isSupabaseConfigured) {
-    const idx = demoTasks.findIndex((t) => t.id === taskId);
-    if (idx !== -1) demoTasks.splice(idx, 1);
-    return;
+    requireLiveData("Deleting a grievance task");
   }
   const { error } = await supabase.from("grievance_tasks").delete().eq("id", taskId);
   if (error) throw error;

@@ -35,43 +35,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const DEMO_USER_KEY = "demo-user";
-
-function getDemoUser(): { user: User; permissions: UserPermissions } | null {
-  const demoData = localStorage.getItem(DEMO_USER_KEY);
-  if (!demoData) return null;
-  
-  try {
-    const parsed = JSON.parse(demoData);
-    const roles = parsed.roles || ["co_owner"];
-    
-    const mockUser = {
-      id: "demo-user-id",
-      aud: "authenticated",
-      email: parsed.email || "demo@user.com",
-      user_metadata: { full_name: parsed.name || "Demo User" },
-      app_metadata: {
-        roles: roles,
-        managed_buildings: [],
-        owned_units: ["unit-001"],
-        rented_units: [],
-      },
-      created_at: new Date().toISOString(),
-    } as unknown as User;
-
-    const permissions: UserPermissions = {
-      roles: roles,
-      managedBuildings: [],
-      ownedUnits: ["unit-001"],
-      rentedUnits: [],
-    };
-
-    return { user: mockUser, permissions };
-  } catch {
-    return null;
-  }
-}
-
 function extractPermissions(user: User | null): UserPermissions | null {
   if (!user) return null;
   
@@ -91,16 +54,6 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for demo user first
-    const demoUser = getDemoUser();
-    if (demoUser) {
-      setUser(demoUser.user);
-      setPermissions(demoUser.permissions);
-      setIsLoading(false);
-      return;
-    }
-
-    // Real Supabase auth
     if (!isSupabaseConfigured) {
       setIsLoading(false);
       return;
@@ -133,14 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
   const signIn = async (email: string, password: string, rememberMe = true) => {
     setRememberMe(rememberMe);
     if (!isSupabaseConfigured) {
-      // Demo mode - just set localStorage
-      localStorage.setItem(DEMO_USER_KEY, JSON.stringify({
-        email: email || "demo@user.com",
-        roles: ["co_owner"],
-        name: "Demo User"
-      }));
-      window.location.reload();
-      return { error: null };
+      return { error: new Error("Live Supabase configuration is required to sign in.") };
     }
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -151,9 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }): JSX.Element
   };
 
   const signOut = async () => {
-    // Always clear demo user
-    localStorage.removeItem(DEMO_USER_KEY);
-    
     if (isSupabaseConfigured) {
       await supabase.auth.signOut();
     } else {

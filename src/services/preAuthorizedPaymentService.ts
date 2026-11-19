@@ -1,17 +1,28 @@
 /**
  * Pre-Authorized Payment (PAD / Prélèvement Préautorisé) Service
  * Handles setup of automatic condo fee debits from co-owner bank accounts.
- * Bank details are sent to VITE_PAD_API_URL for tokenization - we never store raw account numbers.
+ * Bank details are sent to a controlled Edge Function for tokenization - we never store raw account numbers.
  */
 
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 
-const PAD_API_URL = import.meta.env.VITE_PAD_API_URL as string | undefined;
-export const isPadConfigured = Boolean(
-  PAD_API_URL &&
-  typeof PAD_API_URL === "string" &&
-  PAD_API_URL.startsWith("http")
-);
+const PPA_COLUMNS = [
+  "id",
+  "unit_id",
+  "co_owner_id",
+  "status",
+  "last_four",
+  "bank_name",
+  "institution_number",
+  "processor_token_id",
+  "void_cheque_path",
+  "signed_at",
+  "created_at",
+  "updated_at"
+].join(", ");
+
+export const isPadConfigured = isSupabaseConfigured;
 
 export type PPAStatus = "pending" | "active" | "failed" | "cancelled" | "expired";
 
@@ -39,16 +50,14 @@ export interface SetupPPAParams {
   voidChequeFile?: File;      // optional void cheque image
 }
 
-const demoPPA: PreAuthorizedPaymentMethod | null = null;
-
 export async function getPPAForUnit(unitId: string): Promise<PreAuthorizedPaymentMethod | null> {
   if (!isSupabaseConfigured) {
-    return demoPPA;
+    requireLiveData("Fetching a pre-authorized payment method");
   }
 
   const { data, error } = await supabase
     .from("pre_authorized_payment_methods")
-    .select("*")
+    .select(PPA_COLUMNS)
     .eq("unit_id", unitId)
     .maybeSingle();
 
@@ -57,56 +66,51 @@ export async function getPPAForUnit(unitId: string): Promise<PreAuthorizedPaymen
 }
 
 /**
- * Set up Pre-Authorized Payment. Sends bank info to PAD API for tokenization.
+ * Set up Pre-Authorized Payment. Sends bank info to a server-side function for tokenization.
  * API must return { tokenId, lastFour } - we then save to DB.
  */
 export async function setupPPA(params: SetupPPAParams): Promise<PreAuthorizedPaymentMethod> {
   if (!isPadConfigured) {
-    throw new Error("PAD_API_URL not configured. Pre-authorized payments are unavailable.");
+    throw new Error("PAD setup function not available. Pre-authorized payments are unavailable.");
   }
 
-  const formData = new FormData();
-  formData.append("unit_id", params.unitId);
-  formData.append("institution_number", params.institutionNumber);
-  formData.append("transit_number", params.transitNumber);
-  formData.append("account_number", params.accountNumber);
-  if (params.voidChequeFile) {
-    formData.append("void_cheque", params.voidChequeFile);
-  }
+  const base64VoidCheque = params.voidChequeFile
+    ? await params.voidChequeFile.arrayBuffer().then((buffer) =>
+        btoa(String.fromCharCode(...new Uint8Array(buffer)))
+      )
+    : undefined;
 
-  const apiUrl = PAD_API_URL!;
-  const response = await fetch(apiUrl, {
-    method: "POST",
-    body: formData
+  const { data: result, error: proxyError } = await supabase.functions.invoke<{
+    tokenId?: string;
+    lastFour?: string;
+    bankName?: string;
+    error?: string;
+  }>("portal-secure-proxy", {
+    body: {
+      action: "pad_setup",
+      payload: {
+        unit_id: params.unitId,
+        institution_number: params.institutionNumber,
+        transit_number: params.transitNumber,
+        account_number: params.accountNumber,
+        void_cheque_base64: base64VoidCheque,
+        void_cheque_filename: params.voidChequeFile?.name
+      }
+    }
   });
 
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(err?.message ?? "Failed to set up pre-authorized payment");
+  if (proxyError) {
+    throw new Error(proxyError.message);
   }
 
-  const result = await response.json();
+  if (!result) {
+    throw new Error("PAD setup returned no data");
+  }
+
   const { tokenId, lastFour, bankName } = result;
 
   if (!tokenId) {
     throw new Error("Invalid response from payment processor");
-  }
-
-  if (!isSupabaseConfigured) {
-    return {
-      id: `ppa-demo-${Date.now()}`,
-      unit_id: params.unitId,
-      co_owner_id: params.coOwnerId ?? null,
-      status: "active",
-      last_four: lastFour ?? "****",
-      bank_name: bankName ?? null,
-      institution_number: null,
-      processor_token_id: tokenId,
-      void_cheque_path: null,
-      signed_at: new Date().toISOString(),
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
   }
 
   const row = {
@@ -124,7 +128,7 @@ export async function setupPPA(params: SetupPPAParams): Promise<PreAuthorizedPay
   const { data, error } = await (supabase as any)
     .from("pre_authorized_payment_methods")
     .upsert(row, { onConflict: "unit_id" })
-    .select()
+    .select(PPA_COLUMNS)
     .single();
 
   if (error) throw error;
@@ -132,7 +136,9 @@ export async function setupPPA(params: SetupPPAParams): Promise<PreAuthorizedPay
 }
 
 export async function cancelPPA(unitId: string): Promise<void> {
-  if (!isSupabaseConfigured) return;
+  if (!isSupabaseConfigured) {
+    requireLiveData("Cancelling a pre-authorized payment method");
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (supabase as any)

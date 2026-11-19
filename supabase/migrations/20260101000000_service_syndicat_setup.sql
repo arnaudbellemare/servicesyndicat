@@ -107,9 +107,12 @@ CREATE POLICY "Co-owners read own requests"
 -- ============================================
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES
-  ('tenant-documents', 'tenant-documents', true, 5242880, ARRAY['application/pdf', 'image/jpeg', 'image/png']),
-  ('grievance-attachments', 'grievance-attachments', true, 5242880, ARRAY['application/pdf', 'image/jpeg', 'image/png'])
-ON CONFLICT (id) DO NOTHING;
+  ('tenant-documents', 'tenant-documents', false, 5242880, ARRAY['application/pdf', 'image/jpeg', 'image/png']),
+  ('grievance-attachments', 'grievance-attachments', false, 5242880, ARRAY['application/pdf', 'image/jpeg', 'image/png'])
+ON CONFLICT (id) DO UPDATE SET
+  public = EXCLUDED.public,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 -- Storage policies: authenticated users can upload to their own paths
 CREATE POLICY "Authenticated upload tenant-documents"
@@ -117,9 +120,10 @@ CREATE POLICY "Authenticated upload tenant-documents"
   TO authenticated
   WITH CHECK (bucket_id = 'tenant-documents');
 
-CREATE POLICY "Public read tenant-documents"
+DROP POLICY IF EXISTS "Public read tenant-documents" ON storage.objects;
+CREATE POLICY "Signed read tenant-documents"
   ON storage.objects FOR SELECT
-  TO public
+  TO authenticated
   USING (bucket_id = 'tenant-documents');
 
 CREATE POLICY "Authenticated upload grievance-attachments"
@@ -127,7 +131,8 @@ CREATE POLICY "Authenticated upload grievance-attachments"
   TO authenticated
   WITH CHECK (bucket_id = 'grievance-attachments');
 
-CREATE POLICY "Public read grievance-attachments"
+DROP POLICY IF EXISTS "Public read grievance-attachments" ON storage.objects;
+CREATE POLICY "Signed read grievance-attachments"
   ON storage.objects FOR SELECT
-  TO public
+  TO authenticated
   USING (bucket_id = 'grievance-attachments');

@@ -4,6 +4,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 
 export interface ContingencyStudy {
   id: string;
@@ -17,27 +18,11 @@ export interface ContingencyStudy {
   created_at: string;
 }
 
-const demoStudies: ContingencyStudy[] = [
-  {
-    id: "1",
-    building_id: "1",
-    study_date: "2024-06-15",
-    firm_name: "Groupe Conseil Bâtiment",
-    summary: "Travaux majeurs prévus sur 15 ans. Toiture à refaire en 2027.",
-    recommended_funding: 25000,
-    study_valid_until: "2029-06-15",
-    status: "active",
-    created_at: new Date().toISOString()
-  }
-];
-
 export async function listBoardContingencyStudies(
   buildingIds: string[]
 ): Promise<ContingencyStudy[]> {
   if (!isSupabaseConfigured) {
-    return demoStudies
-      .filter((s) => buildingIds.includes(s.building_id))
-      .sort((a, b) => b.study_date.localeCompare(a.study_date));
+    requireLiveData("Listing board contingency studies");
   }
 
   if (buildingIds.length === 0) return [];

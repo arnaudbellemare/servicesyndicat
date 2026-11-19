@@ -1,10 +1,9 @@
 /**
- * Payment Service - creates payment links for condo fees and paid services.
- * When VITE_PAYMENT_API_URL is set, calls the API to create a Square/Stripe link.
- * When not configured, returns null (UI shows bank transfer/cheque instructions).
+ * Payment Service - creates payment links through a controlled Edge Function.
+ * When the function/backend is not configured, returns null.
  */
 
-import { isPaymentConfigured, paymentApiUrl } from "../lib/paymentConfig";
+import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 export interface CreatePaymentLinkParams {
   feeId?: string;
@@ -27,23 +26,25 @@ export async function createCondoFeePaymentLink(
   amount: number,
   description?: string
 ): Promise<CreatePaymentLinkResult> {
-  if (!isPaymentConfigured) return null;
+  if (!isSupabaseConfigured) return null;
 
   try {
-    const response = await fetch(paymentApiUrl!, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "condo_fee",
-        feeId,
-        amount,
-        currency: "CAD",
-        description: description ?? `Condo fee ${feeId}`
-      })
+    const { data, error } = await supabase.functions.invoke<{
+      url?: string;
+      expiresAt?: string;
+    }>("portal-secure-proxy", {
+      body: {
+        action: "payment_link",
+        payload: {
+          type: "condo_fee",
+          feeId,
+          amount,
+          currency: "CAD",
+          description: description ?? `Condo fee ${feeId}`
+        }
+      }
     });
-
-    if (!response.ok) return null;
-    const data = await response.json();
+    if (error || !data) return null;
     return data.url ? { url: data.url, expiresAt: data.expiresAt } : null;
   } catch {
     return null;
@@ -58,23 +59,25 @@ export async function createUnitChargePaymentLink(
   amount: number,
   description?: string
 ): Promise<CreatePaymentLinkResult> {
-  if (!isPaymentConfigured) return null;
+  if (!isSupabaseConfigured) return null;
 
   try {
-    const response = await fetch(paymentApiUrl!, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "unit_charge",
-        chargeId,
-        amount,
-        currency: "CAD",
-        description: description ?? `Supplier charge ${chargeId}`
-      })
+    const { data, error } = await supabase.functions.invoke<{
+      url?: string;
+      expiresAt?: string;
+    }>("portal-secure-proxy", {
+      body: {
+        action: "payment_link",
+        payload: {
+          type: "unit_charge",
+          chargeId,
+          amount,
+          currency: "CAD",
+          description: description ?? `Supplier charge ${chargeId}`
+        }
+      }
     });
-
-    if (!response.ok) return null;
-    const data = await response.json();
+    if (error || !data) return null;
     return data.url ? { url: data.url, expiresAt: data.expiresAt } : null;
   } catch {
     return null;
@@ -88,20 +91,22 @@ export async function createUnitChargePaymentLink(
 export async function createPaidServicePaymentLink(
   params: CreatePaymentLinkParams
 ): Promise<CreatePaymentLinkResult> {
-  if (!isPaymentConfigured) return null;
+  if (!isSupabaseConfigured) return null;
 
   try {
-    const response = await fetch(paymentApiUrl!, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "paid_service",
-        ...params
-      })
+    const { data, error } = await supabase.functions.invoke<{
+      url?: string;
+      expiresAt?: string;
+    }>("portal-secure-proxy", {
+      body: {
+        action: "payment_link",
+        payload: {
+          type: "paid_service",
+          ...params
+        }
+      }
     });
-
-    if (!response.ok) return null;
-    const data = await response.json();
+    if (error || !data) return null;
     return data.url ? { url: data.url, expiresAt: data.expiresAt } : null;
   } catch {
     return null;

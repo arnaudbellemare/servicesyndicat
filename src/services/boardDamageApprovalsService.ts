@@ -4,6 +4,7 @@
  */
 
 import { supabase, isSupabaseConfigured } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 
 export interface PendingQuotation {
   id: string;
@@ -17,25 +18,11 @@ export interface PendingQuotation {
   damage_description?: string;
 }
 
-const demoPending: PendingQuotation[] = [
-  {
-    id: "q1",
-    damage_file_id: "1",
-    vendor_name: "Plomberie Urgence",
-    amount: 4800,
-    description: "Réparation fuite sous-sol",
-    status: "pending",
-    submitted_at: new Date().toISOString(),
-    damage_claim_number: "SIN-2026-001",
-    damage_description: "Fuite d'eau sous-sol"
-  }
-];
-
 export async function listPendingQuotations(
   buildingIds: string[]
 ): Promise<PendingQuotation[]> {
   if (!isSupabaseConfigured) {
-    return demoPending.filter((q) => q.status === "pending");
+    requireLiveData("Listing pending damage quotations");
   }
   if (buildingIds.length === 0) return [];
 
@@ -89,9 +76,7 @@ export async function approveQuotation(
   approvedBy: string | null
 ): Promise<void> {
   if (!isSupabaseConfigured) {
-    const q = demoPending.find((p) => p.id === quotationId);
-    if (q) q.status = "approved";
-    return;
+    requireLiveData("Approving a damage quotation");
   }
   const { error } = await supabase
     .from("damage_file_quotations")
@@ -111,9 +96,7 @@ export async function rejectQuotation(
   reason: string | null
 ): Promise<void> {
   if (!isSupabaseConfigured) {
-    const q = demoPending.find((p) => p.id === quotationId);
-    if (q) q.status = "rejected";
-    return;
+    requireLiveData("Rejecting a damage quotation");
   }
   const { error } = await supabase
     .from("damage_file_quotations")

@@ -5,6 +5,7 @@
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 
 export interface BudgetSummary {
   id: string;
@@ -29,44 +30,9 @@ export interface BudgetUpdate {
   created_at: string;
 }
 
-const demoBudgetSummary: BudgetSummary = {
-  id: "budget-001",
-  building_id: "building-001",
-  fiscal_year: 2026,
-  total_budgeted: 245000,
-  total_actual: 48250,
-  last_updated: "2026-02-28",
-  source_meeting_id: "meeting-feb-2026"
-};
-
-const demoUpdates: BudgetUpdate[] = [
-  {
-    id: "update-001",
-    building_id: "building-001",
-    month: 2,
-    year: 2026,
-    summary_fr:
-      "Résumé financier du CA – Février 2026. Encaissements conformes, travaux de toiture en cours.",
-    summary_en:
-      "Board financial summary – February 2026. Collections on track, roofing work in progress.",
-    highlights_fr: [
-      "Cotisations : 98 % encaissées",
-      "Fonds de prévoyance : versement mensuel effectué",
-      "Projet toiture : 40 % complété"
-    ],
-    highlights_en: [
-      "Fees: 98% collected",
-      "Reserve fund: monthly contribution made",
-      "Roofing project: 40% complete"
-    ],
-    meeting_date: "2026-02-15",
-    created_at: "2026-02-16T10:00:00-05:00"
-  }
-];
-
 export async function getBudgetSummary(buildingId: string): Promise<BudgetSummary | null> {
   if (!isSupabaseConfigured) {
-    return demoBudgetSummary.building_id === buildingId ? demoBudgetSummary : null;
+    requireLiveData("Fetching a budget summary");
   }
 
   const { data, error } = await supabase
@@ -83,7 +49,7 @@ export async function getBudgetSummary(buildingId: string): Promise<BudgetSummar
 
 export async function listBudgetUpdates(buildingId: string): Promise<BudgetUpdate[]> {
   if (!isSupabaseConfigured) {
-    return demoUpdates.filter((u) => u.building_id === buildingId);
+    requireLiveData("Listing budget updates");
   }
 
   const { data, error } = await supabase

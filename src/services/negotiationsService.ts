@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 import type {
   Negotiation,
   NegotiationProposal,
@@ -21,82 +22,9 @@ export interface NegotiationFilters {
   search?: string;
 }
 
-const demoNegotiations: Negotiation[] = [
-  {
-    id: "NEG-2026-001",
-    title: "Renouvellement convention collective 2026-2029",
-    description: "Négociation du renouvellement de la convention collective pour les 3 prochaines années.",
-    status: "in_progress",
-    employer_name: "Manufacture ABC",
-    sector: "Industrie manufacturière",
-    start_date: "2026-01-15",
-    end_date: null,
-    next_meeting_date: "2026-03-01",
-    chief_negotiator: "Pierre Dubois",
-    negotiation_team: ["Marie Lefebvre", "Jean Tremblay"],
-    created_by: null,
-    created_at: "2026-01-10T09:00:00-05:00",
-    updated_at: "2026-02-20T14:30:00-05:00"
-  },
-  {
-    id: "NEG-2026-002",
-    title: "Révision des avantages sociaux",
-    description: "Négociation spécifique sur les avantages sociaux et la couverture d'assurance.",
-    status: "preparation",
-    employer_name: "Services financiers XYZ",
-    sector: "Services financiers",
-    start_date: null,
-    end_date: null,
-    next_meeting_date: "2026-03-15",
-    chief_negotiator: "Sylvie Martin",
-    negotiation_team: ["Luc Bergeron"],
-    created_by: null,
-    created_at: "2026-02-01T10:00:00-05:00",
-    updated_at: "2026-02-01T10:00:00-05:00"
-  }
-];
-
-const demoProposals: NegotiationProposal[] = [
-  {
-    id: "PROP-001",
-    negotiation_id: "NEG-2026-001",
-    category: "wages",
-    description: "Augmentation salariale de 3% par année sur 3 ans",
-    union_position: "Demande initiale: 4% par année",
-    employer_response: "Offre initiale: 2% par année",
-    status: "under_discussion",
-    created_at: "2026-01-20T11:00:00-05:00",
-    updated_at: "2026-02-15T16:00:00-05:00"
-  },
-  {
-    id: "PROP-002",
-    negotiation_id: "NEG-2026-001",
-    category: "working_hours",
-    description: "Flexibilité des horaires de travail",
-    union_position: "Demande de flexibilité pour les parents",
-    employer_response: null,
-    status: "proposed",
-    created_at: "2026-02-01T09:00:00-05:00",
-    updated_at: "2026-02-01T09:00:00-05:00"
-  }
-];
-
 export async function listNegotiations(filters: NegotiationFilters = {}): Promise<Negotiation[]> {
   if (!isSupabaseConfigured) {
-    let filteredNegotiations = [...demoNegotiations];
-    if (filters.status) {
-      filteredNegotiations = filteredNegotiations.filter((n) => n.status === filters.status);
-    }
-    if (filters.search) {
-      const needle = filters.search.toLowerCase();
-      filteredNegotiations = filteredNegotiations.filter(
-        (n) =>
-          n.title.toLowerCase().includes(needle) ||
-          n.employer_name.toLowerCase().includes(needle) ||
-          n.sector?.toLowerCase().includes(needle)
-      );
-    }
-    return filteredNegotiations;
+    requireLiveData("Listing negotiations");
   }
 
   let query = supabase.from("negotiations").select("*").order("created_at", {
@@ -121,7 +49,7 @@ export async function listNegotiations(filters: NegotiationFilters = {}): Promis
 
 export async function getNegotiationById(negotiationId: string): Promise<Negotiation | null> {
   if (!isSupabaseConfigured) {
-    return demoNegotiations.find((n) => n.id === negotiationId) ?? null;
+    requireLiveData("Fetching a negotiation");
   }
 
   const { data, error } = await supabase
@@ -137,24 +65,7 @@ export async function getNegotiationById(negotiationId: string): Promise<Negotia
 
 export async function createNegotiation(payload: CreateNegotiationPayload): Promise<Negotiation> {
   if (!isSupabaseConfigured) {
-    const demoNegotiation: Negotiation = {
-      id: `NEG-DEMO-${crypto.randomUUID().slice(0, 8)}`,
-      title: payload.title,
-      description: payload.description ?? null,
-      status: "preparation",
-      employer_name: payload.employer_name,
-      sector: payload.sector ?? null,
-      start_date: payload.start_date ?? null,
-      end_date: null,
-      next_meeting_date: null,
-      chief_negotiator: payload.chief_negotiator ?? null,
-      negotiation_team: payload.negotiation_team ?? null,
-      created_by: null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    demoNegotiations.unshift(demoNegotiation);
-    return demoNegotiation;
+    requireLiveData("Creating a negotiation");
   }
 
   const { data, error } = await supabase
@@ -182,17 +93,7 @@ export async function updateNegotiation(
   patch: Partial<Negotiation>
 ): Promise<Negotiation> {
   if (!isSupabaseConfigured) {
-    const index = demoNegotiations.findIndex((n) => n.id === negotiationId);
-    if (index < 0) {
-      throw new Error("Negotiation not found");
-    }
-    const updated: Negotiation = {
-      ...demoNegotiations[index],
-      ...patch,
-      updated_at: new Date().toISOString()
-    };
-    demoNegotiations[index] = updated;
-    return updated;
+    requireLiveData("Updating a negotiation");
   }
 
   const { data, error } = await supabase
@@ -209,7 +110,7 @@ export async function updateNegotiation(
 
 export async function listNegotiationProposals(negotiationId: string): Promise<NegotiationProposal[]> {
   if (!isSupabaseConfigured) {
-    return demoProposals.filter((p) => p.negotiation_id === negotiationId);
+    requireLiveData("Listing negotiation proposals");
   }
 
   const { data, error } = await supabase
@@ -228,19 +129,7 @@ export async function createNegotiationProposal(
   payload: Omit<Inserts<"negotiation_proposals">, "negotiation_id">
 ): Promise<NegotiationProposal> {
   if (!isSupabaseConfigured) {
-    const proposal: NegotiationProposal = {
-      id: `PROP-DEMO-${crypto.randomUUID().slice(0, 8)}`,
-      negotiation_id: negotiationId,
-      category: payload.category ?? "other",
-      description: payload.description,
-      union_position: payload.union_position ?? null,
-      employer_response: payload.employer_response ?? null,
-      status: payload.status ?? "proposed",
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-    demoProposals.push(proposal);
-    return proposal;
+    requireLiveData("Creating a negotiation proposal");
   }
 
   const { data, error } = await supabase
@@ -266,17 +155,7 @@ export async function updateProposalStatus(
   status: ProposalStatus
 ): Promise<NegotiationProposal> {
   if (!isSupabaseConfigured) {
-    const index = demoProposals.findIndex((p) => p.id === proposalId);
-    if (index < 0) {
-      throw new Error("Proposal not found");
-    }
-    const updated: NegotiationProposal = {
-      ...demoProposals[index],
-      status,
-      updated_at: new Date().toISOString()
-    };
-    demoProposals[index] = updated;
-    return updated;
+    requireLiveData("Updating a negotiation proposal");
   }
 
   const { data, error } = await supabase

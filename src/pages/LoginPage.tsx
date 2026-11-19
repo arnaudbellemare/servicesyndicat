@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useSearchParams, Navigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { useLocale } from "../i18n/LocaleProvider";
-import { isSupabaseConfigured } from "../lib/supabaseClient";
+import { isDemoMode, isSupabaseConfigured } from "../lib/supabaseClient";
 import { Building2, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { PORTAL_URLS, USER_PORTAL_ROLES } from "../lib/constants";
 import "./LoginPage.css";
@@ -12,7 +12,7 @@ export function LoginPage(): JSX.Element | null {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { user, signIn, permissions, hasAnyRole } = useAuth();
-  const isDemoMode = !isSupabaseConfigured;
+  const isConfigMissing = !isSupabaseConfigured;
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,15 +40,9 @@ export function LoginPage(): JSX.Element | null {
     const { error } = await signIn(email, password, rememberMe);
     
     if (error) {
-      setError(t("Email ou mot de passe incorrect", "Invalid email or password"));
+      setError(error.message || t("Email ou mot de passe incorrect", "Invalid email or password"));
       setIsSubmitting(false);
     }
-  };
-
-  const handleDemoConnect = async () => {
-    setIsSubmitting(true);
-    await signIn("demo@user.com", "password");
-    // signIn will handle the demo login and page will redirect via the user check above
   };
 
   return (
@@ -60,7 +54,7 @@ export function LoginPage(): JSX.Element | null {
           </div>
           <h1>Service Syndicat</h1>
           <p>{t("Portail des copropriétaires", "Co-owner Portal")}</p>
-          {isDemoMode && <span className="demo-pill">DEMO MODE</span>}
+          {isDemoMode && <span className="demo-pill">DEV DEMO</span>}
         </div>
 
         <div className="login-card">
@@ -70,23 +64,14 @@ export function LoginPage(): JSX.Element | null {
             </div>
           )}
 
-          {isDemoMode ? (
+          {isConfigMissing ? (
             <div className="demo-login">
               <p className="demo-text">
-                {t("Mode développement actif. Cliquez ci-dessous pour continuer.", 
-                   "Development mode active. Click below to continue.")}
+                {t(
+                  "Configuration Supabase requise. Les comptes de démonstration et les données simulées ont été désactivés pour valider le portail avec de vraies données.",
+                  "Supabase configuration is required. Demo accounts and simulated data have been disabled so the portal is validated against real data."
+                )}
               </p>
-              <button 
-                className="btn btn-primary btn-lg demo-connect-btn"
-                onClick={handleDemoConnect}
-                disabled={isSubmitting}
-              >
-                {t("Continuer", "Continue")}
-              </button>
-              <div className="demo-accounts-hint">
-                <span>{t("Rôles disponibles:", "Available roles:")}</span>
-                <code>co_owner, tenant, board_member</code>
-              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="login-form">
@@ -171,7 +156,7 @@ export function LoginPage(): JSX.Element | null {
         </div>
 
         <div className="login-footer">
-          {!isDemoMode && (
+          {!isConfigMissing && (
             <p className="access-note">{t("Accès réservé aux copropriétaires et locataires", "Co-owner and tenant access only")}</p>
           )}
           

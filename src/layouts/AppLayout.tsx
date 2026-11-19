@@ -5,7 +5,7 @@ import { LogOut, Sun, Moon } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { RoleSwitcherCompact } from "../components/RoleSwitcher";
 import { NotificationBell } from "../components/NotificationBell";
-import { isSupabaseConfigured } from "../lib/supabaseClient";
+import { isDemoMode } from "../lib/supabaseClient";
 import { BottomNav } from "../components/BottomNav";
 import { useLocale } from "../i18n/LocaleProvider";
 
@@ -23,8 +23,6 @@ export function AppLayout(): JSX.Element {
   const { user, permissions, signOut } = useAuth();
   const { language, setLanguage, t } = useLocale();
   const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
-  const isDemoMode = !isSupabaseConfigured || localStorage.getItem("demo-user");
-
   const displayName =
     (user?.user_metadata?.full_name as string | undefined) ??
     user?.email?.split("@")[0] ??

@@ -1,5 +1,6 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { requireLiveData } from "../lib/realData";
 import type { CondoFee, FeeStatus } from "../types/supabase";
 
 export interface CondoFeeFilters {
@@ -16,151 +17,12 @@ export interface CondoFeeSummary {
   countByStatus: Record<string, number>;
 }
 
-const demoCondoFees: CondoFee[] = [
-  {
-    id: "fee-001",
-    unit_id: "unit-001",
-    period_month: 1,
-    period_year: 2026,
-    base_amount: 285.0,
-    special_assessment_amount: 0,
-    penalty_amount: 0,
-    penalty_type: null,
-    penalty_reason: null,
-    penalty_tenant_related: false,
-    credit_amount: 0,
-    total_amount: 285.0,
-    amount_paid: 285.0,
-    balance: 0,
-    due_date: "2026-01-01",
-    status: "paid",
-    notes: null,
-    created_at: "2025-12-15T10:00:00-05:00",
-    updated_at: "2026-01-03T09:00:00-05:00"
-  },
-  {
-    id: "fee-002",
-    unit_id: "unit-001",
-    period_month: 2,
-    period_year: 2026,
-    base_amount: 285.0,
-    special_assessment_amount: 0,
-    penalty_amount: 0,
-    penalty_type: null,
-    penalty_reason: null,
-    penalty_tenant_related: false,
-    credit_amount: 0,
-    total_amount: 285.0,
-    amount_paid: 285.0,
-    balance: 0,
-    due_date: "2026-02-01",
-    status: "paid",
-    notes: null,
-    created_at: "2025-12-15T10:00:00-05:00",
-    updated_at: "2026-02-02T08:30:00-05:00"
-  },
-  {
-    id: "fee-003",
-    unit_id: "unit-001",
-    period_month: 3,
-    period_year: 2026,
-    base_amount: 285.0,
-    special_assessment_amount: 150.0,
-    penalty_amount: 0,
-    penalty_type: null,
-    penalty_reason: null,
-    penalty_tenant_related: false,
-    credit_amount: 0,
-    total_amount: 435.0,
-    amount_paid: 0,
-    balance: 435.0,
-    due_date: "2026-03-01",
-    status: "pending",
-    notes: "Cotisation spéciale - Remplacement de la toiture",
-    created_at: "2025-12-15T10:00:00-05:00",
-    updated_at: "2025-12-15T10:00:00-05:00"
-  },
-  {
-    id: "fee-004",
-    unit_id: "unit-001",
-    period_month: 4,
-    period_year: 2026,
-    base_amount: 285.0,
-    special_assessment_amount: 150.0,
-    penalty_amount: 0,
-    penalty_type: null,
-    penalty_reason: null,
-    penalty_tenant_related: false,
-    credit_amount: 0,
-    total_amount: 435.0,
-    amount_paid: 0,
-    balance: 435.0,
-    due_date: "2026-04-01",
-    status: "pending",
-    notes: "Cotisation spéciale - Remplacement de la toiture",
-    created_at: "2025-12-15T10:00:00-05:00",
-    updated_at: "2025-12-15T10:00:00-05:00"
-  },
-  {
-    id: "fee-005",
-    unit_id: "unit-001",
-    period_month: 5,
-    period_year: 2026,
-    base_amount: 285.0,
-    special_assessment_amount: 0,
-    penalty_amount: 0,
-    penalty_type: null,
-    penalty_reason: null,
-    penalty_tenant_related: false,
-    credit_amount: 0,
-    total_amount: 285.0,
-    amount_paid: 0,
-    balance: 285.0,
-    due_date: "2026-05-01",
-    status: "pending",
-    notes: null,
-    created_at: "2025-12-15T10:00:00-05:00",
-    updated_at: "2025-12-15T10:00:00-05:00"
-  },
-  {
-    id: "fee-006",
-    unit_id: "unit-001",
-    period_month: 6,
-    period_year: 2026,
-    base_amount: 285.0,
-    special_assessment_amount: 0,
-    penalty_amount: 28.5,
-    penalty_type: "late_fee",
-    penalty_reason: "Paiement reçu après la date d'échéance",
-    penalty_tenant_related: true,
-    credit_amount: 0,
-    total_amount: 313.5,
-    amount_paid: 100.0,
-    balance: 213.5,
-    due_date: "2025-06-01",
-    status: "overdue",
-    notes: "Report de l'année précédente - Pénalité appliquée",
-    created_at: "2025-05-15T10:00:00-04:00",
-    updated_at: "2026-01-15T09:00:00-05:00"
-  }
-];
-
 export async function listCondoFees(
   unitId?: string,
   filters: CondoFeeFilters = {}
 ): Promise<CondoFee[]> {
   if (!isSupabaseConfigured) {
-    let filteredFees = [...demoCondoFees];
-    if (unitId) {
-      filteredFees = filteredFees.filter((f) => f.unit_id === unitId);
-    }
-    if (filters.status) {
-      filteredFees = filteredFees.filter((f) => f.status === filters.status);
-    }
-    if (filters.periodYear) {
-      filteredFees = filteredFees.filter((f) => f.period_year === filters.periodYear);
-    }
-    return filteredFees;
+    requireLiveData("Condo fee listing");
   }
 
   let query = supabase.from("condo_fees").select("*").order("period_year", {
@@ -186,7 +48,7 @@ export async function listCondoFees(
 
 export async function getCondoFee(id: string): Promise<CondoFee | null> {
   if (!isSupabaseConfigured) {
-    return demoCondoFees.find((f) => f.id === id) ?? null;
+    requireLiveData("Condo fee lookup");
   }
 
   const { data, error } = await supabase
