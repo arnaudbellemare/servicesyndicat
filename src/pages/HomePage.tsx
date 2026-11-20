@@ -14,74 +14,74 @@ interface WorkflowTile {
 
 const workflowTiles: WorkflowTile[] = [
   {
-    key: "consultation",
-    labelFr: "Consultation",
-    labelEn: "Consultation",
-    descFr: "Demander de l'aide",
-    descEn: "Request help",
-    to: "/consultation",
+    key: "building",
+    labelFr: "Mon immeuble",
+    labelEn: "My Building",
+    descFr: "Infos et documents",
+    descEn: "Info & documents",
+    to: "/mon-immeuble",
     themeClass: "tile-forest",
-    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 40c-8.8 0-16-7.2-16-16S11.2 8 20 8s16 7.2 16 16-7.2 16-16 16z"/><path d="M20 16v8l6 6"/><path d="M36 36l8 8"/></svg>`
-  },
-  {
-    key: "grievance",
-    labelFr: "Plainte",
-    labelEn: "Grievance",
-    descFr: "Déposer une plainte",
-    descEn: "File a grievance",
-    to: "/plaintes",
-    themeClass: "tile-earth",
-    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4v40"/><path d="M4 24h40"/><path d="M12 12l24 24"/><path d="M36 12L12 36"/></svg>`
-  },
-  {
-    key: "negotiation",
-    labelFr: "Négociation",
-    labelEn: "Negotiation",
-    descFr: "Suivre les négociations",
-    descEn: "Track negotiations",
-    to: "/negociations",
-    themeClass: "tile-ocean",
     iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40V20l16-12 16 12v20"/><path d="M20 40V28h8v12"/><path d="M4 20h40"/></svg>`
   },
   {
-    key: "assembly",
-    labelFr: "Assemblée",
-    labelEn: "Assembly",
-    descFr: "Réunions et votes",
-    descEn: "Meetings and votes",
-    to: "/assemblees",
+    key: "unit",
+    labelFr: "Mon unité",
+    labelEn: "My Unit",
+    descFr: "Détails de ma propriété",
+    descEn: "My property details",
+    to: "/mon-unite",
+    themeClass: "tile-earth",
+    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="28" height="22" rx="2"/><path d="M4 20h40"/><path d="M16 42V30h16v12"/><circle cx="24" cy="14" r="6"/></svg>`
+  },
+  {
+    key: "requests",
+    labelFr: "Demandes",
+    labelEn: "Requests",
+    descFr: "Travaux et entretien",
+    descEn: "Work & maintenance",
+    to: "/demandes",
+    themeClass: "tile-ocean",
+    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6l8 8-22 22-10 2 2-10 22-22z"/><path d="M26 10l8 8"/></svg>`
+  },
+  {
+    key: "fees",
+    labelFr: "Charges",
+    labelEn: "Fees",
+    descFr: "Frais de copropriété",
+    descEn: "Condo fees",
+    to: "/charges",
     themeClass: "tile-sun",
-    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="20" r="8"/><path d="M8 44c0-8.8 7.2-16 16-16s16 7.2 16 16"/></svg>`
+    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="16"/><path d="M24 14v4"/><path d="M24 30v4"/><path d="M18 20h6a3 3 0 010 6h-4a3 3 0 000 6h6"/></svg>`
   },
   {
-    key: "dues",
-    labelFr: "Cotisations",
-    labelEn: "Dues",
-    descFr: "Gérer les paiements",
-    descEn: "Manage payments",
-    to: "/cotisations",
+    key: "meetings",
+    labelFr: "Assemblées",
+    labelEn: "Meetings",
+    descFr: "AGA et réunions",
+    descEn: "AGM & meetings",
+    to: "/assemblees",
     themeClass: "tile-deep",
-    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="16"/><path d="M24 16v16"/><path d="M20 20h4"/><path d="M20 28h4"/></svg>`
+    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="28" rx="3"/><path d="M6 18h36"/><path d="M16 6v8"/><path d="M32 6v8"/></svg>`
   },
   {
-    key: "tracking",
-    labelFr: "Suivi",
-    labelEn: "Tracking",
-    descFr: "Suivre vos demandes",
-    descEn: "Track your requests",
-    to: "/suivi",
+    key: "announcements",
+    labelFr: "Annonces",
+    labelEn: "Announcements",
+    descFr: "Nouvelles de l'immeuble",
+    descEn: "Building news",
+    to: "/annonces",
     themeClass: "tile-twilight",
-    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4v8"/><path d="M24 36v8"/><path d="M4 24h8"/><path d="M36 24h8"/><circle cx="24" cy="24" r="12"/></svg>`
+    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16l16-8 16 8v4L24 28 8 20v-4z"/><path d="M8 20v12l16 8 16-8V20"/><path d="M24 28v12"/></svg>`
   },
   {
-    key: "advanced",
-    labelFr: "Avancé",
-    labelEn: "Advanced",
-    descFr: "Campagnes et votes",
-    descEn: "Campaigns and voting",
-    to: "/avance",
+    key: "documents",
+    labelFr: "Documents",
+    labelEn: "Documents",
+    descFr: "Règlements et rapports",
+    descEn: "By-laws & reports",
+    to: "/documents",
     themeClass: "tile-forest",
-    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/><path d="M22 22v20"/><path d="M12 27v15"/><path d="M32 27l-10 5-10-5"/></svg>`
+    iconSvg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M28 6H12a2 2 0 00-2 2v32a2 2 0 002 2h24a2 2 0 002-2V18L28 6z"/><path d="M28 6v12h12"/><path d="M16 26h16"/><path d="M16 32h10"/></svg>`
   }
 ];
 

@@ -8,10 +8,10 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "Gestion Syndicat",
-        short_name: "Syndicat",
-        description: "Plateforme de gestion syndicale",
-        theme_color: "#2d6a4f",
+        name: "Gestion Copropriété",
+        short_name: "Copropriété",
+        description: "Portail copropriétaire – gestion de votre immeuble",
+        theme_color: "#1a56db",
         background_color: "#fafaf5",
         display: "standalone",
         icons: [
@@ -28,5 +28,8 @@ export default defineConfig({
         ]
       }
     })
-  ]
+  ],
+  server: {
+    port: 5173
+  }
 });

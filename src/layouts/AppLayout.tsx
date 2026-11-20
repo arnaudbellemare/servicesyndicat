@@ -8,7 +8,7 @@ import { Button } from "../components/ui/Button";
 import { UserGuideModal } from "../components/UserGuideModal";
 import { useLocale } from "../i18n/LocaleProvider";
 
-const THEME_STORAGE_KEY = "syndicat-theme";
+const THEME_STORAGE_KEY = "condo-theme";
 
 type ThemeMode = "light" | "dark";
 
@@ -41,23 +41,23 @@ export function AppLayout(): JSX.Element {
         <div className="crm-topbar-left">
           <Link to="/" className="brand">
             <span className="brand-mark">
-              <img 
-                src="/logo-syndicat.png" 
-                alt="Gestion Syndicat"
+              <img
+                src="/logo-condo.png"
+                alt="Gestion Copropriété"
                 onError={(e) => {
                   // Fallback to SVG if image fails
                   e.currentTarget.style.display = 'none';
                   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                   svg.setAttribute('viewBox', '0 0 40 40');
                   svg.setAttribute('fill', 'none');
-                  svg.innerHTML = '<rect width="40" height="40" rx="10" fill="#2d6a4f"/><path d="M10 20C10 14.4772 14.4772 10 20 10C25.5228 10 30 14.4772 30 20C30 25.5228 25.5228 30 20 30" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="4" fill="white"/>';
+                  svg.innerHTML = '<rect width="40" height="40" rx="10" fill="#1a56db"/><path d="M20 8L8 16v16h8v-8h8v8h8V16L20 8z" stroke="white" stroke-width="2" stroke-linejoin="round"/>';
                   e.currentTarget.parentElement?.appendChild(svg);
                 }}
               />
             </span>
             <div>
-              <h1>Gestion Syndicat</h1>
-              <p>{t("Portail syndical", "Union portal")}</p>
+              <h1>Gestion Copropriété</h1>
+              <p>{t("Portail copropriétaire", "Co-owner portal")}</p>
             </div>
           </Link>
           <nav className="topbar-nav" aria-label={t("Navigation principale", "Main navigation")}>
@@ -71,17 +71,6 @@ export function AppLayout(): JSX.Element {
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
               <span>{t("Accueil", "Home")}</span>
-            </NavLink>
-            <NavLink
-              to="/avance"
-              className={({ isActive }) => (isActive ? "home-link active" : "home-link")}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-              <span>{t("Avancé", "Advanced")}</span>
             </NavLink>
           </nav>
         </div>

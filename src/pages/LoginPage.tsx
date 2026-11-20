@@ -49,7 +49,7 @@ export function LoginPage(): JSX.Element {
           <div className="login-logo">
             <Building2 size={48} />
           </div>
-          <h1>Service Syndicat</h1>
+          <h1>Gestion Copropriété</h1>
           <p>{t("Portail des copropriétaires", "Co-owner Portal")}</p>
           {isDemoMode && <span className="demo-pill">DEMO MODE</span>}
         </div>

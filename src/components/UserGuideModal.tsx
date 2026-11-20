@@ -18,66 +18,66 @@ interface GuideStep {
 const guideSteps: GuideStep[] = [
   {
     key: "intro",
-    titleFr: "Bienvenue sur Gestion Syndicat",
-    titleEn: "Welcome to Gestion Syndicat",
+    titleFr: "Bienvenue sur Gestion Copropriété",
+    titleEn: "Welcome to Gestion Copropriété",
     contentFr:
-      "Cette plateforme vous permet de gérer toutes les activités syndicales: plaintes, négociations, assemblées et cotisations.",
+      "Ce portail vous permet de gérer toutes les activités de votre copropriété: demandes d'entretien, charges, assemblées, annonces et documents.",
     contentEn:
-      "This platform allows you to manage all union activities: grievances, negotiations, assemblies, and dues."
+      "This portal lets you manage all your condo activities: maintenance requests, fees, meetings, announcements, and documents."
   },
   {
-    key: "grievances",
-    titleFr: "Soumettre une plainte",
-    titleEn: "Submit a grievance",
+    key: "building",
+    titleFr: "Mon immeuble",
+    titleEn: "My building",
     contentFr:
-      "Utilisez la section Plaintes pour déposer une nouvelle plainte syndicale. Décrivez la situation et un délégué vous contactera rapidement.",
+      "Consultez les informations sur votre immeuble, les dernières annonces et les liens rapides vers les documents et assemblées.",
     contentEn:
-      "Use the Grievances section to file a new union grievance. Describe the situation and a delegate will contact you soon."
+      "View your building information, latest announcements, and quick links to documents and meetings."
   },
   {
-    key: "consultation",
-    titleFr: "Demander une consultation",
-    titleEn: "Request a consultation",
+    key: "unit",
+    titleFr: "Mon unité",
+    titleEn: "My unit",
     contentFr:
-      "La section Consultation vous permet de demander de l'aide pour toute question concernant vos droits ou votre contrat de travail.",
+      "Retrouvez les détails de votre unité (superficie, stationnement, quote-part), vos charges en cours et vos demandes actives.",
     contentEn:
-      "The Consultation section allows you to request help for any questions about your rights or employment contract."
+      "See your unit details (area, parking, share percentage), current fees, and active requests at a glance."
   },
   {
-    key: "negotiations",
-    titleFr: "Suivre les négociations",
-    titleEn: "Track negotiations",
+    key: "requests",
+    titleFr: "Demandes de maintenance",
+    titleEn: "Maintenance requests",
     contentFr:
-      "Consultez l'état des négociations collectives en cours et les propositions discutées avec l'employeur.",
+      "Soumettez et suivez vos demandes d'entretien ou de réparation. Choisissez la catégorie et la priorité, puis suivez l'avancement en temps réel.",
     contentEn:
-      "Check the status of ongoing collective bargaining and proposals being discussed with the employer."
+      "Submit and track maintenance or repair requests. Choose the category and priority, then follow progress in real time."
   },
   {
-    key: "assemblies",
-    titleFr: "Participer aux assemblées",
-    titleEn: "Participate in assemblies",
+    key: "fees",
+    titleFr: "Charges de copropriété",
+    titleEn: "Condo fees",
     contentFr:
-      "Les assemblées générales et spéciales sont annoncées ici. Vous pouvez confirmer votre présence et consulter l'ordre du jour.",
+      "Consultez l'historique de vos charges mensuelles, les montants payés et le solde dû pour chaque période.",
     contentEn:
-      "General and special assemblies are announced here. You can confirm your attendance and view the agenda."
+      "View your monthly condo fee history, amounts paid, and balance due for each period."
   },
   {
-    key: "dues",
-    titleFr: "Gérer vos cotisations",
-    titleEn: "Manage your dues",
+    key: "meetings",
+    titleFr: "Assemblées",
+    titleEn: "Meetings",
     contentFr:
-      "La section Cotisations vous permet de consulter l'historique de vos paiements et votre statut de membre à jour.",
+      "Restez informé des assemblées générales et spéciales à venir. Accédez aux procès-verbaux des réunions passées.",
     contentEn:
-      "The Dues section allows you to view your payment history and current member status."
+      "Stay informed about upcoming general and special meetings. Access minutes from past meetings."
   },
   {
-    key: "tracking",
-    titleFr: "Suivre vos demandes",
-    titleEn: "Track your requests",
+    key: "documents",
+    titleFr: "Documents",
+    titleEn: "Documents",
     contentFr:
-      "Utilisez le Suivi pour voir l'état de toutes vos demandes en cours: plaintes, consultations, et plus.",
+      "Accédez à tous les documents officiels de votre copropriété: déclaration, règlements, assurances, rapports d'inspection et plus.",
     contentEn:
-      "Use Tracking to see the status of all your ongoing requests: grievances, consultations, and more."
+      "Access all official condo documents: declaration, by-laws, insurance, inspection reports, and more."
   }
 ];
 

@@ -8,7 +8,7 @@ interface UserRoleState {
   isLoading: boolean;
 }
 
-const defaultRole: UserRole = "member";
+const defaultRole: UserRole = "co_owner";
 
 export function useUserRole(): UserRoleState {
   const user = useCurrentUser();
@@ -55,15 +55,14 @@ export function isAdminRole(role: UserRole | null): boolean {
   return role === "admin";
 }
 
-export function isDelegateRole(role: UserRole | null): boolean {
-  return role === "admin" || role === "delegate";
+export function isBoardRole(role: UserRole | null): boolean {
+  return role === "admin" || role === "board_member";
 }
 
-export function isStewardRole(role: UserRole | null): boolean {
-  return role === "admin" || role === "delegate" || role === "steward";
+export function isManagerRole(role: UserRole | null): boolean {
+  return role === "admin" || role === "manager";
 }
 
 export function isOwnerRole(role: UserRole | null): boolean {
-  // Owners can manage content (admins and delegates)
-  return role === "admin" || role === "delegate";
+  return role === "admin" || role === "board_member" || role === "co_owner";
 }
