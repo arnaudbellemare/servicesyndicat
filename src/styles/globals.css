@@ -153,6 +153,12 @@ body.theme-dark {
   color-scheme: dark;
 }
 
+/* ─── Dark mode: override Polaris text color ──────────────────────────────── */
+body.theme-dark .Polaris-ThemeProvider--themeContainer {
+  color: var(--ink);
+}
+
+
 /* ─── Frosted + Polaris design mix ──────────────────────────────────────────── */
 
 /* Frosted card – portal sections, hero blocks */
@@ -622,6 +628,7 @@ a {
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .brand p {
@@ -7393,7 +7400,8 @@ a.bento-card {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
   margin: 0;
 }
 
@@ -7422,7 +7430,8 @@ a.bento-card {
 /* Bento card label */
 .bento-card-label {
   font-size: 0.8125rem;
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
 }
 
 /* Bento card footer */
@@ -7524,7 +7533,8 @@ a.bento-card {
 }
 
 .bento-stat-label {
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
   font-size: 0.6875rem;
 }
 
@@ -7761,12 +7771,14 @@ a.bento-card {
 
 .meeting-time-text {
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
 }
 
 .meeting-countdown {
   font-size: 0.8125rem;
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
   margin-top: 0.25rem;
 }
 
@@ -7820,7 +7832,8 @@ a.bento-card {
 }
 
 .dashboard-stat-label {
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.7;
   font-size: 0.75rem;
 }
 
@@ -7968,16 +7981,14 @@ body.theme-light .skeleton-shimmer {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-solid);
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .nc-mark-all:hover {
   background: var(--accent-light);
   color: var(--accent);
-  opacity: 1;
 }
 
 .nc-tabs {
@@ -7997,16 +8008,15 @@ body.theme-light .skeleton-shimmer {
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: transparent;
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .nc-tab:hover {
   background: var(--secondary-light);
-  opacity: 0.85;
+  color: var(--ink);
 }
 
 .nc-tab-active {
@@ -8105,8 +8115,7 @@ body.theme-light .skeleton-shimmer {
 
 .nc-item-message {
   font-size: 0.8125rem;
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8179,8 +8188,7 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-page-sub {
   font-size: 0.9375rem;
-  color: var(--ink);
-  opacity: 0.6;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -8638,8 +8646,7 @@ body.theme-light .skeleton-shimmer {
 
 .tenant-incident-preview {
   font-size: 0.8125rem;
-  color: var(--ink);
-  opacity: 0.65;
+  color: var(--muted);
   margin: 0.125rem 0 0 0;
   line-height: 1.4;
 }
